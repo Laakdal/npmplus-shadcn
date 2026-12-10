@@ -19,6 +19,9 @@ import { VIEW } from "src/modules/Permissions";
 import { Brand } from "./Brand";
 import { type NavItem, navigation } from "./navigation";
 
+// Cloudflare's menu rows: 34px high and 1px apart, submenus included.
+const rowHeight = "h-8.5";
+
 function useNavLink(to = "/") {
 	const { setOpenMobile } = useSidebar();
 	const end = to === "/";
@@ -32,7 +35,7 @@ function PageItem({ item }: { item: NavItem }) {
 	const link = useNavLink(item.to);
 	return (
 		<SidebarMenuItem>
-			<SidebarMenuButton {...link}>
+			<SidebarMenuButton {...link} className={rowHeight}>
 				{item.icon && <item.icon />}
 				<T id={item.label} />
 			</SidebarMenuButton>
@@ -44,7 +47,7 @@ function SubPageItem({ item }: { item: NavItem }) {
 	const link = useNavLink(item.to);
 	return (
 		<SidebarMenuSubItem>
-			<SidebarMenuSubButton {...link}>
+			<SidebarMenuSubButton {...link} className={rowHeight}>
 				<T id={item.label} />
 			</SidebarMenuSubButton>
 		</SidebarMenuSubItem>
@@ -54,13 +57,13 @@ function SubPageItem({ item }: { item: NavItem }) {
 function GroupItem({ item }: { item: NavItem }) {
 	return (
 		<Collapsible defaultOpen render={<SidebarMenuItem />}>
-			<CollapsibleTrigger render={<SidebarMenuButton />} className="group/trigger">
+			<CollapsibleTrigger render={<SidebarMenuButton />} className={`group/trigger ${rowHeight}`}>
 				{item.icon && <item.icon />}
 				<T id={item.label} />
 				<IconChevronRight className="ml-auto transition-transform group-data-[panel-open]/trigger:rotate-90" />
 			</CollapsibleTrigger>
 			<CollapsibleContent>
-				<SidebarMenuSub className="mr-0 pr-0">
+				<SidebarMenuSub className="mt-px mr-0 gap-px py-0 pr-0">
 					{item.items?.map((child) => (
 						<HasPermission key={child.label} section={child.section} permission={VIEW} hideError>
 							<SubPageItem item={child} />
@@ -81,7 +84,7 @@ export function AppSidebar() {
 			</SidebarHeader>
 			<SidebarContent>
 				<nav aria-label={intl.formatMessage({ id: "menu" })} className="p-2">
-					<SidebarMenu>
+					<SidebarMenu className="gap-px">
 						{navigation.map((item) => (
 							<HasPermission key={item.label} section={item.section} permission={VIEW} hideError>
 								{item.items ? <GroupItem item={item} /> : <PageItem item={item} />}

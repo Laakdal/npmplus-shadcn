@@ -343,6 +343,37 @@ test("config boxes stay closed until they are used", async ({ page, api }) => {
 	}
 });
 
+test("fields are as tall as Cloudflare's", async ({ page }) => {
+	const dialog = await openNew(page);
+	const fields = [
+		dialog.getByLabel("Domain Names").locator(".."),
+		dialog.getByLabel("Scheme"),
+		dialog.getByLabel("Forward Hostname / IP / Path"),
+		dialog.getByLabel("Forward Port"),
+		dialog.getByLabel("Access", { exact: true }),
+	];
+	for (const field of fields) expect((await field.boundingBox())?.height).toBe(38);
+	await dialog.getByRole("tab", { name: "TLS" }).click();
+	expect((await dialog.getByLabel("TLS Certificate", { exact: true }).boundingBox())?.height).toBe(38);
+});
+
+test("the popup scrolls with a thin scrollbar of its own", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 600 });
+	const dialog = await openNew(page);
+	await dialog.getByRole("button", { name: "More options" }).click();
+	const panel = dialog.getByRole("tabpanel", { name: "Details" });
+	const scroller = panel.locator("[data-slot=scroll-area-viewport]");
+	const native = await scroller.evaluate((element: HTMLElement) => ({
+		gutter: element.offsetWidth - element.clientWidth,
+		scrolls: element.scrollHeight > element.clientHeight,
+	}));
+	expect(native).toEqual({ gutter: 0, scrolls: true });
+	await expect(panel.locator("[data-slot=scroll-area-thumb]")).toBeVisible();
+	await scroller.hover();
+	await page.mouse.wheel(0, 2000);
+	await expect(dialog.getByRole("button", { name: "Location Configuration" })).toBeInViewport();
+});
+
 test("header and buttons stay put", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 600 });
 	const dialog = await openNew(page);

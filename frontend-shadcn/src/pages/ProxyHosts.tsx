@@ -20,12 +20,13 @@ import {
 	DropdownMenuTrigger,
 } from "src/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "src/components/ui/input-group";
+import { useLocaleState } from "src/context";
 import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { getDirectory, useProxyHosts } from "src/hooks";
 import { showError, showObjectSuccess } from "src/lib/notify";
-import { intl, T } from "src/locale";
+import { formatDateTime, intl, T } from "src/locale";
 import { MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 
 const linkClass = "hover:underline underline-offset-4";
@@ -64,6 +65,18 @@ function Domains({ host }: { host: ProxyHost }) {
 					</a>
 				),
 			)}
+		</div>
+	);
+}
+
+function Source({ host }: { host: ProxyHost }) {
+	const { locale } = useLocaleState();
+	return (
+		<div className="space-y-0.5">
+			<Domains host={host} />
+			<p className="text-xs text-muted-foreground">
+				<T id="created-on" data={{ date: formatDateTime(host.createdOn, locale) }} />
+			</p>
 		</div>
 	);
 }
@@ -167,7 +180,7 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	column.accessor((host) => host.domainNames.join(", "), {
 		id: "domainNames",
 		header: () => <T id="column.source" />,
-		cell: ({ row }) => <Domains host={row.original} />,
+		cell: ({ row }) => <Source host={row.original} />,
 	}),
 	column.accessor(destination, {
 		id: "forwardHost",
@@ -206,7 +219,7 @@ function HostCard({ host }: { host: ProxyHost }) {
 	return (
 		<div className="space-y-3">
 			<div className="space-y-1">
-				<Domains host={host} />
+				<Source host={host} />
 				<div className="text-muted-foreground">
 					<Destination host={host} />
 				</div>

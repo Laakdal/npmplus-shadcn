@@ -24,7 +24,6 @@ interface Props<Value> {
 	disabled?: boolean;
 	onValueChange?: (value: Value) => void;
 }
-/** A select with a search box, for lists that can get long. */
 export function SearchSelect<Value extends string | number>({
 	name,
 	label,
@@ -48,7 +47,7 @@ export function SearchSelect<Value extends string | number>({
 					id={id}
 					className={cn(
 						buttonVariants({ variant: "outline" }),
-						"w-full justify-between bg-transparent px-2.5 font-normal dark:bg-input/30",
+						"h-9.5 w-full justify-between bg-transparent px-2.5 font-normal dark:bg-input/30",
 					)}
 				>
 					<span className="truncate">

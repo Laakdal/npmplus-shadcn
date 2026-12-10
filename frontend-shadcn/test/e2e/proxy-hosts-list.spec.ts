@@ -23,6 +23,15 @@ test("shows a host and hides owner and ID", async ({ page, api }) => {
 	await expect(page.getByText("Showing 1-1 of 1")).toBeVisible();
 });
 
+test("shows when each host was created, on desktop and phone", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.goto("/nginx/proxy");
+	const created = /Created: \w{3} \d{1,2}, \d{4}, \d{2}:\d{2}:\d{2}/;
+	await expect(page.getByRole("row", { name: /app\.example\.com/ })).toContainText(created);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(page.getByRole("main")).toContainText(created);
+});
+
 test("delete names the host and removes it", async ({ page, api }) => {
 	await createProxyHost(api);
 	await page.goto("/nginx/proxy");
@@ -120,7 +129,6 @@ test("offline host explains why", async ({ page, api }) => {
 	await expect(page.getByText("bad directive")).toBeHidden();
 	await rows(page).getByRole("button", { name: "Offline" }).focus();
 	await expect(page.getByText("bad directive")).toBeVisible();
-	// Phones have no hover or focus, so the card shows the reason straight away.
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.reload();
 	await expect(page.getByRole("listitem").getByText("bad directive")).toBeVisible();

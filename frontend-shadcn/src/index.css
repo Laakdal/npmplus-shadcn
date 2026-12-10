@@ -165,6 +165,9 @@
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
+		/* Thin, without arrows, the same colour as the popup's scrollbar. */
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in oklab, var(--foreground) 25%, transparent) transparent;
 	}
 
 	body {

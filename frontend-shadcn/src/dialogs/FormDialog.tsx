@@ -15,6 +15,7 @@ import {
 } from "src/components/ui/alert-dialog";
 import { Button } from "src/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "src/components/ui/dialog";
+import { ScrollArea } from "src/components/ui/scroll-area";
 import { Spinner } from "src/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "src/components/ui/tabs";
 import { intl, T } from "src/locale";
@@ -94,13 +95,10 @@ function FormBody<Values extends FormikValues>({
 				</div>
 				{formik.status?.error && <ErrorMessage error={formik.status.error} />}
 				{tabs.map(({ id, content }) => (
-					<TabsContent
-						key={id}
-						value={id}
-						keepMounted
-						className="min-h-0 overflow-y-auto p-5 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
-					>
-						{content}
+					<TabsContent key={id} value={id} keepMounted tabIndex={-1} className="flex min-h-0 flex-col">
+						<ScrollArea className="min-h-0 flex-1">
+							<div className="p-5">{content}</div>
+						</ScrollArea>
 					</TabsContent>
 				))}
 			</Tabs>

@@ -1,8 +1,7 @@
-import { IconChevronRight } from "@tabler/icons-react";
 import { getIn, useFormikContext } from "formik";
 import { type ReactNode, useState } from "react";
-import { Button } from "src/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "src/components/ui/collapsible";
+import { DisclosureTrigger } from "src/components/form/DisclosureTrigger";
+import { Collapsible, CollapsibleContent } from "src/components/ui/collapsible";
 import { T } from "src/locale";
 import { OptionFields } from "./OptionFields";
 
@@ -20,10 +19,9 @@ export function MoreOptions({ path, startsOpen, children }: Props) {
 	// An error inside keeps it open, and closed fields stay mounted so that they are still checked.
 	return (
 		<Collapsible open={isOpen || hasError} onOpenChange={setIsOpen}>
-			<CollapsibleTrigger render={<Button variant="ghost" className="group -ml-2.5" />}>
-				<IconChevronRight className="transition-transform group-aria-expanded:rotate-90" />
+			<DisclosureTrigger>
 				<T id="more-options" />
-			</CollapsibleTrigger>
+			</DisclosureTrigger>
 			<CollapsibleContent keepMounted>
 				<div className="space-y-5 pt-2">
 					<OptionFields path={path} />

@@ -19,7 +19,7 @@ export function DetailsTab() {
 				label={<T id="column.access" />}
 			/>
 			<MoreOptions startsOpen={usesMoreOptions(initialValues)}>
-				<CodeField name="npmplusLocationConfig" label={<T id="host.location-config" />} />
+				<CodeField name="npmplusLocationConfig" label={<T id="host.location-config" />} collapsible />
 			</MoreOptions>
 		</div>
 	);

@@ -265,12 +265,56 @@ test("view-only users can't save", async ({ api, signInAs }) => {
 	await deleteUser(api, user.id);
 });
 
+test("config boxes stay closed until they are used", async ({ page, api }) => {
+	const boxes = [
+		["Details", "Location Configuration"],
+		["Custom Locations", "Custom Nginx Configuration"],
+	];
+	const config = "proxy_read_timeout 60s;";
+	const location = {
+		path: "/api",
+		forward_scheme: "http",
+		forward_host: "10.0.0.6",
+		forward_port: 3000,
+		npmplus_access_list_ids: [],
+		npmplus_access_list_type: "global",
+		npmplus_noindex: true,
+	};
+	await createProxyHost(api, { npmplus_noindex: true, locations: [location] });
+	await page.goto("/nginx/proxy");
+	let dialog = await openEdit(page);
+	for (const [tab, name] of boxes) {
+		await dialog.getByRole("tab", { name: tab }).click();
+		const panel = dialog.getByRole("tabpanel", { name: tab });
+		await expect(panel.getByRole("button", { name: "More options" })).toHaveAttribute("aria-expanded", "true");
+		await expect(panel.getByRole("textbox", { name })).toBeHidden();
+		await panel.getByRole("button", { name }).click();
+		await panel.getByRole("textbox", { name }).fill(config);
+		await panel.getByRole("button", { name }).click();
+		await expect(panel.getByRole("textbox", { name })).toBeHidden();
+	}
+	await save(dialog);
+	await expect(dialog).toBeHidden();
+	expect((await listProxyHosts(api))[0]).toMatchObject({
+		npmplus_location_config: config,
+		locations: [{ advanced_config: config }],
+	});
+
+	await page.goto("/nginx/proxy");
+	dialog = await openEdit(page);
+	for (const [tab, name] of boxes) {
+		await dialog.getByRole("tab", { name: tab }).click();
+		await expect(dialog.getByRole("tabpanel", { name: tab }).getByRole("textbox", { name })).toHaveValue(config);
+	}
+});
+
 test("header and buttons stay put", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 600 });
 	const dialog = await openNew(page);
 	await dialog.getByRole("button", { name: "More options" }).click();
-	await dialog.getByLabel("Location Configuration").scrollIntoViewIfNeeded();
-	await expect(dialog.getByLabel("Location Configuration")).toBeInViewport();
+	const last = dialog.getByRole("button", { name: "Location Configuration" });
+	await last.scrollIntoViewIfNeeded();
+	await expect(last).toBeInViewport();
 	await expect(dialog.getByLabel("Domain Names")).not.toBeInViewport();
 	await expect(dialog.getByRole("tab", { name: "Details" })).toBeInViewport({ ratio: 1 });
 	await expect(dialog.getByRole("button", { name: "Save" })).toBeInViewport({ ratio: 1 });

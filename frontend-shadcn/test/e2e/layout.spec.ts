@@ -72,3 +72,14 @@ test("footer shows version and update notice", async ({ page }) => {
 	await expect(footer.getByRole("link", { name: "2026-12-09-r2" })).toBeVisible();
 	await expect(footer.getByRole("link", { name: "2099-01-01-r1" })).toBeVisible();
 });
+
+test("long menu names wrap instead of being cut off", async ({ page }) => {
+	await page.goto("/nginx/proxy");
+	await page.getByRole("button", { name: "Language" }).click();
+	await page.getByRole("menuitemradio", { name: "Português (Europeu)" }).click();
+	const accessLists = page.getByRole("navigation").getByRole("link", { name: "Listas de Controlo de Acesso (ACL)" });
+	await expect(accessLists).toBeVisible();
+	const label = accessLists.locator("span").last();
+	expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+	expect((await accessLists.boundingBox())?.height).toBeGreaterThan(34);
+});

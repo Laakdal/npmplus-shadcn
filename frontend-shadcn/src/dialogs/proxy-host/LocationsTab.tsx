@@ -68,7 +68,7 @@ function LocationCard({
 					label={<T id="column.access" />}
 					allowGlobal
 				/>
-				<CodeField name={`${path}.advancedConfig`} label={<T id="nginx-config.label" />} />
+				<CodeField name={`${path}.advancedConfig`} label={<T id="nginx-config.label" />} collapsible />
 			</MoreOptions>
 		</fieldset>
 	);

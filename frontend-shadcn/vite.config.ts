@@ -13,9 +13,6 @@ export default defineConfig({
 	build: {
 		// NPMplus's security policy blocks data: fonts, so every asset stays a file.
 		assetsInlineLimit: 0,
-		rolldownOptions: {
-			input: ["index.html", "check.html"],
-		},
 	},
 	assetsInclude: ["**/*.md"],
 	test: {

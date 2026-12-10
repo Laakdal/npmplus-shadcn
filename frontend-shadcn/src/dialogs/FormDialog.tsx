@@ -91,7 +91,12 @@ function FormBody<Values extends FormikValues>({
 				</div>
 				{formik.status?.error && <ErrorMessage error={formik.status.error} />}
 				{tabs.map(({ id, content }) => (
-					<TabsContent key={id} value={id} keepMounted className="min-h-0 overflow-y-auto p-5">
+					<TabsContent
+						key={id}
+						value={id}
+						keepMounted
+						className="min-h-0 overflow-y-auto p-5 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+					>
 						{content}
 					</TabsContent>
 				))}

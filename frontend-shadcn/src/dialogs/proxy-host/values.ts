@@ -28,8 +28,15 @@ export type ProxyHostValues = Omit<
 	| "locations"
 > & { forwardPort: number | string; locations: LocationValues[] };
 
-/** `uiKey` keeps each card tied to its location when another one is removed. It is never saved. */
-export type LocationValues = Omit<ProxyLocation, "forwardPort"> & { forwardPort: number | string; uiKey: number };
+/**
+ * `uiKey` keeps each card tied to its location when another one is removed, and `uiSaved` is the location
+ * as it was loaded. Neither is ever saved.
+ */
+export type LocationValues = Omit<ProxyLocation, "forwardPort"> & {
+	forwardPort: number | string;
+	uiKey: number;
+	uiSaved?: ProxyLocation;
+};
 
 const isHttp = (scheme: string) => ["http", "https"].includes(scheme);
 
@@ -66,14 +73,23 @@ export const newLocation = (): LocationValues => ({
 });
 
 /** Options missing from older locations stay missing, so that saving doesn't change what nginx does. */
-const toLocationValues = (location: ProxyLocation): LocationValues => ({
+const tidyLocation = (location: ProxyLocation) => ({
 	...location,
-	uiKey: nextUiKey++,
 	forwardPort: location.forwardPort ?? "",
 	npmplusDisableUriSanitisation:
 		(location.npmplusDisableUriSanitisation ?? true) &&
 		canDisableUriSanitisation(location.forwardScheme || "http", location.forwardHost || ""),
 });
+
+const toLocationValues = (location: ProxyLocation): LocationValues => ({
+	...tidyLocation(location),
+	uiKey: nextUiKey++,
+	uiSaved: location,
+});
+
+/** An untouched location is saved exactly as it was loaded. */
+const fromLocationValues = ({ uiKey: _, uiSaved, ...location }: LocationValues) =>
+	uiSaved && JSON.stringify(location) === JSON.stringify(tidyLocation(uiSaved)) ? uiSaved : location;
 
 export function toFormValues(host: Partial<ProxyHost>): ProxyHostValues {
 	const forwardScheme = host.forwardScheme || "http";
@@ -124,7 +140,7 @@ export function toPayload(values: ProxyHostValues, id: number | undefined): Prox
 		id,
 		meta: trimmed ? { ...meta, directory: trimmed } : meta,
 		npmplusAccessListIds: values.npmplusAccessListType === "public" ? [] : values.npmplusAccessListIds,
-		locations: values.locations.map(({ uiKey: _, ...location }) => ({
+		locations: values.locations.map(fromLocationValues).map((location) => ({
 			...location,
 			npmplusAccessListIds: location.npmplusAccessListType === "custom" ? location.npmplusAccessListIds : [],
 			forwardPort: location.forwardPort || null,

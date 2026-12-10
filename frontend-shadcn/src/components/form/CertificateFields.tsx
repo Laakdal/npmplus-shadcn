@@ -11,6 +11,14 @@ import { SwitchField } from "./SwitchField";
 const MTLS_ID = "meta.npmplusMtlsCertificateId";
 const MTLS_OPTIONAL = "meta.npmplusMtlsVerifyClientOptional";
 
+// The certificate keeps its own copy of these, so a host that doesn't request one has no use for them.
+const noDns = {
+	"meta.dnsProvider": undefined,
+	"meta.dnsProviderCredentials": undefined,
+	"meta.propagationSeconds": undefined,
+};
+const noRequest = { ...noDns, "meta.dnsChallenge": undefined, "meta.reuseKey": undefined };
+
 const setAll = (values: any, changes: Record<string, unknown>) =>
 	Object.entries(changes).reduce((next, [field, value]) => setIn(next, field, value), values);
 
@@ -30,6 +38,7 @@ export function CertificateFields() {
 	const changeCertificate = (id: number | "new") =>
 		change({
 			certificateId: id,
+			...(id === "new" ? {} : noRequest),
 			...(id === "new" || id === 0 ? { [MTLS_ID]: 0, [MTLS_OPTIONAL]: false } : {}),
 			...(id === 0
 				? { sslForced: false, npmplusHttp3Support: false, hstsEnabled: false, hstsSubdomains: false }
@@ -79,18 +88,7 @@ export function CertificateFields() {
 					<SwitchField
 						name="meta.dnsChallenge"
 						label={<T id="domains.use-dns" />}
-						onValueChange={(checked) =>
-							change({
-								"meta.dnsChallenge": checked,
-								...(checked
-									? {}
-									: {
-											"meta.dnsProvider": undefined,
-											"meta.dnsProviderCredentials": undefined,
-											"meta.propagationSeconds": undefined,
-										}),
-							})
-						}
+						onValueChange={(checked) => change({ "meta.dnsChallenge": checked, ...(checked ? {} : noDns) })}
 					/>
 					{meta.dnsChallenge && <DnsProviderFields />}
 				</div>

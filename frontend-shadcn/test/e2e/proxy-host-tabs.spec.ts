@@ -215,6 +215,32 @@ test("failed certificate request shows the reason", async ({ page }) => {
 	await expect(dialog.getByLabel("Credentials File Content")).toHaveValue("dns_cloudflare_api_token=abc");
 });
 
+test("choosing another certificate forgets the DNS token", async ({ page, api }) => {
+	await createCustomCertificate(api, "Test certificate");
+	for (const certificate of [/^None/, /Test certificate/]) {
+		await deleteAllProxyHosts(api);
+		await createProxyHost(api, { meta: { directory: "Media" } });
+		await page.goto("/nginx/proxy");
+		const dialog = await openEdit(page);
+		await requestCertificate(page, dialog);
+		await option(dialog, "Reuse Key").click();
+		await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), certificate);
+		await save(dialog);
+		await expect(dialog).toBeHidden();
+		const [{ meta }] = await listProxyHosts(api);
+		expect(meta.directory).toBe("Media");
+		for (const key of [
+			"reuse_key",
+			"dns_challenge",
+			"dns_provider",
+			"dns_provider_credentials",
+			"propagation_seconds",
+		]) {
+			expect(meta).not.toHaveProperty(key);
+		}
+	}
+});
+
 test("reopening a host doesn't request its certificate again", async ({ page, api }) => {
 	const { id } = await createProxyHost(api);
 	await page.goto("/nginx/proxy");
@@ -262,4 +288,16 @@ test("invalid nginx config shows up", async ({ page, api }) => {
 	await expect(status).toBeVisible();
 	await status.hover();
 	await expect(page.getByText('unknown directive "not_a_directive"')).toBeVisible();
+});
+
+test("Tab leaves the nginx box", async ({ page }) => {
+	const dialog = await openNew(page);
+	await openTab(dialog, "Advanced");
+	const code = dialog.getByRole("textbox", { name: "Custom Nginx Configuration" });
+	await code.focus();
+	await page.keyboard.press("Tab");
+	await expect(dialog.getByLabel("Group")).toBeFocused();
+	await page.keyboard.press("Shift+Tab");
+	await expect(code).toBeFocused();
+	await expect(code).toHaveValue("");
 });

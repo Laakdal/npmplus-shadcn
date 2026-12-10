@@ -38,6 +38,8 @@ export function CodeField({
 				indentWidth={2}
 				value={value ?? ""}
 				onChange={(event) => setValue(event.target.value)}
+				// False skips the editor's own handling, which turns Tab into spaces and traps the keyboard.
+				onKeyDown={(event) => event.key !== "Tab"}
 			/>
 			{description && <FieldDescription>{description}</FieldDescription>}
 		</Field>

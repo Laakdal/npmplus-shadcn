@@ -1,4 +1,3 @@
-import type { Locator, Page } from "@playwright/test";
 import {
 	createAccessList,
 	createProxyHost,
@@ -10,37 +9,12 @@ import {
 	listProxyHosts,
 	test,
 } from "./fixtures";
+import { choose, fillDestination, openEdit, openNew, option, proxyHostDialog, save } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => {
 	await deleteAllProxyHosts(api);
 	await deleteAllAccessLists(api);
 });
-
-const option = (dialog: Locator, name: string) => dialog.getByRole("switch", { name });
-
-async function openNew(page: Page) {
-	await page.goto("/nginx/proxy");
-	await page.getByRole("button", { name: "Add Proxy Host" }).click();
-	return page.getByRole("dialog");
-}
-
-async function openEdit(page: Page) {
-	await page.getByRole("button", { name: "Edit" }).click();
-	return page.getByRole("dialog");
-}
-
-async function fillDestination(dialog: Locator) {
-	await dialog.getByLabel("Forward Hostname / IP / Path").fill("10.0.0.9");
-	await dialog.getByLabel("Forward Port").fill("8080");
-}
-
-const save = (dialog: Locator) => dialog.getByRole("button", { name: "Save" }).click();
-
-async function choose(page: Page, trigger: Locator, name: string | RegExp) {
-	await trigger.click();
-	await page.getByRole("option", { name }).click();
-	await expect(page.getByRole("listbox")).toBeHidden();
-}
 
 test("adds a host, keeping a domain typed without Enter", async ({ page, api }) => {
 	const dialog = await openNew(page);
@@ -127,7 +101,7 @@ test("clone creates a second host", async ({ page, api }) => {
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "More actions" }).click();
 	await page.getByRole("menuitem", { name: "Clone" }).click();
-	const dialog = page.getByRole("dialog");
+	const dialog = proxyHostDialog(page);
 	await expect(dialog.getByRole("heading", { name: "Add Proxy Host" })).toBeVisible();
 	await dialog.getByRole("button", { name: "Remove app.example.com" }).click();
 	await dialog.getByLabel("Domain Names").fill("copy.example.com");

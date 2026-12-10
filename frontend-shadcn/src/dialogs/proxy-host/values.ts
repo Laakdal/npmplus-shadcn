@@ -1,6 +1,5 @@
 import type { ProxyHost, ProxyLocation } from "src/api/backend";
 
-/** The options whose values affect each other. Proxy hosts and custom locations share them. */
 export type RuleFields = Pick<
 	ProxyLocation,
 	| "forwardScheme"
@@ -28,10 +27,6 @@ export type ProxyHostValues = Omit<
 	| "locations"
 > & { forwardPort: number | string; locations: LocationValues[] };
 
-/**
- * `uiKey` keeps each card tied to its location when another one is removed, and `uiSaved` is the location
- * as it was loaded. Neither is ever saved.
- */
 export type LocationValues = Omit<ProxyLocation, "forwardPort"> & {
 	forwardPort: number | string;
 	uiKey: number;
@@ -87,7 +82,6 @@ const toLocationValues = (location: ProxyLocation): LocationValues => ({
 	uiSaved: location,
 });
 
-/** An untouched location is saved exactly as it was loaded. */
 const fromLocationValues = ({ uiKey: _, uiSaved, ...location }: LocationValues) =>
 	uiSaved && JSON.stringify(location) === JSON.stringify(tidyLocation(uiSaved)) ? uiSaved : location;
 
@@ -131,7 +125,6 @@ export function toFormValues(host: Partial<ProxyHost>): ProxyHostValues {
 	};
 }
 
-/** `id` is undefined for a new host or a clone. */
 export function toPayload(values: ProxyHostValues, id: number | undefined): ProxyHost {
 	const { directory, ...meta } = values.meta;
 	const trimmed = typeof directory === "string" ? directory.trim() : "";
@@ -149,7 +142,6 @@ export function toPayload(values: ProxyHostValues, id: number | undefined): Prox
 	} as ProxyHost;
 }
 
-/** Sets one field, plus the options that can't stay as they are because of it. */
 export function applyRules<T extends RuleFields>(values: T, field: string, value: unknown): T {
 	const next = { ...values, [field]: value };
 	if (field === "npmplusCrowdsecAppsec" && !value) {

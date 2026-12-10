@@ -1,7 +1,6 @@
 import { type FieldValidator, useField, useFormikContext } from "formik";
 import { useId } from "react";
 
-/** What every form control needs to tie its value, label and error to one Formik field. */
 export function useControl<Value>(name: string, validate?: FieldValidator) {
 	const id = useId();
 	const { setFieldValue, setFieldTouched } = useFormikContext();

@@ -40,7 +40,6 @@ async function json(response: APIResponse): Promise<any> {
 	return response.json();
 }
 
-/** Signs in through the API and returns the session in the form the UI expects to find it. */
 export async function createSession(origin: string, user: Credentials) {
 	const client = await request.newContext({ baseURL: origin, ignoreHTTPSErrors: true });
 	const { expires } = await json(
@@ -147,7 +146,6 @@ interface Fixtures {
 }
 
 export const test = base.extend<Fixtures>({
-	// Every test fails on a blocked resource, an uncaught error or a request to another site.
 	guard: [
 		async ({ context }, use) => {
 			const problems: string[] = [];

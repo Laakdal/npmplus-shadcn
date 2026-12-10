@@ -16,7 +16,7 @@ export function MoreOptions({ path, startsOpen, children }: Props) {
 	const [isOpen, setIsOpen] = useState(startsOpen);
 	const hasError = Boolean(getIn(errors, `${path ? `${path}.` : ""}npmplusAuthRequestUpstream`));
 
-	// An error inside keeps it open, and closed fields stay mounted so that they are still checked.
+	// Closed fields stay mounted so that they are still checked.
 	return (
 		<Collapsible open={isOpen || hasError} onOpenChange={setIsOpen}>
 			<DisclosureTrigger>

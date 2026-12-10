@@ -1,7 +1,6 @@
 import { PageHeader } from "src/components/layout/PageHeader";
 import { T } from "src/locale";
 
-/** Stands in for pages that later stages build. */
 export default function NotBuilt({ title }: { title: string }) {
 	return (
 		<>

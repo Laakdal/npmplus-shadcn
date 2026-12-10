@@ -1,5 +1,4 @@
 # syntax=docker/dockerfile:1
-# The official NPMplus image with its web UI replaced by frontend-shadcn.
 FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /app
 RUN npm install -g pnpm@12.28.0

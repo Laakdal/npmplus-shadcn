@@ -27,7 +27,6 @@ const switches = {
 	npmplusFancyindex: "host.flags.fancyindex",
 };
 
-/** The less common options, shared by a host and its custom locations. */
 export function OptionFields({ path }: { path?: string }) {
 	const { values } = useFormikContext();
 	const ruleField = useRuleFields(path);

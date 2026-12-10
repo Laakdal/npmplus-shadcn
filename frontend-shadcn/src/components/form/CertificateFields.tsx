@@ -22,7 +22,6 @@ const noRequest = { ...noDns, "meta.dnsChallenge": undefined, "meta.reuseKey": u
 const setAll = (values: any, changes: Record<string, unknown>) =>
 	Object.entries(changes).reduce((next, [field, value]) => setIn(next, field, value), values);
 
-/** The certificate, HTTPS and mTLS settings of a host. */
 export function CertificateFields() {
 	const { locale } = useLocaleState();
 	const { data: certificates = [], error } = useCertificates();

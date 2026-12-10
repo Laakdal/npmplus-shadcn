@@ -15,7 +15,6 @@ import {
 } from "./fixtures";
 import { choose, openNew, option, proxyHostDialog, save } from "./proxy-host-dialog";
 
-// Each test does the same thing in both UIs and compares what NPMplus stored.
 const test = base.extend<{ originalApi: APIRequestContext; originalPage: Page }>({
 	originalApi: async ({ playwright }, use) => {
 		const api = await playwright.request.newContext({

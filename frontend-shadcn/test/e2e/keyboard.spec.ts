@@ -4,7 +4,6 @@ import { proxyHostDialog } from "./proxy-host-dialog";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-/** Presses Tab until `target` has focus, checking that focus can be seen at every stop. */
 async function tabTo(page: Page, target: Locator) {
 	await target.waitFor();
 	for (let presses = 0; presses < 60; presses++) {

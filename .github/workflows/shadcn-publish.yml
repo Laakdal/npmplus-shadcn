@@ -1,4 +1,3 @@
-# Publishes the image to ghcr.io. Runs only when started by hand from the Actions tab.
 name: shadcn publish
 on:
   workflow_dispatch:

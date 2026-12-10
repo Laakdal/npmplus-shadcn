@@ -34,7 +34,7 @@ services:
     volumes:
       - original-data:/data
 
-# NPMplus refuses to start without a mounted /data. `docker compose down -v` gives a fresh start.
+# NPMplus refuses to start without a mounted /data.
 volumes:
   shadcn-data:
   original-data:

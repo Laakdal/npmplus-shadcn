@@ -1,4 +1,4 @@
-# Checks the shadcn UI. The browser tests in frontend-shadcn/test/e2e run locally, not here.
+# The browser tests in frontend-shadcn/test/e2e run locally, not here.
 name: shadcn CI
 on:
   push:

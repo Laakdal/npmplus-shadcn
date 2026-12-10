@@ -18,13 +18,12 @@ interface ShowProps {
 	title: ReactNode;
 	children: ReactNode;
 	confirmLabel: ReactNode;
-	cancelLabel?: ReactNode;
 	/** The dialog stays open and shows the message if this throws. */
 	onConfirm: () => Promise<void>;
 }
 
 const ConfirmDialog = EasyModal.create(
-	({ title, children, confirmLabel, cancelLabel, onConfirm, remove }: ShowProps & InnerModalProps) => {
+	({ title, children, confirmLabel, onConfirm, remove }: ShowProps & InnerModalProps) => {
 		const [open, setOpen] = useState(true);
 		const [error, setError] = useState("");
 		const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,7 +58,7 @@ const ConfirmDialog = EasyModal.create(
 					)}
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={isSubmitting}>
-							{cancelLabel ?? <T id="cancel" />}
+							<T id="cancel" />
 						</AlertDialogCancel>
 						<Button variant="destructive" disabled={isSubmitting} onClick={confirm}>
 							{isSubmitting && <Spinner />}

@@ -22,6 +22,7 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "src/components/ui/input-group";
 import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
+import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { getDirectory, useProxyHosts } from "src/hooks";
 import { showError, showObjectSuccess } from "src/lib/notify";
 import { intl, T } from "src/locale";
@@ -124,7 +125,7 @@ function RowActions({ host }: { host: ProxyHost }) {
 
 	return (
 		<div className="flex items-center justify-end gap-1">
-			<Button variant="outline" size="sm">
+			<Button variant="outline" size="sm" onClick={() => showProxyHostDialog(host.id)}>
 				<T id="action.edit" />
 			</Button>
 			<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
@@ -141,7 +142,7 @@ function RowActions({ host }: { host: ProxyHost }) {
 						<IconDots />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" className="w-40">
-						<DropdownMenuItem>
+						<DropdownMenuItem onClick={() => showProxyHostDialog(host.id, true)}>
 							<IconCopy />
 							<T id="action.clone" />
 						</DropdownMenuItem>
@@ -275,7 +276,7 @@ function ProxyHostList() {
 						/>
 					</InputGroup>
 					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
-						<Button>
+						<Button onClick={() => showProxyHostDialog("new")}>
 							<IconPlus />
 							<T id="object.add" tData={{ object: "proxy-host" }} />
 						</Button>
@@ -295,6 +296,7 @@ function ProxyHostList() {
 						objects="proxy-hosts"
 						section={PROXY_HOSTS}
 						isFiltered={data.length > 0 && search !== ""}
+						onAdd={() => showProxyHostDialog("new")}
 					/>
 				}
 			/>

@@ -143,8 +143,17 @@
 	"action.more": {
 		"defaultMessage": "More actions"
 	},
+	"action.move-down": {
+		"defaultMessage": "Move down"
+	},
+	"action.move-up": {
+		"defaultMessage": "Move up"
+	},
 	"action.permissions": {
 		"defaultMessage": "Permissions"
+	},
+	"action.remove-item": {
+		"defaultMessage": "Remove {item}"
 	},
 	"action.renew": {
 		"defaultMessage": "Renew"
@@ -443,6 +452,9 @@
 	"error.invalid-email": {
 		"defaultMessage": "Invalid email address"
 	},
+	"error.invalid-port": {
+		"defaultMessage": "Enter a number from 1 to 65535"
+	},
 	"error.invalid-upstream-url": {
 		"defaultMessage": "Must be a valid URL with scheme, host and port (no path)"
 	},
@@ -487,6 +499,9 @@
 	},
 	"host.auth-request-upstream": {
 		"defaultMessage": "Auth Request Upstream"
+	},
+	"host.auth-request-upstream.placeholder": {
+		"defaultMessage": "Keep empty to reuse the env value"
 	},
 	"host.flags.block-exploits": {
 		"defaultMessage": "Block Common Exploits"
@@ -533,6 +548,9 @@
 	"host.forward-scheme": {
 		"defaultMessage": "Scheme"
 	},
+	"host.location-config": {
+		"defaultMessage": "Location Configuration"
+	},
 	"hosts": {
 		"defaultMessage": "Hosts"
 	},
@@ -577,6 +595,9 @@
 	},
 	"menu": {
 		"defaultMessage": "Menu"
+	},
+	"more-options": {
+		"defaultMessage": "More options"
 	},
 	"mtls-certificate": {
 		"defaultMessage": "mTLS Certificate"
@@ -872,11 +893,26 @@
 	"streams.udp": {
 		"defaultMessage": "UDP"
 	},
+	"tab-has-errors": {
+		"defaultMessage": "Has errors"
+	},
 	"test": {
 		"defaultMessage": "Test"
 	},
 	"theme": {
 		"defaultMessage": "Theme"
+	},
+	"unsaved.description": {
+		"defaultMessage": "Your changes haven't been saved."
+	},
+	"unsaved.discard": {
+		"defaultMessage": "Discard"
+	},
+	"unsaved.keep": {
+		"defaultMessage": "Keep editing"
+	},
+	"unsaved.title": {
+		"defaultMessage": "Discard changes?"
 	},
 	"update-available": {
 		"defaultMessage": "Update Available: {latestVersion}"

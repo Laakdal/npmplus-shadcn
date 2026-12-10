@@ -105,6 +105,12 @@ export async function createAccessList(api: APIRequestContext, name: string): Pr
 	return json(await api.post("/api/nginx/access-lists", { data: { name, items } }));
 }
 
+export async function deleteAllAccessLists(api: APIRequestContext): Promise<void> {
+	for (const { id } of await json(await api.get("/api/nginx/access-lists"))) {
+		await json(await api.delete(`/api/nginx/access-lists/${id}`));
+	}
+}
+
 export async function createCustomCertificate(api: APIRequestContext, name: string): Promise<{ id: number }> {
 	const certificate = await json(
 		await api.post("/api/nginx/certificates", { data: { provider: "other", nice_name: name } }),

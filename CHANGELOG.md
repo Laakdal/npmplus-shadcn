@@ -5,3 +5,7 @@ Changes to the shadcn UI for NPMplus, newest first. The format follows [Keep a C
 ## Unreleased
 
 Built on NPMplus `2026-12-09-r2`.
+
+### Added
+
+- New sign-in page with a dark theme, including two-factor codes and OIDC.

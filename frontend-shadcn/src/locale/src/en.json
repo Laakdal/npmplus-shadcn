@@ -146,6 +146,12 @@
 	"action.view-details": {
 		"defaultMessage": "View Details"
 	},
+	"api-unhealthy.description": {
+		"defaultMessage": "We'll keep checking and hope to be back soon!"
+	},
+	"api-unhealthy.title": {
+		"defaultMessage": "The API is not healthy."
+	},
 	"auditlogs": {
 		"defaultMessage": "Audit Logs"
 	},
@@ -643,6 +649,9 @@
 	},
 	"or": {
 		"defaultMessage": "or"
+	},
+	"page-not-built": {
+		"defaultMessage": "This page isn't built yet."
 	},
 	"password": {
 		"defaultMessage": "Password"

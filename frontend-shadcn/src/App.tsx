@@ -6,6 +6,7 @@ import { Toaster } from "src/components/ui/toast";
 import { TooltipProvider } from "src/components/ui/tooltip";
 import { AuthProvider, LocaleProvider, ThemeProvider } from "src/context";
 import { intl } from "src/locale";
+import Router from "src/Router.tsx";
 
 const queryClient = new QueryClient();
 
@@ -19,8 +20,7 @@ function App() {
 							<AuthProvider>
 								<TooltipProvider>
 									<EasyModal.Provider>
-										<img src="/images/logo-no-text.svg" alt="NPMplus" width={48} height={48} />
-										<p>NPMplus</p>
+										<Router />
 									</EasyModal.Provider>
 									<Toaster />
 								</TooltipProvider>

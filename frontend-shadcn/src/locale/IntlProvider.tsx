@@ -67,6 +67,8 @@ const getFlagCodeForLocale = (locale?: string) => {
 
 	// only add to this if your flag is different from the locale code
 	const specialCases: Record<string, string> = {
+		en: "us", // English is en-US
+		et: "ee", // Estonia: "et" is Ethiopia's code
 		ja: "jp", // Japan
 		zh: "cn", // China
 		vi: "vn", // Vietnam

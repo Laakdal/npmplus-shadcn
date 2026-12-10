@@ -26,11 +26,54 @@ export type ProxyHostValues = Omit<
 	| "certificate"
 	| "forwardPort"
 	| "locations"
-> & { forwardPort: number | string; locations: ProxyLocation[] };
+> & { forwardPort: number | string; locations: LocationValues[] };
+
+/** `uiKey` keeps each card tied to its location when another one is removed. It is never saved. */
+export type LocationValues = Omit<ProxyLocation, "forwardPort"> & { forwardPort: number | string; uiKey: number };
 
 const isHttp = (scheme: string) => ["http", "https"].includes(scheme);
 
 const canDisableUriSanitisation = (scheme: string, host: string) => isHttp(scheme) && !host.includes("/");
+
+let nextUiKey = 0;
+
+export const newLocation = (): LocationValues => ({
+	uiKey: nextUiKey++,
+	id: null,
+	npmplusEnabled: true,
+	path: "",
+	locationType: "",
+	advancedConfig: "",
+	forwardScheme: "http",
+	forwardHost: "",
+	forwardPort: "",
+	npmplusAccessListIds: [],
+	npmplusAccessListType: "global",
+	cachingEnabled: false,
+	blockExploits: false,
+	allowWebsocketUpgrade: true,
+	npmplusNoindex: false,
+	npmplusCrowdsecAppsec: false,
+	npmplusProxyResponseBuffering: false,
+	npmplusProxyRequestBuffering: false,
+	npmplusDisableUriSanitisation: false,
+	npmplusSpoofHostHeader: false,
+	npmplusUpstreamCompression: false,
+	npmplusFancyindex: false,
+	npmplusXFrameOptions: "SAMEORIGIN",
+	npmplusAuthRequest: "none",
+	npmplusAuthRequestUpstream: "",
+});
+
+/** Options missing from older locations stay missing, so that saving doesn't change what nginx does. */
+const toLocationValues = (location: ProxyLocation): LocationValues => ({
+	...location,
+	uiKey: nextUiKey++,
+	forwardPort: location.forwardPort ?? "",
+	npmplusDisableUriSanitisation:
+		(location.npmplusDisableUriSanitisation ?? true) &&
+		canDisableUriSanitisation(location.forwardScheme || "http", location.forwardHost || ""),
+});
 
 export function toFormValues(host: Partial<ProxyHost>): ProxyHostValues {
 	const forwardScheme = host.forwardScheme || "http";
@@ -47,7 +90,7 @@ export function toFormValues(host: Partial<ProxyHost>): ProxyHostValues {
 		// NPMplus always turns these two on, whatever was saved.
 		allowWebsocketUpgrade: true,
 		http2Support: true,
-		locations: host.locations || [],
+		locations: (host.locations || []).map(toLocationValues),
 		certificateId: host.certificateId || 0,
 		sslForced: host.sslForced || false,
 		npmplusHttp3Support: host.npmplusHttp3Support || false,
@@ -81,9 +124,11 @@ export function toPayload(values: ProxyHostValues, id: number | undefined): Prox
 		id,
 		meta: trimmed ? { ...meta, directory: trimmed } : meta,
 		npmplusAccessListIds: values.npmplusAccessListType === "public" ? [] : values.npmplusAccessListIds,
-		locations: values.locations.map((location) =>
-			location.npmplusAccessListType === "custom" ? location : { ...location, npmplusAccessListIds: [] },
-		),
+		locations: values.locations.map(({ uiKey: _, ...location }) => ({
+			...location,
+			npmplusAccessListIds: location.npmplusAccessListType === "custom" ? location.npmplusAccessListIds : [],
+			forwardPort: location.forwardPort || null,
+		})),
 		forwardPort: values.forwardPort || null,
 	} as ProxyHost;
 }
@@ -133,8 +178,7 @@ export function isDisabled({ forwardScheme, forwardHost }: RuleFields, field: st
 	}
 }
 
-const defaults = toFormValues({});
-const moreOptions = [
+const optionFields = [
 	"npmplusNoindex",
 	"npmplusCrowdsecAppsec",
 	"npmplusProxyRequestBuffering",
@@ -146,8 +190,16 @@ const moreOptions = [
 	"npmplusXFrameOptions",
 	"npmplusAuthRequest",
 	"npmplusAuthRequestUpstream",
-	"npmplusLocationConfig",
 ] as const;
 
-export const usesMoreOptions = (values: ProxyHostValues): boolean =>
-	moreOptions.some((field) => values[field] !== defaults[field]);
+const differs = <T>(values: T, defaults: T, fields: readonly (keyof T)[]) =>
+	fields.some((field) => (values[field] ?? defaults[field]) !== defaults[field]);
+
+const defaultHost = toFormValues({});
+const defaultLocation = newLocation();
+
+export const usesMoreOptions = (host: ProxyHostValues): boolean =>
+	differs(host, defaultHost, [...optionFields, "npmplusLocationConfig"]);
+
+export const locationUsesMoreOptions = (location: LocationValues): boolean =>
+	differs(location, defaultLocation, [...optionFields, "npmplusAccessListType", "advancedConfig"]);

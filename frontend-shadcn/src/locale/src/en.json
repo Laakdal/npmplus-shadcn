@@ -575,6 +575,18 @@
 	"loading": {
 		"defaultMessage": "Loading…"
 	},
+	"location.match": {
+		"defaultMessage": "Match"
+	},
+	"location.match.prefix": {
+		"defaultMessage": "Prefix"
+	},
+	"location.path": {
+		"defaultMessage": "Path"
+	},
+	"location.title": {
+		"defaultMessage": "Location {number}"
+	},
 	"login.2fa-code": {
 		"defaultMessage": "Verification Code"
 	},
@@ -610,6 +622,9 @@
 	},
 	"no-permission-error": {
 		"defaultMessage": "You do not have access to view this."
+	},
+	"no-results": {
+		"defaultMessage": "No results"
 	},
 	"no-tls": {
 		"defaultMessage": "No TLS"
@@ -733,6 +748,9 @@
 	},
 	"proxy-host.directory": {
 		"defaultMessage": "Group"
+	},
+	"proxy-host.directory.placeholder": {
+		"defaultMessage": "e.g. Production, Staging"
 	},
 	"proxy-host.forward-host": {
 		"defaultMessage": "Forward Hostname / IP"

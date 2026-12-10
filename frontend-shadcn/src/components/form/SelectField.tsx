@@ -22,7 +22,7 @@ export function SelectField({ name, label, options, inline, className, onValueCh
 			<OptionSelect
 				id={id}
 				options={options}
-				value={value}
+				value={value ?? options[0].value}
 				onValueChange={onValueChange ?? setValue}
 				className={inline ? "w-52 shrink-0" : undefined}
 			/>

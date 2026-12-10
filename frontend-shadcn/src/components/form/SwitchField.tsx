@@ -7,9 +7,11 @@ interface Props {
 	name: string;
 	label: ReactNode;
 	disabled?: boolean;
+	/** Shown when nothing is saved yet. */
+	defaultValue?: boolean;
 	onValueChange?: (value: boolean) => void;
 }
-export function SwitchField({ name, label, disabled, onValueChange }: Props) {
+export function SwitchField({ name, label, disabled, defaultValue = false, onValueChange }: Props) {
 	const { id, value, setValue } = useControl<boolean>(name);
 	return (
 		<Field orientation="horizontal" data-disabled={disabled} className="min-h-10 py-2">
@@ -18,7 +20,7 @@ export function SwitchField({ name, label, disabled, onValueChange }: Props) {
 			</FieldLabel>
 			<Switch
 				id={id}
-				checked={Boolean(value)}
+				checked={value ?? defaultValue}
 				disabled={disabled}
 				onCheckedChange={(checked) => (onValueChange ?? setValue)(checked)}
 			/>

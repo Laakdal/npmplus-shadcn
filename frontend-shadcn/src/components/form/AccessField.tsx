@@ -36,8 +36,9 @@ interface Props {
 export function AccessField({ name, typeName, label, allowGlobal = false }: Props) {
 	const { locale } = useLocaleState();
 	const { data: lists = [], error } = useAccessLists(["owner", "items", "clients"]);
-	const { value: ids, setValue: setIds } = useControl<number[]>(name);
+	const { value: savedIds, setValue: setIds } = useControl<number[]>(name);
 	const { value: type } = useControl<AccessType>(typeName);
+	const ids = savedIds ?? [];
 
 	const types: AccessType[] = ["public"];
 	if (allowGlobal) types.unshift("global");

@@ -128,6 +128,12 @@ export async function createCustomCertificate(api: APIRequestContext, name: stri
 	return certificate;
 }
 
+export async function deleteAllCertificates(api: APIRequestContext): Promise<void> {
+	for (const { id } of await json(await api.get("/api/nginx/certificates"))) {
+		await json(await api.delete(`/api/nginx/certificates/${id}`));
+	}
+}
+
 interface Guard {
 	problems: string[];
 	expectProblems: () => void;

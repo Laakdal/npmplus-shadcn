@@ -27,7 +27,11 @@ export function OptionSelect<Value extends string | number>({
 }: Props<Value>) {
 	return (
 		<Select items={options} value={value} onValueChange={(next) => next !== null && onValueChange(next as Value)}>
-			<SelectTrigger id={id} aria-label={ariaLabel} className={cn("w-full", className)}>
+			<SelectTrigger
+				id={id}
+				aria-label={ariaLabel}
+				className={cn("w-full data-placeholder:text-foreground", className)}
+			>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent alignItemWithTrigger={false} align="start">

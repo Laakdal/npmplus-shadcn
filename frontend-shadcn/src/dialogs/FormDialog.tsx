@@ -72,7 +72,7 @@ function FormBody<Values extends FormikValues>({
 		<form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
 			<Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 flex-1 gap-0">
 				<div className="shrink-0 overflow-x-auto border-b px-3">
-					<TabsList variant="line" className="h-10! gap-2">
+					<TabsList variant="line" className="h-10! gap-0 sm:gap-2">
 						{tabs.map(({ id, label, fields }) => (
 							<TabsTrigger key={id} value={id} className="px-2 after:bottom-[-3px]! after:bg-primary">
 								{label}

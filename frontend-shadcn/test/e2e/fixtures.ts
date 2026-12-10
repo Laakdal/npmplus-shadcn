@@ -178,6 +178,8 @@ export const test = base.extend<Fixtures>({
 			baseURL: OURS,
 			ignoreHTTPSErrors: true,
 			storageState: authFile("ours"),
+			// NPMplus reloads nginx after each change, which can close a connection just as it is reused.
+			extraHTTPHeaders: { connection: "close" },
 		});
 		await use(api);
 		await api.dispose();

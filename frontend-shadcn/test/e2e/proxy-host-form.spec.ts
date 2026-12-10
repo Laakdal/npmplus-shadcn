@@ -61,6 +61,41 @@ test("a domain with a port is refused, not dropped", async ({ page, api }) => {
 	expect(await listProxyHosts(api)).toHaveLength(0);
 });
 
+test("an invalid domain before a valid one is refused, not dropped", async ({ page, api }) => {
+	await createProxyHost(api);
+	const [before] = await listProxyHosts(api);
+	await page.goto("/nginx/proxy");
+	const dialog = await openEdit(page);
+	const domains = dialog.getByLabel("Domain Names");
+	await domains.fill("x.example.com:8080 y.example.com");
+	await save(dialog);
+	await expect(dialog).toContainText("Invalid domain: x.example.com:8080");
+	await expect(domains).toHaveValue("x.example.com:8080 y.example.com");
+	expect((await listProxyHosts(api))[0].modified_on).toBe(before.modified_on);
+});
+
+test("a domain still being typed is saved when the form is sent from the keyboard", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.goto("/nginx/proxy");
+	const dialog = await openEdit(page);
+	const domains = dialog.getByLabel("Domain Names");
+	await domains.fill("new.example.com");
+	await domains.evaluate((input) => input.closest("form")?.requestSubmit());
+	await expect(dialog).toBeHidden();
+	expect((await listProxyHosts(api))[0].domain_names).toEqual(["app.example.com", "new.example.com"]);
+});
+
+test("leaving the domain box after the first domain shows no error", async ({ page }) => {
+	const dialog = await openNew(page);
+	const domains = dialog.getByLabel("Domain Names");
+	await domains.fill("new.example.com");
+	await domains.press("Tab");
+	await expect(dialog.getByRole("button", { name: "Remove new.example.com" })).toBeVisible();
+	await page.waitForTimeout(300);
+	await expect(dialog.getByText("This is required")).toHaveCount(0);
+	await expect(domains).toHaveAttribute("aria-invalid", "false");
+});
+
 test("duplicate domain keeps the popup, the input and the reason", async ({ page, api }) => {
 	await createProxyHost(api);
 	const dialog = await openNew(page);

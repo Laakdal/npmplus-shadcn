@@ -21,10 +21,14 @@ export function DomainNamesField({ name, label, allowWildcards = false }: Props)
 	const draft: string = status?.draft ?? "";
 	const isValid = validateDomain(allowWildcards);
 
-	const validate = (domains: string[]) =>
-		draft.trim() && !isValid(draft)
-			? intl.formatMessage({ id: "error.invalid-domain" }, { domain: draft.trim() })
+	const split = (text: string) => text.split(/[\s,]+/).filter(Boolean);
+
+	const validate = (domains: string[]) => {
+		const invalid = split(draft).find((domain) => !isValid(domain));
+		return invalid
+			? intl.formatMessage({ id: "error.invalid-domain" }, { domain: invalid })
 			: validateDomains(allowWildcards)(domains);
+	};
 
 	const { id, value, error, errorId, setValue, setTouched, aria } = useControl<string[]>(name, validate);
 
@@ -34,8 +38,6 @@ export function DomainNamesField({ name, label, allowWildcards = false }: Props)
 		setValue([...new Set([...value, ...domains])]);
 		return true;
 	};
-
-	const split = (text: string) => text.split(/[\s,]+/).filter(Boolean);
 
 	const onType = (text: string) => {
 		const separated = /^(.*[\s,])([^\s,]*)$/s.exec(text);
@@ -84,8 +86,8 @@ export function DomainNamesField({ name, label, allowWildcards = false }: Props)
 					onChange={(event) => onType(event.target.value)}
 					onKeyDown={onKeyDown}
 					onBlur={() => {
-						if (draft.trim()) add(split(draft));
-						setTouched();
+						// Adding has checked the new list already. Checking again here would use the list from before.
+						setTouched(!(draft.trim() && add(split(draft))));
 					}}
 					{...aria}
 				/>

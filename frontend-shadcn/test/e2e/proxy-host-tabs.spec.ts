@@ -131,6 +131,15 @@ test("location options follow the same rules", async ({ page, api }) => {
 	expect(locations[0].npmplus_proxy_request_buffering).toBeFalsy();
 });
 
+test("an older location without auth request shows no upstream box", async ({ page, api }) => {
+	await createProxyHost(api, { locations: [savedLocation("/old", { npmplus_noindex: true })] });
+	const dialog = await editTab(page, "Custom Locations");
+	const card = location(dialog, 1);
+	await expect(card.getByRole("button", { name: "More options" })).toHaveAttribute("aria-expanded", "true");
+	await expect(card.getByLabel("Auth Request", { exact: true })).toContainText("none");
+	await expect(card.getByLabel("Auth Request Upstream")).toHaveCount(0);
+});
+
 test("TLS options need a certificate", async ({ page, api }) => {
 	const certificate = await createCustomCertificate(api, "Test certificate");
 	await createProxyHost(api);

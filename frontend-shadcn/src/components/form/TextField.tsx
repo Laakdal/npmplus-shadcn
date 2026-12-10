@@ -32,7 +32,7 @@ export function TextField({
 				list={suggestions && `${id}-suggestions`}
 				value={value ?? ""}
 				onChange={(event) => (onValueChange ?? setValue)(event.target.value)}
-				onBlur={setTouched}
+				onBlur={() => setTouched()}
 				{...aria}
 				{...props}
 			/>

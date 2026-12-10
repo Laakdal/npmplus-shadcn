@@ -52,7 +52,7 @@ export function OptionFields({ path }: { path?: string }) {
 				inline
 				className="py-2"
 			/>
-			{getIn(values, authRequest) !== "none" && (
+			{(getIn(values, authRequest) ?? "none") !== "none" && (
 				<TextField
 					name={ruleField("npmplusAuthRequestUpstream").name}
 					label={<T id="host.auth-request-upstream" />}

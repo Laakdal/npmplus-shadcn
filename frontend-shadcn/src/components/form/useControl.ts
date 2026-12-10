@@ -15,7 +15,7 @@ export function useControl<Value>(name: string, validate?: FieldValidator) {
 		error: message,
 		errorId,
 		setValue: (next: Value) => setFieldValue(name, next),
-		setTouched: () => setFieldTouched(name),
+		setTouched: (validate = true) => setFieldTouched(name, true, validate),
 		aria: { "aria-invalid": Boolean(message), "aria-describedby": message ? errorId : undefined },
 	};
 }

@@ -62,6 +62,9 @@ function FormBody<Values extends FormikValues>({
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
 		if (formik.isSubmitting) return;
+		// A field may still hold typed text that it adds when it loses focus, such as a domain without Enter.
+		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+		await new Promise((resolve) => setTimeout(resolve));
 		const errors = await formik.validateForm();
 		const tabWithError = tabs.find(({ fields }) => fields.some((field) => getIn(errors, field)));
 		if (tabWithError) setActiveTab(tabWithError.id);

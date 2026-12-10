@@ -13,3 +13,10 @@ Built on NPMplus `2026-12-09-r2`.
 - New Proxy Hosts list: search, sorting, groups, status with the nginx error, enable, disable, delete and help.
 - New proxy host popup for adding, editing and cloning, with the same four tabs as before and a warning before unsaved changes are lost.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.
+
+### Different from the original UI
+
+- Choosing another certificate, or none, removes the DNS provider and its credentials from the host. Certificates keep their own copy for renewals.
+- Tab moves to the next field in the nginx configuration boxes instead of adding spaces, so the keyboard can reach Save.
+- A custom location without a path can't be saved. The original dropped it without saying so.
+- Typed text left in the domain box is added when you save, or blocks saving if it isn't a valid domain.

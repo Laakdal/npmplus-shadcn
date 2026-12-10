@@ -1,7 +1,7 @@
 import { toast } from "src/components/ui/toast";
 import { intl } from "src/locale";
 
-export const showSuccess = (message: string) => {
+const showSuccess = (message: string) => {
 	toast.add({ type: "success", title: message });
 };
 

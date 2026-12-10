@@ -140,6 +140,9 @@
 	"action.enable": {
 		"defaultMessage": "Enable"
 	},
+	"action.more": {
+		"defaultMessage": "More actions"
+	},
 	"action.permissions": {
 		"defaultMessage": "Permissions"
 	},
@@ -271,6 +274,9 @@
 	},
 	"column.access": {
 		"defaultMessage": "Access"
+	},
+	"column.actions": {
+		"defaultMessage": "Actions"
 	},
 	"column.authorization": {
 		"defaultMessage": "Authorization"
@@ -545,6 +551,9 @@
 	"lets-encrypt-via-http": {
 		"defaultMessage": "Certbot via HTTP"
 	},
+	"list.showing": {
+		"defaultMessage": "Showing {from}-{to} of {total}"
+	},
 	"loading": {
 		"defaultMessage": "Loading…"
 	},
@@ -772,6 +781,9 @@
 	},
 	"save": {
 		"defaultMessage": "Save"
+	},
+	"search": {
+		"defaultMessage": "Search"
 	},
 	"setting": {
 		"defaultMessage": "Setting"

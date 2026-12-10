@@ -1,0 +1,150 @@
+import type { Page } from "@playwright/test";
+import { createProxyHost, createUser, deleteAllProxyHosts, deleteUser, expect, listProxyHosts, test } from "./fixtures";
+
+test.beforeEach(async ({ api }) => deleteAllProxyHosts(api));
+
+const rows = (page: Page) => page.getByRole("row", { name: /example\.com/ });
+
+test("shows a host and hides owner and ID", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.goto("/nginx/proxy");
+	const row = page.getByRole("row", { name: /app\.example\.com/ });
+	await expect(row.getByRole("link", { name: "http://10.0.0.5:5678" })).toBeVisible();
+	await expect(row).toContainText("Publicly Accessible");
+	await expect(row).toContainText("Online");
+	await expect(page.getByRole("columnheader")).toHaveText([
+		"Source",
+		"Destination",
+		"TLS",
+		"Access",
+		"Status",
+		"Actions",
+	]);
+	await expect(page.getByText("Showing 1-1 of 1")).toBeVisible();
+});
+
+test("delete names the host and removes it", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.goto("/nginx/proxy");
+	await page.getByRole("button", { name: "More actions" }).click();
+	await page.getByRole("menuitem", { name: "Delete" }).click();
+	const dialog = page.getByRole("alertdialog");
+	await expect(dialog).toContainText("app.example.com");
+	await dialog.getByRole("button", { name: "Delete" }).click();
+	await expect(page.getByText("Proxy Host has been deleted")).toBeVisible();
+	await expect(rows(page)).toHaveCount(0);
+	expect(await listProxyHosts(api)).toHaveLength(0);
+});
+
+test("long domains fit on a phone", async ({ page, api }) => {
+	const domain_names = Array.from(
+		{ length: 10 },
+		(_, i) => `a-very-long-subdomain-name-number-${i}.department.example.com`,
+	);
+	await createProxyHost(api, { domain_names });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/nginx/proxy");
+	await expect(page.getByRole("listitem").filter({ hasText: domain_names[0] })).toContainText("Online");
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("search matches domain, destination and port", async ({ page, api }) => {
+	await createProxyHost(api, { domain_names: ["a.example.com"], forward_host: "10.0.0.7", forward_port: 8080 });
+	await createProxyHost(api, { domain_names: ["b.example.com"], forward_host: "10.0.0.8", forward_port: 9090 });
+	await page.goto("/nginx/proxy");
+	await expect(rows(page)).toHaveCount(2);
+	for (const [search, match] of [
+		["B.EXAMPLE", "b.example.com"],
+		["10.0.0.7", "a.example.com"],
+		["9090", "b.example.com"],
+	]) {
+		await page.getByRole("searchbox", { name: "Search" }).fill(search);
+		await expect(rows(page)).toHaveCount(1);
+		await expect(rows(page)).toContainText(match);
+	}
+	await page.getByRole("searchbox", { name: "Search" }).fill("nothing-like-this");
+	await expect(page.getByText("No results found")).toBeVisible();
+});
+
+test("sorting by source", async ({ page, api }) => {
+	for (const name of ["b", "c", "a"]) await createProxyHost(api, { domain_names: [`${name}.example.com`] });
+	await page.goto("/nginx/proxy");
+	const source = page.getByRole("columnheader", { name: "Source" });
+	await source.getByRole("button").click();
+	await expect(source).toHaveAttribute("aria-sort", "ascending");
+	await expect(rows(page)).toContainText(["a.example.com", "b.example.com", "c.example.com"]);
+	await source.getByRole("button").click();
+	await expect(source).toHaveAttribute("aria-sort", "descending");
+	await expect(rows(page)).toContainText(["c.example.com", "b.example.com", "a.example.com"]);
+});
+
+test("groups by directory", async ({ page, api }) => {
+	await createProxyHost(api, { domain_names: ["a.example.com"] });
+	await createProxyHost(api, { domain_names: ["b.example.com"], meta: { directory: "Media" } });
+	await page.goto("/nginx/proxy");
+	await expect(page.getByRole("rowheader")).toHaveText(["Media", "No group"]);
+	await expect(rows(page)).toContainText(["b.example.com", "a.example.com"]);
+});
+
+test("disable and enable", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.goto("/nginx/proxy");
+	for (const [action, status, enabled] of [
+		["Disable", "Disabled", false],
+		["Enable", "Online", true],
+	] as const) {
+		await page.getByRole("button", { name: "More actions" }).click();
+		await page.getByRole("menuitem", { name: action }).click();
+		await expect(rows(page)).toContainText(status);
+		expect((await listProxyHosts(api))[0].enabled).toBe(enabled);
+	}
+});
+
+test("empty list", async ({ page }) => {
+	await page.goto("/nginx/proxy");
+	await expect(page.getByText("There are no Proxy Hosts")).toBeVisible();
+	await expect(page.getByRole("button", { name: "Add Proxy Host" })).toBeVisible();
+});
+
+test("offline host explains why", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.route("**/api/nginx/proxy-hosts?*", async (route) => {
+		const response = await route.fetch();
+		const [host] = await response.json();
+		await route.fulfill({
+			response,
+			json: [{ ...host, meta: { nginx_online: false, nginx_err: "bad directive" } }],
+		});
+	});
+	await page.goto("/nginx/proxy");
+	await expect(page.getByText("bad directive")).toBeHidden();
+	await rows(page).getByRole("button", { name: "Offline" }).focus();
+	await expect(page.getByText("bad directive")).toBeVisible();
+	// Phones have no hover or focus, so the card shows the reason straight away.
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.reload();
+	await expect(page.getByRole("listitem").getByText("bad directive")).toBeVisible();
+});
+
+test("help opens", async ({ page }) => {
+	await page.goto("/nginx/proxy");
+	await page.getByRole("button", { name: "Help" }).click();
+	const heading = page.getByRole("dialog").getByRole("heading", { name: "What is a Proxy Host?" });
+	await expect(heading).toBeVisible();
+});
+
+test("view-only user", async ({ api, signInAs }) => {
+	await createProxyHost(api);
+	const user = await createUser(api, { proxy_hosts: "view" });
+	try {
+		const page = await (await signInAs(user)).newPage();
+		await page.goto("/nginx/proxy");
+		await expect(rows(page)).toContainText("Online");
+		await expect(page.getByRole("button", { name: "Edit" })).toBeVisible();
+		for (const name of ["Add Proxy Host", "More actions"]) {
+			await expect(page.getByRole("button", { name })).toBeHidden();
+		}
+	} finally {
+		await deleteUser(api, user.id);
+	}
+});

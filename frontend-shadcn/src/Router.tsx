@@ -8,8 +8,9 @@ import { useHealth } from "src/hooks";
 import Login from "src/pages/Login";
 import NotBuilt from "src/pages/NotBuilt";
 import NotFound from "src/pages/NotFound";
+import ProxyHosts from "src/pages/ProxyHosts";
 
-const pages = navigation.flatMap((item) => item.items ?? [item]);
+const unbuiltPages = navigation.flatMap((item) => item.items ?? [item]).filter(({ to }) => to !== "/nginx/proxy");
 
 function Router() {
 	const health = useHealth();
@@ -39,9 +40,10 @@ function Router() {
 		<BrowserRouter>
 			<Routes>
 				<Route element={<AppLayout />}>
-					{pages.map(({ to, label }) => (
+					{unbuiltPages.map(({ to, label }) => (
 						<Route key={label} path={to} element={<NotBuilt title={label} />} />
 					))}
+					<Route path="/nginx/proxy" element={<ProxyHosts />} />
 					<Route path="*" element={<NotFound />} />
 				</Route>
 			</Routes>

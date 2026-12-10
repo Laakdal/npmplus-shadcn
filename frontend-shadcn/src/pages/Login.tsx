@@ -1,5 +1,7 @@
 import { Form, Formik, Field as FormikField } from "formik";
 import { useEffect, useRef, useState } from "react";
+import { LanguageMenu } from "src/components/layout/LanguageMenu";
+import { ThemeButton } from "src/components/layout/ThemeButton";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { Card, CardContent } from "src/components/ui/card";
@@ -219,7 +221,11 @@ export default function Login() {
 	const health = useHealth();
 
 	return (
-		<main className="flex min-h-svh flex-col items-center justify-center gap-6 p-4">
+		<main className="relative flex min-h-svh flex-col items-center justify-center gap-6 p-4">
+			<div className="absolute top-4 right-4 flex gap-1">
+				<LanguageMenu />
+				<ThemeButton />
+			</div>
 			<div className="flex items-center gap-2 text-xl font-semibold">
 				<img src="/images/logo-no-text.svg" alt="" className="size-8" />
 				NPMplus

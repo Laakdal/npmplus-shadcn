@@ -104,6 +104,9 @@
 	"access-lists": {
 		"defaultMessage": "Access Lists"
 	},
+	"account": {
+		"defaultMessage": "Account"
+	},
 	"action.add": {
 		"defaultMessage": "Add"
 	},
@@ -467,6 +470,9 @@
 	"footer.github-fork": {
 		"defaultMessage": "Fork me on Github"
 	},
+	"footer.ui-source": {
+		"defaultMessage": "UI source code"
+	},
 	"help": {
 		"defaultMessage": "Help"
 	},
@@ -527,6 +533,9 @@
 	"http-only": {
 		"defaultMessage": "HTTP Only"
 	},
+	"language": {
+		"defaultMessage": "Language"
+	},
 	"lets-encrypt": {
 		"defaultMessage": "Certbot"
 	},
@@ -556,6 +565,9 @@
 	},
 	"login.title": {
 		"defaultMessage": "Login to your account"
+	},
+	"menu": {
+		"defaultMessage": "Menu"
 	},
 	"mtls-certificate": {
 		"defaultMessage": "mTLS Certificate"
@@ -850,6 +862,9 @@
 	},
 	"test": {
 		"defaultMessage": "Test"
+	},
+	"theme": {
+		"defaultMessage": "Theme"
 	},
 	"update-available": {
 		"defaultMessage": "Update Available: {latestVersion}"

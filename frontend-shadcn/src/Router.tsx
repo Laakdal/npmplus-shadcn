@@ -1,9 +1,15 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Loading } from "src/components/Loading";
+import { AppLayout } from "src/components/layout/AppLayout";
+import { navigation } from "src/components/layout/navigation";
 import { Unhealthy } from "src/components/Unhealthy";
 import { useAuthState } from "src/context";
 import { useHealth } from "src/hooks";
-import { T } from "src/locale";
 import Login from "src/pages/Login";
+import NotBuilt from "src/pages/NotBuilt";
+import NotFound from "src/pages/NotFound";
+
+const pages = navigation.flatMap((item) => item.items ?? [item]);
 
 function Router() {
 	const health = useHealth();
@@ -18,7 +24,11 @@ function Router() {
 	}
 
 	if (!health.data.setup) {
-		return <T id="page-not-built" />;
+		return (
+			<main className="p-6">
+				<NotBuilt title="setup.title" />
+			</main>
+		);
 	}
 
 	if (!authenticated) {
@@ -26,10 +36,16 @@ function Router() {
 	}
 
 	return (
-		<>
-			<img src="/images/logo-no-text.svg" alt="NPMplus" width={48} height={48} />
-			<p>NPMplus</p>
-		</>
+		<BrowserRouter>
+			<Routes>
+				<Route element={<AppLayout />}>
+					{pages.map(({ to, label }) => (
+						<Route key={label} path={to} element={<NotBuilt title={label} />} />
+					))}
+					<Route path="*" element={<NotFound />} />
+				</Route>
+			</Routes>
+		</BrowserRouter>
 	);
 }
 

@@ -18,7 +18,11 @@ test("signs in and out", async ({ page }) => {
 	await page.goto("/");
 	await submitPassword(page, ADMIN.password);
 	await expect(page.getByRole("button", { name: "Sign in" })).toBeHidden();
-	await expect(page.getByRole("img", { name: "NPMplus" })).toBeVisible();
+	await page.getByRole("button", { name: "Account" }).click();
+	await page.getByRole("menuitem", { name: "Logout" }).click();
+	await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Language" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Theme" })).toBeVisible();
 });
 
 test("wrong password shows the reason and keeps the email", async ({ page }) => {

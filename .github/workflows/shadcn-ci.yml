@@ -1,0 +1,57 @@
+# Checks the shadcn UI. The browser tests in frontend-shadcn/test/e2e run locally, not here.
+name: shadcn CI
+on:
+  push:
+    branches:
+      - shadcn
+    paths:
+      - frontend-shadcn/**
+      - Dockerfile.shadcn
+      - .github/workflows/shadcn-ci.yml
+  pull_request:
+    paths:
+      - frontend-shadcn/**
+      - Dockerfile.shadcn
+      - .github/workflows/shadcn-ci.yml
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend-shadcn
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+        with:
+          package_json_file: frontend-shadcn/package.json
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend-shadcn/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test:unit
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_FILE: frontend-shadcn/test/compose.yaml
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: build and start NPMplus with this UI
+        run: docker compose up -d --build --wait shadcn
+      - name: the UI and the API answer
+        run: |
+          curl -fsSk https://localhost:8181/ | grep '<div id="root">'
+          curl -fsSk https://localhost:8181/api/ | jq -e '.status == "OK"'
+      - name: container log
+        if: failure()
+        run: docker compose logs shadcn

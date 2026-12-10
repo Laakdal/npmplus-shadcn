@@ -16,6 +16,8 @@
 /CLAUDE.md
 /docs/agents/
 /docs/superpowers/
+/.claude/
+/frontend-shadcn/.claude/
 
 # Secrets and personal settings
 .env

@@ -1,1 +1,33 @@
+# From NPMplus
 **/node_modules
+
+# Build output
+/frontend-shadcn/dist/
+/frontend-shadcn/src/locale/lang/
+*.tsbuildinfo
+
+# Browser tests: results, saved sign-ins, generated certificates
+/frontend-shadcn/test-results/
+/frontend-shadcn/playwright-report/
+/frontend-shadcn/test/.auth/
+
+# Agent instructions and planning docs, kept on this PC only
+/AGENTS.md
+/CLAUDE.md
+/docs/agents/
+/docs/superpowers/
+
+# Secrets and personal settings
+.env
+.env.*
+!.env.example
+*.local
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Logs, editors and operating systems
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,7 @@
+# Changelog
+
+Changes to the shadcn UI for NPMplus, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each release names the NPMplus version it is built on.
+
+## Unreleased
+
+Built on NPMplus `2026-12-09-r2`.

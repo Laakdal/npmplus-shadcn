@@ -1,0 +1,40 @@
+name: npmplus-shadcn-test
+
+x-npmplus: &npmplus
+  environment:
+    TZ: UTC
+    INITIAL_ADMIN_EMAIL: admin@example.com
+    INITIAL_ADMIN_PASSWORD: test-password-123
+    DISABLE_GRAVATAR: "true"
+    # Fixed, so saved test sessions survive a restart.
+    COOKIE_SECRET: test-only-cookie-secret
+  healthcheck:
+    test: ["CMD", "healthcheck.sh"]
+    interval: 2s
+    timeout: 5s
+    retries: 60
+
+services:
+  shadcn:
+    <<: *npmplus
+    image: npmplus-shadcn:test
+    build:
+      context: ../..
+      dockerfile: Dockerfile.shadcn
+    ports:
+      - "127.0.0.1:8181:81"
+    volumes:
+      - shadcn-data:/data
+
+  original:
+    <<: *npmplus
+    image: docker.io/zoeyvid/npmplus:2026-12-09-r2
+    ports:
+      - "127.0.0.1:8182:81"
+    volumes:
+      - original-data:/data
+
+# NPMplus refuses to start without a mounted /data. `docker compose down -v` gives a fresh start.
+volumes:
+  shadcn-data:
+  original-data:

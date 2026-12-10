@@ -1,0 +1,5 @@
+# Serves ../dist from this PC, for use with `pnpm build:watch`.
+services:
+  shadcn:
+    volumes:
+      - ../dist:/app/frontend:ro

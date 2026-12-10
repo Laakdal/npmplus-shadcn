@@ -1,0 +1,194 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import {
+	type APIRequestContext,
+	type APIResponse,
+	type BrowserContext,
+	test as base,
+	expect,
+	request,
+} from "@playwright/test";
+
+export { expect };
+
+export const OURS = "https://localhost:8181";
+export const ORIGINAL = "https://localhost:8182";
+export const ADMIN = { email: "admin@example.com", password: "test-password-123" };
+
+const authDir = path.join(import.meta.dirname, "..", ".auth");
+const composeFile = path.join(import.meta.dirname, "..", "compose.yaml");
+export const authFile = (name: "ours" | "original") => path.join(authDir, `${name}.json`);
+export const certFile = (name: "cert.pem" | "key.pem") => path.join(authDir, name);
+
+export type ApiProxyHost = Record<string, any>;
+type Credentials = { email: string; password: string };
+type PermissionLevel = "manage" | "view" | "hidden";
+
+export function compose(...args: string[]): string {
+	return execFileSync("docker", ["compose", "-f", composeFile, ...args], { encoding: "utf8", stdio: "pipe" });
+}
+
+/** Restarts our container, which also resets NPMplus's sign-in limiter. */
+export async function restartApp(): Promise<void> {
+	compose("restart", "shadcn");
+	compose("up", "-d", "--wait", "--no-build", "shadcn");
+}
+
+async function json(response: APIResponse): Promise<any> {
+	if (!response.ok()) throw new Error(`${response.url()} answered ${response.status()}: ${await response.text()}`);
+	return response.json();
+}
+
+/** Signs in through the API and returns the session in the form the UI expects to find it. */
+export async function createSession(origin: string, user: Credentials) {
+	const client = await request.newContext({ baseURL: origin, ignoreHTTPSErrors: true });
+	const { expires } = await json(
+		await client.post("/api/tokens", { data: { identity: user.email, secret: user.password } }),
+	);
+	const { cookies } = await client.storageState();
+	await client.dispose();
+	return {
+		cookies,
+		origins: [{ origin, localStorage: [{ name: "authentications", value: JSON.stringify([{ expires }]) }] }],
+	};
+}
+
+export async function createProxyHost(
+	api: APIRequestContext,
+	overrides: Partial<ApiProxyHost> = {},
+): Promise<ApiProxyHost> {
+	const data = {
+		domain_names: ["app.example.com"],
+		forward_scheme: "http",
+		forward_host: "10.0.0.5",
+		forward_port: 5678,
+		...overrides,
+	};
+	return json(await api.post("/api/nginx/proxy-hosts", { data }));
+}
+
+export async function listProxyHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
+	return json(await api.get("/api/nginx/proxy-hosts"));
+}
+
+export async function deleteAllProxyHosts(api: APIRequestContext): Promise<void> {
+	for (const host of await listProxyHosts(api)) {
+		await json(await api.delete(`/api/nginx/proxy-hosts/${host.id}`));
+	}
+}
+
+export async function createUser(api: APIRequestContext, permissions: Record<string, PermissionLevel>) {
+	const email = `user-${Date.now()}@example.com`;
+	const password = "test-password-456";
+	const { id } = await json(
+		await api.post("/api/users", {
+			data: {
+				name: "Test User",
+				nickname: "Tester",
+				email,
+				roles: [],
+				auth: { type: "password", secret: password },
+			},
+		}),
+	);
+	await json(await api.put(`/api/users/${id}/permissions`, { data: { visibility: "all", ...permissions } }));
+	return { id: id as number, email, password };
+}
+
+export async function deleteUser(api: APIRequestContext, id: number): Promise<void> {
+	await json(await api.delete(`/api/users/${id}`));
+}
+
+export async function createAccessList(api: APIRequestContext, name: string): Promise<{ id: number }> {
+	const items = [{ username: "guest", password: "guest-password" }];
+	return json(await api.post("/api/nginx/access-lists", { data: { name, items } }));
+}
+
+export async function createCustomCertificate(api: APIRequestContext, name: string): Promise<{ id: number }> {
+	const certificate = await json(
+		await api.post("/api/nginx/certificates", { data: { provider: "other", nice_name: name } }),
+	);
+	const pem = (file: "cert.pem" | "key.pem") => ({
+		name: file,
+		mimeType: "application/x-pem-file",
+		buffer: readFileSync(certFile(file)),
+	});
+	await json(
+		await api.post(`/api/nginx/certificates/${certificate.id}/upload`, {
+			multipart: { certificate: pem("cert.pem"), certificate_key: pem("key.pem") },
+		}),
+	);
+	return certificate;
+}
+
+interface Guard {
+	problems: string[];
+	expectProblems: () => void;
+	watch: (context: BrowserContext) => Promise<void>;
+}
+
+interface Fixtures {
+	api: APIRequestContext;
+	guard: Guard;
+	signInAs: (user: Credentials) => Promise<BrowserContext>;
+}
+
+export const test = base.extend<Fixtures>({
+	// Every test fails on a blocked resource, an uncaught error or a request to another site.
+	guard: [
+		async ({ context }, use) => {
+			const problems: string[] = [];
+			let expected = false;
+			const watch = async (target: BrowserContext) => {
+				await target.exposeFunction("__reportViolation", (text: string) => problems.push(text));
+				await target.addInitScript(() => {
+					document.addEventListener("securitypolicyviolation", (event) => {
+						(window as any).__reportViolation(`${event.effectiveDirective} blocked ${event.blockedURI}`);
+					});
+				});
+				target.on("weberror", (error) => problems.push(`uncaught ${error.error().message}`));
+				target.on("request", (req) => {
+					const url = new URL(req.url());
+					if (url.protocol.startsWith("http") && url.origin !== OURS)
+						problems.push(`left the site for ${req.url()}`);
+				});
+			};
+			await watch(context);
+			await use({
+				problems,
+				expectProblems: () => {
+					expected = true;
+				},
+				watch,
+			});
+			if (!expected) expect(problems).toEqual([]);
+		},
+		{ auto: true },
+	],
+
+	api: async ({ playwright }, use) => {
+		const api = await playwright.request.newContext({
+			baseURL: OURS,
+			ignoreHTTPSErrors: true,
+			storageState: authFile("ours"),
+		});
+		await use(api);
+		await api.dispose();
+	},
+
+	signInAs: async ({ browser, guard }, use) => {
+		const contexts: BrowserContext[] = [];
+		await use(async (user) => {
+			const context = await browser.newContext({
+				baseURL: OURS,
+				ignoreHTTPSErrors: true,
+				storageState: await createSession(OURS, user),
+			});
+			contexts.push(context);
+			await guard.watch(context);
+			return context;
+		});
+		await Promise.all(contexts.map((context) => context.close()));
+	},
+});

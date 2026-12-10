@@ -4,3 +4,12 @@
 @theme {
 	--font-sans: "Inter Variable", system-ui, sans-serif;
 }
+
+/* Base UI normally injects this rule at runtime, which NPMplus's security policy blocks. */
+.base-ui-disable-scrollbar {
+	scrollbar-width: none;
+}
+
+.base-ui-disable-scrollbar::-webkit-scrollbar {
+	display: none;
+}

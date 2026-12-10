@@ -1,0 +1,19 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { ADMIN, authFile, certFile, compose, createSession, ORIGINAL, OURS } from "./fixtures";
+
+const selfSign = [
+	"openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 365",
+	"-subj '/CN=*.example.com' -addext 'subjectAltName=DNS:*.example.com'",
+	"-keyout /tmp/test-key.pem -out /tmp/test-cert.pem",
+].join(" ");
+
+export default async function globalSetup() {
+	mkdirSync(path.dirname(authFile("ours")), { recursive: true });
+	writeFileSync(authFile("ours"), JSON.stringify(await createSession(OURS, ADMIN)));
+	writeFileSync(authFile("original"), JSON.stringify(await createSession(ORIGINAL, ADMIN)));
+
+	compose("exec", "-T", "shadcn", "sh", "-c", selfSign);
+	writeFileSync(certFile("cert.pem"), compose("exec", "-T", "shadcn", "cat", "/tmp/test-cert.pem"));
+	writeFileSync(certFile("key.pem"), compose("exec", "-T", "shadcn", "cat", "/tmp/test-key.pem"));
+}

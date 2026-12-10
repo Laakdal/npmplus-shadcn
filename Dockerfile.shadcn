@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+# The official NPMplus image with its web UI replaced by frontend-shadcn.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+WORKDIR /app
+RUN npm install -g pnpm@12.28.0
+COPY frontend-shadcn/package.json frontend-shadcn/pnpm-lock.yaml frontend-shadcn/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY frontend-shadcn ./
+RUN pnpm typecheck && pnpm build
+
+FROM docker.io/zoeyvid/npmplus:2026-12-09-r2
+# Allow the bundled Inter font. The first check fails the build if NPMplus changes this policy.
+RUN conf=/usr/local/nginx/conf/conf.d/npmplus.conf && \
+    test "$(grep -c "manifest-src 'self';" "$conf")" = 1 && \
+    sed -i "s|manifest-src 'self';|manifest-src 'self'; font-src 'self';|" "$conf" && \
+    rm -rf /app/frontend
+COPY --from=build /app/dist /app/frontend

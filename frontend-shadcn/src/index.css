@@ -86,6 +86,9 @@
 	--popover-foreground: #18181b;
 	--primary: #0a5cf5;
 	--primary-foreground: #ffffff;
+	--primary-top: var(--primary);
+	--primary-bottom: var(--primary);
+	--primary-edge: var(--primary);
 	--secondary: #f4f4f5;
 	--secondary-foreground: #18181b;
 	--muted: #f4f4f5;
@@ -133,6 +136,9 @@
 	--menu: #171717;
 	--menu-highlight: #262626;
 	--primary: #5491f6;
+	--primary-top: #2a76f0;
+	--primary-bottom: #005aeb;
+	--primary-edge: #004dcc;
 	--ring: #5491f6;
 	--sidebar: #030303;
 	--sidebar-foreground: #f5f5f5;
@@ -155,6 +161,9 @@
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
 	--color-primary-foreground: var(--primary-foreground);
+	--color-primary-top: var(--primary-top);
+	--color-primary-bottom: var(--primary-bottom);
+	--color-primary-edge: var(--primary-edge);
 	--color-secondary: var(--secondary);
 	--color-secondary-foreground: var(--secondary-foreground);
 	--color-muted: var(--muted);

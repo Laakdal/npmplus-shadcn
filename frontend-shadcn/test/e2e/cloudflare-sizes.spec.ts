@@ -147,3 +147,14 @@ test("names: the subdomain in white, the main domain in grey", async ({ page }) 
 	await expect(link.getByText("app", { exact: true })).toHaveCSS("color", cf.text);
 	await expect(link.getByText(".example.com", { exact: true })).toHaveCSS("color", "rgb(161, 161, 161)");
 });
+
+test("primary button: Cloudflare's deeper blue gradient, a light top line and a dark blue edge", async ({ page }) => {
+	const add = page.getByRole("button", { name: "Add Proxy Host" });
+	await expect(add).toHaveCSS(
+		"background-image",
+		/linear-gradient\(.*rgb\(42, 118, 240\) 0%, rgb\(0, 90, 235\) 100%\)/,
+	);
+	const shadow = await add.evaluate((element) => getComputedStyle(element).boxShadow);
+	expect(shadow).toContain("rgb(84, 145, 246) 0px 1px 0px 0px inset");
+	expect(shadow).toContain("rgb(0, 77, 204) 0px 0px 0px 1px");
+});

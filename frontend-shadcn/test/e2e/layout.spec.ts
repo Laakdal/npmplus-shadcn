@@ -73,6 +73,35 @@ test("footer shows version and update notice", async ({ page }) => {
 	await expect(footer.getByRole("link", { name: "2099-01-01-r1" })).toBeVisible();
 });
 
+test("footer is a bar like Cloudflare's: bordered, centred links split by lines, licence last", async ({ page }) => {
+	await page.goto("/");
+	const footer = page.getByRole("contentinfo");
+	const box = await footer.boundingBox();
+	const header = await page.getByRole("banner").boundingBox();
+	expect(box?.height).toBe(46);
+	expect(box?.x).toBe(header?.x);
+	expect(box?.width).toBe(header?.width);
+	expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(page.viewportSize()?.height);
+	await expect(footer).toHaveCSS("border-top-width", "1px");
+	const items = footer.getByRole("listitem");
+	await expect(items.nth(1)).toHaveCSS("border-left-width", "1px");
+	await expect(items.first()).toHaveCSS("border-left-width", "0px");
+	await expect(items.first().getByRole("link")).toHaveCSS("font-size", "14px");
+	expect((await footer.innerText()).trim()).toMatch(/AGPL-3\.0 \(and MIT\)$/);
+	const first = await items.first().boundingBox();
+	const last = await footer.getByText(/AGPL-3\.0/).boundingBox();
+	const left = (first?.x ?? 0) - (box?.x ?? 0);
+	const right = (box?.x ?? 0) + (box?.width ?? 0) - ((last?.x ?? 0) + (last?.width ?? 0));
+	expect(Math.abs(left - right)).toBeLessThan(2);
+});
+
+test("on phones the footer wraps without dividers at the start of a line", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.goto("/");
+	const items = page.getByRole("contentinfo").getByRole("listitem");
+	for (const item of await items.all()) await expect(item).toHaveCSS("border-left-width", "0px");
+});
+
 test("long menu names wrap instead of being cut off", async ({ page }) => {
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Language" }).click();

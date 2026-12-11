@@ -330,3 +330,14 @@ test("Tab leaves the nginx box", async ({ page }) => {
 	await expect(code).toBeFocused();
 	await expect(code).toHaveValue("");
 });
+
+test("a long certificate name stays inside the phone popup", async ({ page, api }) => {
+	const names = Array.from({ length: 6 }, (_, index) => `service-${index}.example.com`).join(", ");
+	await createCustomCertificate(api, names);
+	await page.setViewportSize({ width: 390, height: 844 });
+	const dialog = await openNew(page);
+	await openTab(dialog, "TLS");
+	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /service-0/);
+	const panel = dialog.locator("[data-slot=scroll-area-viewport]").filter({ visible: true });
+	expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});

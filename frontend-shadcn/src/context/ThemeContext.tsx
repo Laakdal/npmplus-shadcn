@@ -1,20 +1,10 @@
-import {
-	createContext,
-	type ReactNode,
-	useCallback,
-	useContext,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-} from "react";
+import { createContext, type ReactNode, useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 
 // Not the original UI's key, so a theme saved there doesn't override the dark default here.
 const StorageKey = "npmplus-theme";
 export const Light = "light";
 export const Dark = "dark";
-const Fading = "theme-transition";
-const FadeTime = 500;
 
 export type Theme = typeof Light | typeof Dark;
 
@@ -28,16 +18,13 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
 	const [theme, setThemeNow] = useState<Theme>(() => (localStorage.getItem(StorageKey) === Light ? Light : Dark));
-	const fadeTimer = useRef<number>(undefined);
 
 	const setTheme = useCallback((next: Theme) => {
-		if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			const root = document.documentElement;
-			root.classList.add(Fading);
-			window.clearTimeout(fadeTimer.current);
-			fadeTimer.current = window.setTimeout(() => root.classList.remove(Fading), FadeTime);
+		if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			setThemeNow(next);
+			return;
 		}
-		setThemeNow(next);
+		document.startViewTransition(() => flushSync(() => setThemeNow(next)));
 	}, []);
 
 	useLayoutEffect(() => {

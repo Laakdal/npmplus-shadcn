@@ -211,12 +211,7 @@
 	display: none;
 }
 
-.theme-transition,
-.theme-transition *,
-.theme-transition *::before,
-.theme-transition *::after {
-	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow !important;
-	transition-duration: 500ms !important;
-	transition-timing-function: ease !important;
-	transition-delay: 0s !important;
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 500ms;
 }

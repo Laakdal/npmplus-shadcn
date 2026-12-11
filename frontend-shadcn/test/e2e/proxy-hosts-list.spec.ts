@@ -156,3 +156,14 @@ test("view-only user", async ({ api, signInAs }) => {
 		await deleteUser(api, user.id);
 	}
 });
+
+test("a long domain wraps instead of pushing columns out of the card on a narrow desktop", async ({ page, api }) => {
+	await createProxyHost(api, { domain_names: ["a-very-long-subdomain-name-for-testing.internal.example.com"] });
+	await page.setViewportSize({ width: 1100, height: 800 });
+	await page.goto("/nginx/proxy");
+	const table = page.getByRole("table");
+	await expect(table).toBeVisible();
+	expect(
+		await table.evaluate((element) => element.scrollWidth - (element.parentElement?.clientWidth ?? 0)),
+	).toBeLessThanOrEqual(0);
+});

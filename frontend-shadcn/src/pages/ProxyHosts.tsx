@@ -47,7 +47,7 @@ const accessLabel = ({ accessLists, npmplusAccessListType }: ProxyHost) =>
 
 function Domains({ host }: { host: ProxyHost }) {
 	return (
-		<div className="flex flex-wrap gap-x-3 font-medium">
+		<div className="flex flex-wrap gap-x-3 font-medium whitespace-normal">
 			{host.domainNames.map((domain) =>
 				domain.includes("*") ? (
 					<span key={domain} className="break-all">

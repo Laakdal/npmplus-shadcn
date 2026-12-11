@@ -213,12 +213,17 @@ test("propagation seconds must be a whole number from 0 to 7200", async ({ page 
 		return route.fallback();
 	});
 	const seconds = dialog.getByLabel("Propagation Seconds");
+	const message = dialog.getByText("Enter a whole number from 0 to 7200");
 	for (const typed of ["-5", "1.5", "99999"]) {
+		await seconds.fill("30");
+		await expect(message).toBeHidden();
 		await seconds.fill(typed);
 		await save(dialog);
 		await expect(seconds).toHaveValue(typed);
-		await expect(dialog.getByText("Enter a whole number from 0 to 7200")).toBeVisible();
+		await expect(message).toBeVisible();
 	}
+	await page.waitForLoadState("networkidle");
+	await expect(dialog).toBeVisible();
 	expect(sent).toBe(false);
 });
 

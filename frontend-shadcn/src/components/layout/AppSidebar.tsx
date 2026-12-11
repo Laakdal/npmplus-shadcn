@@ -82,7 +82,7 @@ export function AppSidebar() {
 	const { setOpenMobile } = useSidebar();
 	return (
 		<Sidebar>
-			<SidebarHeader className="h-14 justify-center border-b px-4">
+			<SidebarHeader className="h-14.5 justify-center border-b px-4">
 				<Brand onClick={() => setOpenMobile(false)} />
 			</SidebarHeader>
 			<SidebarContent>

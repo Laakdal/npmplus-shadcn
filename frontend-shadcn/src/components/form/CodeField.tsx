@@ -36,7 +36,7 @@ export function CodeField({
 			aria-labelledby={labelId}
 			language={language}
 			data-color-mode={theme}
-			className="rounded-lg border border-input bg-transparent! font-mono! text-[13px]! focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30! [&_.token.punctuation]:text-foreground!"
+			className="rounded-lg border border-input bg-transparent! font-mono! text-[13px]! focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-field! [&_.token.punctuation]:text-foreground!"
 			placeholder={placeholder}
 			padding={12}
 			minHeight={minHeight}

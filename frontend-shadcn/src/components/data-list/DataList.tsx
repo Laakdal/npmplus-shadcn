@@ -45,13 +45,13 @@ function ColumnHeader<T>({ header }: { header: Header<T, unknown> }) {
 	const SortIcon = sorted === "asc" ? IconArrowUp : sorted === "desc" ? IconArrowDown : IconArrowsSort;
 	return (
 		<TableHead
-			className="px-3"
+			className="px-3 font-semibold"
 			aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
 		>
 			<button
 				type="button"
 				onClick={header.column.getToggleSortingHandler()}
-				className="inline-flex items-center gap-1.5 rounded-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+				className="inline-flex items-center gap-1.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			>
 				{label}
 				<SortIcon aria-hidden className="size-3.5" />
@@ -105,11 +105,11 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 	}
 
 	return (
-		<div className="overflow-hidden rounded-lg border bg-card">
-			<Table aria-label={caption}>
+		<div data-slot="data-list" className="overflow-hidden rounded-lg border bg-card">
+			<Table aria-label={caption} className="[&_tr]:border-divider">
 				<TableHeader>
 					{table.getHeaderGroups().map((headerGroup) => (
-						<TableRow key={headerGroup.id} className="border-divider hover:bg-transparent">
+						<TableRow key={headerGroup.id} className="hover:bg-transparent">
 							{headerGroup.headers.map((header) => (
 								<ColumnHeader key={header.id} header={header} />
 							))}
@@ -120,7 +120,7 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 					{groups.map(([key, rows]) => (
 						<Fragment key={key}>
 							{groupBy && (
-								<TableRow className="border-divider bg-muted/50">
+								<TableRow className="bg-muted/50">
 									<th
 										scope="rowgroup"
 										colSpan={columns.length}
@@ -131,7 +131,7 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 								</TableRow>
 							)}
 							{rows.map((row) => (
-								<TableRow key={row.id} className="border-divider">
+								<TableRow key={row.id}>
 									{row.getVisibleCells().map((cell) => (
 										<TableCell key={cell.id} className="h-10 px-3 py-1">
 											{flexRender(cell.column.columnDef.cell, cell.getContext())}

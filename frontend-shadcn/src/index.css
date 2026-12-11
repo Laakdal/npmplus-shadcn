@@ -76,6 +76,8 @@
 :root {
 	color-scheme: light;
 	--radius: 8px;
+	--header-height: 58px;
+	--field-height: 38px;
 	--background: #ffffff;
 	--foreground: #18181b;
 	--card: #ffffff;
@@ -92,17 +94,21 @@
 	--accent-foreground: #18181b;
 	--destructive: #c81e1e;
 	--border: #e4e4e7;
-	--divider: #e4e4e7;
+	--divider: var(--border);
 	--input: #e4e4e7;
+	--field: transparent;
+	--menu: var(--popover);
+	--menu-highlight: var(--accent);
+	--scrollbar: color-mix(in oklab, var(--foreground) 25%, transparent);
 	--ring: #0a5cf5;
 	--sidebar: #ffffff;
 	--sidebar-foreground: #18181b;
-	--sidebar-primary: #0a5cf5;
+	--sidebar-primary: var(--primary);
 	--sidebar-primary-foreground: #ffffff;
 	--sidebar-accent: #f4f4f5;
 	--sidebar-accent-foreground: #18181b;
 	--sidebar-border: #e4e4e7;
-	--sidebar-ring: #0a5cf5;
+	--sidebar-ring: var(--ring);
 }
 
 .dark {
@@ -123,9 +129,12 @@
 	--border: #333333;
 	--input: #333333;
 	--divider: #262626;
+	--field: #171717;
+	--menu: #171717;
+	--menu-highlight: #262626;
 	--primary: #5491f6;
+	--ring: #5491f6;
 	--sidebar: #030303;
-	--sidebar-primary: #5491f6;
 	--sidebar-foreground: #f5f5f5;
 	--sidebar-accent: #171717;
 	--sidebar-accent-foreground: #f5f5f5;
@@ -157,6 +166,11 @@
 	--color-input: var(--input);
 	--color-ring: var(--ring);
 	--color-divider: var(--divider);
+	--color-field: var(--field);
+	--color-menu: var(--menu);
+	--color-menu-highlight: var(--menu-highlight);
+	--color-scrollbar: var(--scrollbar);
+	--tracking-tight: -0.16px;
 	--color-sidebar: var(--sidebar);
 	--color-sidebar-foreground: var(--sidebar-foreground);
 	--color-sidebar-primary: var(--sidebar-primary);
@@ -171,7 +185,7 @@
 	* {
 		@apply border-border outline-ring/50;
 		scrollbar-width: thin;
-		scrollbar-color: color-mix(in oklab, var(--foreground) 25%, transparent) transparent;
+		scrollbar-color: var(--scrollbar) transparent;
 	}
 
 	body {

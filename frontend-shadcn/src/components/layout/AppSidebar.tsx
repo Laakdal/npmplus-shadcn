@@ -21,7 +21,7 @@ import { type NavItem, navigation } from "./navigation";
 
 // Names too long for one line, as in some languages, wrap instead of being cut off.
 const row =
-	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-[-0.16px] [&>span:last-child]:whitespace-normal";
+	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-tight [&>span:last-child]:whitespace-normal";
 const icon = "text-sidebar-foreground/50";
 
 function useNavLink(to = "/") {
@@ -81,7 +81,7 @@ export function AppSidebar() {
 	const { setOpenMobile } = useSidebar();
 	return (
 		<Sidebar>
-			<SidebarHeader className="h-14.5 justify-center border-b px-4">
+			<SidebarHeader className="h-(--header-height) justify-center border-b px-4">
 				<Brand onClick={() => setOpenMobile(false)} />
 			</SidebarHeader>
 			<SidebarContent>

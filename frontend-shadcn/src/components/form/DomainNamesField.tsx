@@ -57,7 +57,10 @@ export function DomainNamesField({ name, label, allowWildcards = false }: Props)
 	return (
 		<Field data-invalid={Boolean(error)}>
 			<FieldLabel htmlFor={id}>{label}</FieldLabel>
-			<div className="flex min-h-9.5 flex-wrap items-center gap-1 rounded-lg border border-input px-1 py-1.5 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive dark:bg-input/30">
+			<div
+				data-slot="domain-names"
+				className="flex min-h-(--field-height) flex-wrap items-center gap-1 rounded-lg border border-input px-1 py-1.5 text-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive dark:bg-field"
+			>
 				{value.map((domain) => (
 					<span
 						key={domain}

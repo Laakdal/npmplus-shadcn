@@ -1,7 +1,18 @@
 import type { Locator } from "@playwright/test";
 import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
+import { openNew } from "./proxy-host-dialog";
 
 test.use({ viewport: { width: 1920, height: 983 }, colorScheme: "dark" });
+
+const cf = {
+	page: "rgb(3, 3, 3)",
+	card: "rgb(15, 15, 15)",
+	fill: "rgb(23, 23, 23)",
+	line: "rgb(38, 38, 38)",
+	edge: "rgb(51, 51, 51)",
+	text: "rgb(245, 245, 245)",
+	blue: "rgb(84, 145, 246)",
+};
 
 const box = async (locator: Locator) => {
 	const rect = await locator.boundingBox();
@@ -16,7 +27,7 @@ test.beforeEach(async ({ api, page }) => {
 });
 
 test("page frame: 58px top bar, 32px page edges, 30px title", async ({ page }) => {
-	await expect(page.locator("body")).toHaveCSS("background-color", "rgb(3, 3, 3)");
+	await expect(page.locator("body")).toHaveCSS("background-color", cf.page);
 	expect((await box(page.getByRole("banner")))?.height).toBe(58);
 	const title = page.getByRole("heading", { level: 1 });
 	expect(await box(title)).toMatchObject({ x: 292, y: 90 });
@@ -30,17 +41,17 @@ test("buttons: 36px, 12px sides, 10px beside an icon, Cloudflare's blue and grey
 	await expect(add).toHaveCSS("border-radius", "8px");
 	await expect(add).toHaveCSS("padding-left", "10px");
 	await expect(add).toHaveCSS("padding-right", "12px");
-	await expect(add).toHaveCSS("background-color", "rgb(84, 145, 246)");
+	await expect(add).toHaveCSS("background-color", cf.blue);
 	const help = page.getByRole("button", { name: "Help" });
 	expect((await box(help))?.height).toBe(36);
-	await expect(help).toHaveCSS("background-color", "rgb(15, 15, 15)");
-	await expect(help).toHaveCSS("border-top-color", "rgb(51, 51, 51)");
+	await expect(help).toHaveCSS("background-color", cf.card);
+	await expect(help).toHaveCSS("border-top-color", cf.edge);
 });
 
 test("search box: filled, with a #333 edge", async ({ page }) => {
 	const search = page.locator("[data-slot=input-group]").first();
-	await expect(search).toHaveCSS("background-color", "rgb(23, 23, 23)");
-	await expect(search).toHaveCSS("border-top-color", "rgb(51, 51, 51)");
+	await expect(search).toHaveCSS("background-color", cf.fill);
+	await expect(search).toHaveCSS("border-top-color", cf.edge);
 });
 
 test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px below the button", async ({
@@ -49,9 +60,9 @@ test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px
 	const account = page.getByRole("button", { name: "Account" });
 	await account.click();
 	const menu = page.getByRole("menu");
-	await expect(menu).toHaveCSS("background-color", "rgb(23, 23, 23)");
+	await expect(menu).toHaveCSS("background-color", cf.fill);
 	await expect(menu).toHaveCSS("padding-top", "6px");
-	await expect(menu).toHaveCSS("box-shadow", /rgb\(51, 51, 51\) 0px 0px 0px 1px/);
+	await expect(menu).toHaveCSS("box-shadow", new RegExp(`${cf.edge.replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`));
 	const buttonBottom = await account.evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
 	expect((await box(menu))?.y).toBe(buttonBottom + 8);
 	const item = menu.getByRole("menuitem").first();
@@ -59,25 +70,37 @@ test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px
 	expect((await box(item))?.height).toBe(33);
 	await expect(item).toHaveCSS("padding-left", "8px");
 	await expect(item).toHaveCSS("column-gap", "8px");
-	await expect(item).toHaveCSS("background-color", "rgb(38, 38, 38)");
+	await expect(item).toHaveCSS("background-color", cf.line);
 	const line = menu.getByRole("separator");
-	await expect(line).toHaveCSS("background-color", "rgb(38, 38, 38)");
+	await expect(line).toHaveCSS("background-color", cf.line);
 	await expect(line).toHaveCSS("margin-left", "-6px");
 });
 
 test("table: 12px cell sides, bold white headings, #262626 row lines, #333 frame", async ({ page }) => {
 	const table = page.getByRole("table");
-	const frame = table.locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
-	await expect(frame).toHaveCSS("border-top-color", "rgb(51, 51, 51)");
+	const frame = page.locator("[data-slot=data-list]");
+	await expect(frame).toHaveCSS("border-top-color", cf.edge);
 	await expect(frame).toHaveCSS("border-radius", "8px");
-	await expect(frame).toHaveCSS("background-color", "rgb(15, 15, 15)");
+	await expect(frame).toHaveCSS("background-color", cf.card);
 	const heading = table.getByRole("columnheader").first();
 	expect((await box(heading))?.height).toBe(40);
 	await expect(heading).toHaveCSS("padding-left", "12px");
 	const sort = heading.getByRole("button");
 	await expect(sort).toHaveCSS("font-weight", "600");
-	await expect(sort).toHaveCSS("color", "rgb(245, 245, 245)");
+	await expect(sort).toHaveCSS("color", cf.text);
 	const row = table.getByRole("row").nth(1);
 	await expect(row.getByRole("cell").first()).toHaveCSS("padding-left", "12px");
-	await expect(table.getByRole("row").first()).toHaveCSS("border-bottom-color", "rgb(38, 38, 38)");
+	await expect(table.getByRole("row").first()).toHaveCSS("border-bottom-color", cf.line);
+});
+
+test("form fields: domain list, searchable select and code box share the text boxes' #171717 fill", async ({
+	page,
+}) => {
+	const dialog = await openNew(page);
+	await expect(dialog.getByLabel("Forward Hostname / IP / Path")).toHaveCSS("background-color", cf.fill);
+	await expect(dialog.locator("[data-slot=domain-names]")).toHaveCSS("background-color", cf.fill);
+	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toHaveCSS("background-color", cf.fill);
+	await dialog.getByRole("tab", { name: "Advanced" }).click();
+	await expect(dialog.locator("[data-color-mode]")).toHaveCSS("background-color", cf.fill);
 });

@@ -17,7 +17,7 @@ export function AppLayout() {
 		<SidebarProvider open onOpenChange={keepOpen} style={{ "--sidebar-width": "260px" } as CSSProperties}>
 			<AppSidebar />
 			<div className="flex min-w-0 flex-1 flex-col">
-				<header className="sticky top-0 z-10 flex h-14.5 shrink-0 items-center gap-1 border-b bg-background px-4 md:px-6">
+				<header className="sticky top-0 z-10 flex h-(--header-height) shrink-0 items-center gap-1 border-b bg-background px-4 md:px-6">
 					<SidebarTrigger className="-ml-1 md:hidden" aria-label={intl.formatMessage({ id: "menu" })} />
 					<Brand className="md:hidden" />
 					<div className="ml-auto flex items-center gap-1">

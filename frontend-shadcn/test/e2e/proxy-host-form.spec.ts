@@ -346,7 +346,7 @@ test("config boxes stay closed until they are used", async ({ page, api }) => {
 test("fields are as tall as Cloudflare's", async ({ page }) => {
 	const dialog = await openNew(page);
 	const fields = [
-		dialog.getByLabel("Domain Names").locator(".."),
+		dialog.locator("[data-slot=domain-names]"),
 		dialog.getByLabel("Scheme"),
 		dialog.getByLabel("Forward Hostname / IP / Path"),
 		dialog.getByLabel("Forward Port"),

@@ -290,7 +290,7 @@ function ProxyHostList() {
 					</InputGroup>
 					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
 						<Button onClick={() => showProxyHostDialog("new")}>
-							<IconPlus />
+							<IconPlus data-icon="inline-start" />
 							<T id="object.add" tData={{ object: "proxy-host" }} />
 						</Button>
 					</HasPermission>
@@ -324,7 +324,7 @@ export default function ProxyHosts() {
 				title={<T id="proxy-hosts" />}
 				actions={
 					<Button variant="outline" onClick={() => showHelpDialog("ProxyHosts")}>
-						<IconHelp />
+						<IconHelp data-icon="inline-start" />
 						<T id="help" />
 					</Button>
 				}

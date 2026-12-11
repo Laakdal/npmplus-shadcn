@@ -124,7 +124,7 @@ export function AccessField({ name, typeName, label, allowGlobal = false }: Prop
 					})}
 					{unused.length > 0 && (
 						<Button variant="outline" size="sm" onClick={() => setIds([...ids, unused[0].id as number])}>
-							<IconPlus />
+							<IconPlus data-icon="inline-start" />
 							<T id="action.add" />
 						</Button>
 					)}

@@ -93,7 +93,7 @@ export function LocationsTab() {
 				/>
 			))}
 			<Button variant="outline" onClick={() => setFieldValue("locations", [...locations, newLocation()])}>
-				<IconPlus />
+				<IconPlus data-icon="inline-start" />
 				<T id="action.add-location" />
 			</Button>
 		</div>

@@ -2,12 +2,20 @@ import { setIn, useFormikContext } from "formik";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { useDnsProviders } from "src/hooks";
 import { intl, T } from "src/locale";
-import { validateNumber } from "src/modules/Validations";
 import { CodeField } from "./CodeField";
 import { SearchSelect } from "./SearchSelect";
 import { TextField } from "./TextField";
 
-const validateSeconds = (value?: number | "") => (value ? validateNumber(-1, 7200)(`${value}`) : undefined);
+const validateSeconds = (value?: number | string) =>
+	value === "" || value == null || (/^[0-9]+$/.test(`${value}`) && +value <= 7200)
+		? undefined
+		: intl.formatMessage({ id: "error.whole-number" }, { min: 0, max: 7200 });
+
+// Like the original's number box: letters can't be typed, and anything else that isn't a whole number stays as typed so it is refused.
+const toSeconds = (text: string) => {
+	const typed = text.replace(/[^0-9.-]/g, "");
+	return /^[0-9]+$/.test(typed) ? Number(typed) : typed;
+};
 
 export function DnsProviderFields() {
 	const { data: providers = [] } = useDnsProviders();
@@ -58,10 +66,7 @@ export function DnsProviderFields() {
 						description={<T id="certificates.dns.propagation-seconds-note" />}
 						inputMode="numeric"
 						validate={validateSeconds}
-						onValueChange={(text) => {
-							const seconds = Number.parseInt(text, 10);
-							setFieldValue("meta.propagationSeconds", Number.isNaN(seconds) ? "" : Math.abs(seconds));
-						}}
+						onValueChange={(text) => setFieldValue("meta.propagationSeconds", toSeconds(text))}
 					/>
 				</>
 			)}

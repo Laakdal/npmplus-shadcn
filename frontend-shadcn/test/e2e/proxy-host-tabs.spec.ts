@@ -202,6 +202,26 @@ test("requesting a new certificate sends the right request", async ({ page }) =>
 	await expect(dialog).toBeHidden();
 });
 
+test("propagation seconds must be a whole number from 0 to 7200", async ({ page }) => {
+	const dialog = await openNew(page);
+	await dialog.getByLabel("Domain Names").fill("new.example.com");
+	await fillDestination(dialog);
+	await requestCertificate(page, dialog);
+	let sent = false;
+	await page.route("**/api/nginx/proxy-hosts", (route) => {
+		if (route.request().method() === "POST") sent = true;
+		return route.fallback();
+	});
+	const seconds = dialog.getByLabel("Propagation Seconds");
+	for (const typed of ["-5", "1.5", "99999"]) {
+		await seconds.fill(typed);
+		await save(dialog);
+		await expect(seconds).toHaveValue(typed);
+		await expect(dialog.getByText("Enter a whole number from 0 to 7200")).toBeVisible();
+	}
+	expect(sent).toBe(false);
+});
+
 test("failed certificate request shows the reason", async ({ page }) => {
 	const dialog = await openNew(page);
 	await dialog.getByLabel("Domain Names").fill("new.example.com");

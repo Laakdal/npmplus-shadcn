@@ -479,6 +479,9 @@
 	"error.required": {
 		"defaultMessage": "This is required"
 	},
+	"error.whole-number": {
+		"defaultMessage": "Enter a whole number from {min} to {max}"
+	},
 	"expires.on": {
 		"defaultMessage": "Expires: {date}"
 	},

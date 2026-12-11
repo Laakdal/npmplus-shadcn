@@ -189,3 +189,24 @@ test("no footer line starts with a divider, from narrow desktops up", async ({ p
 		expect(starts, `at ${width}px`).toEqual(starts.map(() => "0px"));
 	}
 });
+
+test("switching theme fades every colour together for half a second, like Cloudflare", async ({ page }) => {
+	await page.goto("/nginx/proxy");
+	await page.getByRole("heading", { level: 1 }).waitFor();
+	const during = await page.getByRole("button", { name: "Theme" }).evaluate((button) => {
+		(button as HTMLButtonElement).click();
+		return [document.body, document.querySelector("header"), document.querySelector("main button")].map(
+			(element) => element && getComputedStyle(element).transitionDuration.split(", ")[0],
+		);
+	});
+	expect(during).toEqual(["0.5s", "0.5s", "0.5s"]);
+	await expect(page.locator("html")).not.toHaveClass(/theme-transition/, { timeout: 2000 });
+});
+
+test("switching theme is instant when the system asks for less motion", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/nginx/proxy");
+	await page.getByRole("button", { name: "Theme" }).click();
+	await expect(page.locator("html")).not.toHaveClass(/theme-transition/);
+	await expect(page.locator("html")).not.toHaveClass(/dark/);
+});

@@ -1,8 +1,5 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import {
-	type ApiProxyHost,
-	authFile,
-	test as base,
 	createAccessList,
 	createCustomCertificate,
 	createProxyHost,
@@ -10,32 +7,9 @@ import {
 	deleteAllCertificates,
 	deleteAllProxyHosts,
 	expect,
-	listProxyHosts,
-	ORIGINAL,
 } from "./fixtures";
+import { normalizedHosts, openEditOriginal, openNewOriginal, saveOriginal, test } from "./original";
 import { choose, openNew, option, proxyHostDialog, save } from "./proxy-host-dialog";
-
-const test = base.extend<{ originalApi: APIRequestContext; originalPage: Page }>({
-	originalApi: async ({ playwright }, use) => {
-		const api = await playwright.request.newContext({
-			baseURL: ORIGINAL,
-			ignoreHTTPSErrors: true,
-			storageState: authFile("original"),
-			extraHTTPHeaders: { connection: "close" },
-		});
-		await use(api);
-		await api.dispose();
-	},
-	originalPage: async ({ browser }, use) => {
-		const context = await browser.newContext({
-			baseURL: ORIGINAL,
-			ignoreHTTPSErrors: true,
-			storageState: authFile("original"),
-		});
-		await use(await context.newPage());
-		await context.close();
-	},
-});
 
 test.beforeEach(async ({ api, originalApi }) => {
 	for (const target of [api, originalApi]) {
@@ -45,24 +19,14 @@ test.beforeEach(async ({ api, originalApi }) => {
 	}
 });
 
-const withoutIds = ({ id: _, npmplus_access_list_ids, ...rest }: ApiProxyHost) => ({
-	...rest,
-	accessLists: npmplus_access_list_ids.length,
-});
-
 async function storedHost(api: APIRequestContext) {
-	const hosts = await listProxyHosts(api);
+	const hosts = await normalizedHosts(api);
 	expect(hosts).toHaveLength(1);
-	const { created_on: _, modified_on: __, owner_user_id: ___, certificate_id, locations, ...host } = hosts[0];
-	return { ...withoutIds(host), hasCertificate: certificate_id > 0, locations: locations.map(withoutIds) };
+	return hosts[0];
 }
 
-async function openNewOriginal(page: Page) {
-	await page.goto("/nginx/proxy");
-	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();
-	const modal = page.locator(".modal.show");
-	await modal.locator("#domainNames input").first().fill("new.example.com");
-	await page.keyboard.press("Enter");
+async function openNewOriginalHost(page: Page) {
+	const modal = await openNewOriginal(page, "new.example.com");
 	await modal.locator("#forwardHost").fill("10.0.0.9");
 	await modal.locator("#forwardPort").fill("8080");
 	return modal;
@@ -81,9 +45,7 @@ test("new host", async ({ page, api, originalPage, originalApi }) => {
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 
-	const modal = await openNewOriginal(originalPage);
-	await modal.getByRole("button", { name: "Save" }).click();
-	await expect(modal).toBeHidden();
+	await saveOriginal(await openNewOriginalHost(originalPage));
 
 	expect(await storedHost(api)).toEqual(await storedHost(originalApi));
 });
@@ -105,7 +67,7 @@ test("new host with options", async ({ page, api, originalPage, originalApi }) =
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 
-	const modal = await openNewOriginal(originalPage);
+	const modal = await openNewOriginalHost(originalPage);
 	await modal.locator("#forwardScheme").selectOption("https");
 	await modal.locator("#npmplusNoindex").check();
 	await modal.locator("#npmplusProxyRequestBuffering").check();
@@ -116,8 +78,7 @@ test("new host with options", async ({ page, api, originalPage, originalApi }) =
 	await modal.locator('[id^="forwardHost-"]').fill("10.0.0.6");
 	await modal.locator('a[href="#tab-advanced"]').click();
 	await modal.locator('[id="meta.directory"]').fill("Media");
-	await modal.getByRole("button", { name: "Save" }).click();
-	await expect(modal).toBeHidden();
+	await saveOriginal(modal);
 
 	expect(await storedHost(api)).toEqual(await storedHost(originalApi));
 });
@@ -181,16 +142,7 @@ for (const [name, options] of Object.entries({ "every option": everyOption, "a d
 		await save(proxyHostDialog(page));
 		await expect(proxyHostDialog(page)).toBeHidden();
 
-		await originalPage.goto("/nginx/proxy");
-		await originalPage
-			.getByRole("row", { name: /app\.example\.com/ })
-			.getByRole("button")
-			.last()
-			.click();
-		await originalPage.getByRole("link", { name: "Edit" }).click();
-		const modal = originalPage.locator(".modal.show");
-		await modal.getByRole("button", { name: "Save" }).click();
-		await expect(modal).toBeHidden();
+		await saveOriginal(await openEditOriginal(originalPage, "app.example.com"));
 
 		const ours = await storedHost(api);
 		expect(ours).toEqual(await storedHost(originalApi));

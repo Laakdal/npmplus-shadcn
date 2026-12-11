@@ -110,18 +110,32 @@ export async function deleteAllAccessLists(api: APIRequestContext): Promise<void
 	}
 }
 
+const pem = (file: "cert.pem" | "key.pem") => ({
+	name: file,
+	mimeType: "application/x-pem-file",
+	buffer: readFileSync(certFile(file)),
+});
+
 export async function createCustomCertificate(api: APIRequestContext, name: string): Promise<{ id: number }> {
 	const certificate = await json(
 		await api.post("/api/nginx/certificates", { data: { provider: "other", nice_name: name } }),
 	);
-	const pem = (file: "cert.pem" | "key.pem") => ({
-		name: file,
-		mimeType: "application/x-pem-file",
-		buffer: readFileSync(certFile(file)),
-	});
 	await json(
 		await api.post(`/api/nginx/certificates/${certificate.id}/upload`, {
 			multipart: { certificate: pem("cert.pem"), certificate_key: pem("key.pem") },
+		}),
+	);
+	return certificate;
+}
+
+/** A client CA for mTLS: the certificate file only, no key. */
+export async function createMtlsCertificate(api: APIRequestContext, name: string): Promise<{ id: number }> {
+	const certificate = await json(
+		await api.post("/api/nginx/certificates", { data: { provider: "mtls", nice_name: name } }),
+	);
+	await json(
+		await api.post(`/api/nginx/certificates/${certificate.id}/upload`, {
+			multipart: { certificate: pem("cert.pem") },
 		}),
 	);
 	return certificate;

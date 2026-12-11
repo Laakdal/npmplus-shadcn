@@ -1,60 +1,16 @@
-import { readFileSync } from "node:fs";
-import type { APIRequestContext, Locator, Page } from "@playwright/test";
+import type { APIRequestContext, Locator } from "@playwright/test";
 import {
-	type ApiProxyHost,
-	authFile,
-	test as base,
-	certFile,
 	createAccessList,
 	createCustomCertificate,
+	createMtlsCertificate,
 	createProxyHost,
 	deleteAllAccessLists,
 	deleteAllCertificates,
 	deleteAllProxyHosts,
 	expect,
-	listProxyHosts,
-	ORIGINAL,
 } from "./fixtures";
+import { chooseOriginal, normalizedHosts, openEditOriginal, openNewOriginal, saveOriginal, test } from "./original";
 import { choose, option, proxyHostDialog, save } from "./proxy-host-dialog";
-
-const test = base.extend<{ originalApi: APIRequestContext; originalPage: Page }>({
-	originalApi: async ({ playwright }, use) => {
-		const api = await playwright.request.newContext({
-			baseURL: ORIGINAL,
-			ignoreHTTPSErrors: true,
-			storageState: authFile("original"),
-			extraHTTPHeaders: { connection: "close" },
-		});
-		await use(api);
-		await api.dispose();
-	},
-	originalPage: async ({ browser }, use) => {
-		const context = await browser.newContext({
-			baseURL: ORIGINAL,
-			ignoreHTTPSErrors: true,
-			storageState: authFile("original"),
-		});
-		await use(await context.newPage());
-		await context.close();
-	},
-});
-
-async function createMtlsCertificate(api: APIRequestContext, name: string): Promise<{ id: number }> {
-	const created = await api.post("/api/nginx/certificates", { data: { provider: "mtls", nice_name: name } });
-	expect(created.ok()).toBe(true);
-	const certificate = await created.json();
-	const upload = await api.post(`/api/nginx/certificates/${certificate.id}/upload`, {
-		multipart: {
-			certificate: {
-				name: "cert.pem",
-				mimeType: "application/x-pem-file",
-				buffer: readFileSync(certFile("cert.pem")),
-			},
-		},
-	});
-	expect(upload.ok()).toBe(true);
-	return certificate;
-}
 
 async function seed(api: APIRequestContext) {
 	await deleteAllProxyHosts(api);
@@ -90,48 +46,6 @@ test.beforeEach(async ({ api, originalApi }) => {
 	await seed(originalApi);
 });
 
-async function hostsByName(api: APIRequestContext) {
-	const names = async (url: string, key: string) =>
-		Object.fromEntries(((await (await api.get(url)).json()) as ApiProxyHost[]).map((item) => [item.id, item[key]]));
-	const certificates = await names("/api/nginx/certificates", "nice_name");
-	const lists = await names("/api/nginx/access-lists", "name");
-	const byName = (ids: number[] = []) => ids.map((id) => lists[id]).sort();
-	return (await listProxyHosts(api))
-		.map(
-			({
-				id: _,
-				created_on: __,
-				modified_on: ___,
-				owner_user_id: ____,
-				certificate_id,
-				npmplus_access_list_ids,
-				meta,
-				locations,
-				...host
-			}): ApiProxyHost => ({
-				...host,
-				certificate: certificates[certificate_id] ?? certificate_id,
-				npmplus_access_list_ids: byName(npmplus_access_list_ids),
-				meta: {
-					...meta,
-					npmplus_mtls_certificate_id:
-						certificates[meta.npmplus_mtls_certificate_id] ?? meta.npmplus_mtls_certificate_id,
-				},
-				locations: locations.map(({ npmplus_access_list_ids: ids, ...location }: ApiProxyHost) => ({
-					...location,
-					npmplus_access_list_ids: byName(ids),
-				})),
-			}),
-		)
-		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
-}
-
-async function chooseOriginal(page: Page, select: Locator, name: RegExp) {
-	await select.focus();
-	await page.keyboard.press("ArrowDown");
-	await page.getByRole("listbox").getByRole("option", { name }).first().click();
-}
-
 async function openMore(scope: Locator) {
 	const button = scope.getByRole("button", { name: "More options" }).first();
 	if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
@@ -145,22 +59,6 @@ const switches = [
 	"Enable compression by upstream, not recommended",
 	"Spoof Host Header, not recommended",
 ];
-
-async function openOriginal(page: Page, host: string) {
-	await page.goto("/nginx/proxy");
-	await page
-		.getByRole("row", { name: new RegExp(host.replace(/\./g, "\\.")) })
-		.getByRole("button")
-		.last()
-		.click();
-	await page.getByRole("link", { name: "Edit" }).click();
-	return page.locator(".modal.show");
-}
-
-async function saveOriginal(modal: Locator) {
-	await modal.getByRole("button", { name: "Save" }).click();
-	await expect(modal).toBeHidden();
-}
 
 test("a host for the admin page: https to 127.0.0.1:81 with URI sanitisation disabled", async ({
 	page,
@@ -180,18 +78,14 @@ test("a host for the admin page: https to 127.0.0.1:81 with URI sanitisation dis
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 
-	await originalPage.goto("/nginx/proxy");
-	await originalPage.getByRole("button", { name: "Add Proxy Host" }).first().click();
-	const modal = originalPage.locator(".modal.show");
-	await modal.locator("#domainNames input").first().fill("home.example.com");
-	await originalPage.keyboard.press("Enter");
+	const modal = await openNewOriginal(originalPage, "home.example.com");
 	await modal.locator("#forwardScheme").selectOption("https");
 	await modal.locator("#forwardHost").fill("127.0.0.1");
 	await modal.locator("#forwardPort").fill("81");
 	await modal.locator("#npmplusDisableUriSanitisation").check();
 	await saveOriginal(modal);
 
-	expect(await hostsByName(api)).toEqual(await hostsByName(originalApi));
+	expect(await normalizedHosts(api)).toEqual(await normalizedHosts(originalApi));
 
 	await page.goto("/nginx/proxy");
 	await page
@@ -228,7 +122,7 @@ test("every option, TLS with mTLS, and a changed location", async ({ page, api, 
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 
-	const modal = await openOriginal(originalPage, "app.example.com");
+	const modal = await openEditOriginal(originalPage, "app.example.com");
 	for (const name of switches) await modal.getByRole("checkbox", { name, exact: true }).check();
 	await modal.locator("#npmplusXFrameOptions").selectOption("upstream");
 	await modal.locator("#npmplusAuthRequest").selectOption({ label: "authelia (modern)" });
@@ -245,7 +139,7 @@ test("every option, TLS with mTLS, and a changed location", async ({ page, api, 
 	await modal.getByRole("textbox").first().fill("client_max_body_size 2g;");
 	await saveOriginal(modal);
 
-	expect(await hostsByName(api)).toEqual(await hostsByName(originalApi));
+	expect(await normalizedHosts(api)).toEqual(await normalizedHosts(originalApi));
 });
 
 test("a directory listing", async ({ page, api, originalPage, originalApi }) => {
@@ -259,11 +153,11 @@ test("a directory listing", async ({ page, api, originalPage, originalApi }) => 
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 
-	const modal = await openOriginal(originalPage, "app.example.com");
+	const modal = await openEditOriginal(originalPage, "app.example.com");
 	await modal.locator("#forwardScheme").selectOption("path");
 	await modal.locator("#forwardHost").fill("/data/files");
 	await modal.locator("#npmplusFancyindex").check();
 	await saveOriginal(modal);
 
-	expect(await hostsByName(api)).toEqual(await hostsByName(originalApi));
+	expect(await normalizedHosts(api)).toEqual(await normalizedHosts(originalApi));
 });

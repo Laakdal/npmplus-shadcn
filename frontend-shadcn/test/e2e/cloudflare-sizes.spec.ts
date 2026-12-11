@@ -104,3 +104,40 @@ test("form fields: domain list, searchable select and code box share the text bo
 	await dialog.getByRole("tab", { name: "Advanced" }).click();
 	await expect(dialog.locator("[data-color-mode]")).toHaveCSS("background-color", cf.fill);
 });
+
+test("table headings: grey up-down chevrons, a white chevron once sorted, thin lines between columns", async ({
+	page,
+}) => {
+	const heading = page.getByRole("columnheader").first();
+	const icon = heading.locator("svg");
+	await expect(icon).toHaveCSS("color", "rgb(161, 161, 161)");
+	expect(await icon.boundingBox()).toMatchObject({ width: 16, height: 16 });
+	await heading.getByRole("button").click();
+	await expect(heading.locator("svg")).toHaveCSS("color", cf.text);
+	const line = await heading.evaluate((element) => {
+		const after = getComputedStyle(element, "::after");
+		return [after.backgroundColor, after.width, after.height];
+	});
+	expect(line).toEqual([cf.line, "2px", "20px"]);
+	const last = page.getByRole("columnheader").last();
+	expect(await last.evaluate((element) => getComputedStyle(element, "::after").display)).toBe("none");
+});
+
+test("table rows: names in normal weight, Edit as a borderless 36px text button", async ({ page }) => {
+	const row = page.getByRole("table").getByRole("row").nth(1);
+	await expect(row.getByRole("link", { name: "app.example.com" })).toHaveCSS("font-weight", "400");
+	const edit = row.getByRole("button", { name: "Edit" });
+	expect((await box(edit))?.height).toBe(36);
+	await expect(edit).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+	await expect(edit).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+	await expect(edit).toHaveCSS("padding-left", "12px");
+});
+
+test("toolbar: a 500px search box with the Add button right beside it, 24px above the table", async ({ page }) => {
+	const search = await page.locator("[data-slot=input-group]").first().boundingBox();
+	const add = await page.getByRole("button", { name: "Add Proxy Host" }).boundingBox();
+	const frame = await page.locator("[data-slot=data-list]").boundingBox();
+	expect(Math.round(search?.width ?? 0)).toBe(500);
+	expect(Math.round((add?.x ?? 0) - ((search?.x ?? 0) + (search?.width ?? 0)))).toBe(8);
+	expect(Math.round((frame?.y ?? 0) - ((search?.y ?? 0) + (search?.height ?? 0)))).toBe(24);
+});

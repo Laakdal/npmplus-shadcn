@@ -47,7 +47,7 @@ const accessLabel = ({ accessLists, npmplusAccessListType }: ProxyHost) =>
 
 function Domains({ host }: { host: ProxyHost }) {
 	return (
-		<div className="flex flex-wrap gap-x-3 font-medium whitespace-normal">
+		<div className="flex flex-wrap gap-x-3 whitespace-normal">
 			{host.domainNames.map((domain) =>
 				domain.includes("*") ? (
 					<span key={domain} className="break-all">
@@ -138,7 +138,7 @@ function RowActions({ host }: { host: ProxyHost }) {
 
 	return (
 		<div className="flex items-center justify-end gap-1">
-			<Button variant="outline" size="sm" onClick={() => showProxyHostDialog(host.id)}>
+			<Button variant="ghost" onClick={() => showProxyHostDialog(host.id)}>
 				<T id="action.edit" />
 			</Button>
 			<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
@@ -274,8 +274,8 @@ function ProxyHostList() {
 	return (
 		<>
 			{data.length > 0 && (
-				<div className="mb-4 flex items-center justify-between gap-2">
-					<InputGroup className="max-w-sm">
+				<div className="mb-6 flex flex-wrap items-center gap-2">
+					<InputGroup className="w-full max-w-125">
 						<InputGroupAddon>
 							<IconSearch />
 						</InputGroupAddon>

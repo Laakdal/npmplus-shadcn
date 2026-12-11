@@ -1,4 +1,4 @@
-import { IconArrowDown, IconArrowsSort, IconArrowUp } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp, IconSelector } from "@tabler/icons-react";
 import {
 	type ColumnDef,
 	flexRender,
@@ -36,25 +36,28 @@ function groupRows<T>(rows: Row<T>[], groupBy?: (row: T) => string): [string, Ro
 	return [...groups].sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
 }
 
+const head =
+	"relative px-3 font-semibold after:absolute after:top-1/2 after:right-1 after:h-5 after:w-0.5 after:-translate-y-1/2 after:bg-divider last:after:hidden";
+
 function ColumnHeader<T>({ header }: { header: Header<T, unknown> }) {
 	const label = flexRender(header.column.columnDef.header, header.getContext());
 	if (!header.column.getCanSort()) {
-		return <TableHead className="px-3 font-semibold">{label}</TableHead>;
+		return <TableHead className={head}>{label}</TableHead>;
 	}
 	const sorted = header.column.getIsSorted();
-	const SortIcon = sorted === "asc" ? IconArrowUp : sorted === "desc" ? IconArrowDown : IconArrowsSort;
+	const SortIcon = sorted === "asc" ? IconChevronUp : sorted === "desc" ? IconChevronDown : IconSelector;
 	return (
 		<TableHead
-			className="px-3 font-semibold"
+			className={head}
 			aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
 		>
 			<button
 				type="button"
 				onClick={header.column.getToggleSortingHandler()}
-				className="inline-flex items-center gap-1.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+				className="inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			>
 				{label}
-				<SortIcon aria-hidden className="size-3.5" />
+				<SortIcon aria-hidden className={sorted ? "size-3.5" : "size-4 text-muted-foreground"} />
 			</button>
 		</TableHead>
 	);

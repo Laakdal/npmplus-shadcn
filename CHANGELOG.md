@@ -12,6 +12,9 @@ Built on NPMplus `2026-12-09-r2`.
 - New layout: sidebar menu, language and theme buttons, and a slide-out menu on phones. Pages that are not ready yet say so.
 - New Proxy Hosts list: search, sorting, groups, status with the nginx error, enable, disable, delete and help.
 - New proxy host popup for adding, editing and cloning, with the same four tabs as before and a warning before unsaved changes are lost.
+- Cloudflare-style look in the dark theme: its colours, button and field sizes, table spacing, menus and a footer bar.
+- The Proxy Hosts list shows when each host was created.
+- English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.
 
 ### Different from the original UI

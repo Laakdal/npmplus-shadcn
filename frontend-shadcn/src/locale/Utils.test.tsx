@@ -75,8 +75,7 @@ describe("DateFormatter", () => {
 
 describe("getFlagCodeForLocale", () => {
 	it("returns correct flag code for standard locales", () => {
-		expect(getFlagCodeForLocale("en-US")).toBe("US");
-		expect(getFlagCodeForLocale("et-EE")).toBe("EE");
+		expect(getFlagCodeForLocale("en-US")).toBe("EN");
 		expect(getFlagCodeForLocale("de-DE")).toBe("DE");
 		expect(getFlagCodeForLocale("fr-FR")).toBe("FR");
 	});
@@ -93,8 +92,8 @@ describe("getFlagCodeForLocale", () => {
 		expect(getFlagCodeForLocale("ga-IE")).toBe("IE");
 	});
 
-	it("falls back to English when no locale is provided", () => {
-		expect(getFlagCodeForLocale()).toBe("US");
-		expect(getFlagCodeForLocale(undefined)).toBe("US");
+	it("falls back to EN when no locale is provided", () => {
+		expect(getFlagCodeForLocale()).toBe("EN");
+		expect(getFlagCodeForLocale(undefined)).toBe("EN");
 	});
 });

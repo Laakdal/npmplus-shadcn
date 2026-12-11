@@ -19,9 +19,10 @@ import { VIEW } from "src/modules/Permissions";
 import { Brand } from "./Brand";
 import { type NavItem, navigation } from "./navigation";
 
-// Measured from Cloudflare's menu: rows are 34px high and 1px apart, and submenu text lines up with the text above.
+// Measured from Cloudflare's menu: 14px from the edges, rows 34px high and 1px apart, the submenu line under the icons.
 // Names too long for one line, as in some languages, wrap instead of being cut off.
-const row = "h-auto min-h-8.5 gap-3 px-3 py-1.5 [&>span:last-child]:whitespace-normal";
+const row =
+	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-[-0.16px] [&>span:last-child]:whitespace-normal";
 const icon = "text-sidebar-foreground/50";
 
 function useNavLink(to = "/") {
@@ -62,7 +63,7 @@ function GroupItem({ item }: { item: NavItem }) {
 			<CollapsibleTrigger render={<SidebarMenuButton />} className={`group/trigger ${row}`}>
 				{item.icon && <item.icon className={icon} />}
 				<T id={item.label} />
-				<IconChevronRight className="ml-auto text-sidebar-foreground/50 transition-transform group-hover/trigger:text-sidebar-foreground group-data-[panel-open]/trigger:rotate-90" />
+				<IconChevronRight className="ml-auto size-3! text-sidebar-foreground/40 transition-transform group-hover/trigger:text-sidebar-foreground group-data-[panel-open]/trigger:rotate-90" />
 			</CollapsibleTrigger>
 			<CollapsibleContent>
 				<SidebarMenuSub className="mt-px mr-0 ml-4.5 gap-px py-0 pr-0 pl-2.25">
@@ -85,7 +86,7 @@ export function AppSidebar() {
 				<Brand onClick={() => setOpenMobile(false)} />
 			</SidebarHeader>
 			<SidebarContent>
-				<nav aria-label={intl.formatMessage({ id: "menu" })} className="px-4 py-2">
+				<nav aria-label={intl.formatMessage({ id: "menu" })} className="px-3.5 py-2">
 					<SidebarMenu className="gap-px">
 						{navigation.map((item) => (
 							<HasPermission key={item.label} section={item.section} permission={VIEW} hideError>

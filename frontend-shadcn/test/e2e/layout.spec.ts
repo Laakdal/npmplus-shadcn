@@ -102,6 +102,30 @@ test("on phones the footer wraps without dividers at the start of a line", async
 	for (const item of await items.all()) await expect(item).toHaveCSS("border-left-width", "0px");
 });
 
+test("menu rows have Cloudflare's measured sizes", async ({ page }) => {
+	await page.setViewportSize({ width: 1920, height: 983 });
+	await page.goto("/nginx/proxy");
+	const nav = page.getByRole("navigation");
+	const top = nav.getByRole("link", { name: "Dashboard" });
+	const box = (locator: import("@playwright/test").Locator) =>
+		locator.boundingBox().then((b) => b && [Math.round(b.x), Math.round(b.width), Math.round(b.height)]);
+	expect(await box(top)).toEqual([14, 231, 34]);
+	await expect(top).toHaveCSS("border-radius", "8px");
+	await expect(top).toHaveCSS("gap", "10px");
+	await expect(top).toHaveCSS("font-size", "13px");
+	await expect(top).toHaveCSS("font-weight", "500");
+	const sub = nav.getByRole("link", { name: "Proxy Hosts" });
+	expect(await box(sub)).toEqual([42, 203, 34]);
+	await expect(sub).toHaveCSS("background-color", "rgb(23, 23, 23)");
+	const chevron = nav.getByRole("button", { name: "Hosts" }).locator("svg").last();
+	expect(await box(chevron)).toEqual([expect.any(Number), 12, 12]);
+	const line = await sub.locator("xpath=ancestor::ul[1]").evaluate((list) => {
+		const rect = list.getBoundingClientRect();
+		return Math.round(rect.x);
+	});
+	expect(line).toBe(33);
+});
+
 test("long menu names wrap instead of being cut off", async ({ page }) => {
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Language" }).click();

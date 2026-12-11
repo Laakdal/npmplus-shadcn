@@ -5,7 +5,7 @@ import { T } from "src/locale";
 
 function FooterLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
 	return (
-		<li className="px-2 lg:border-l lg:px-4 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0">
+		<li className="px-2 xl:border-l xl:px-4 xl:first:border-l-0 xl:first:pl-0 xl:last:pr-0">
 			<a
 				href={href}
 				target="_blank"

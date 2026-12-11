@@ -171,3 +171,21 @@ test.describe("on a full-height desktop", () => {
 		await expect(link).toHaveCSS("box-shadow", / 0px 0px 0px 3px/);
 	});
 });
+
+test("no footer line starts with a divider, from narrow desktops up", async ({ page }) => {
+	await page.route("**/api/version/check", (route) =>
+		route.fulfill({ json: { current: "2026-12-09-r2", latest: "2026-12-31-r9", updateAvailable: true } }),
+	);
+	for (const width of [1024, 1100, 1280, 1440]) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto("/nginx/proxy");
+		const items = page.getByRole("contentinfo").getByRole("listitem");
+		await expect(items.first()).toBeVisible();
+		const starts = await items.evaluateAll((list: HTMLElement[]) =>
+			list
+				.filter((item, index) => index === 0 || item.offsetTop > list[index - 1].offsetTop)
+				.map((item) => getComputedStyle(item).borderLeftWidth),
+		);
+		expect(starts, `at ${width}px`).toEqual(starts.map(() => "0px"));
+	}
+});

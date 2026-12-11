@@ -78,7 +78,7 @@ test("footer is a bar like Cloudflare's: bordered, centred links split by lines,
 	const footer = page.getByRole("contentinfo");
 	const box = await footer.boundingBox();
 	const header = await page.getByRole("banner").boundingBox();
-	expect(box?.height).toBe(46);
+	expect(box?.height).toBe(48);
 	expect(box?.x).toBe(header?.x);
 	expect(box?.width).toBe(header?.width);
 	expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(page.viewportSize()?.height);
@@ -86,7 +86,7 @@ test("footer is a bar like Cloudflare's: bordered, centred links split by lines,
 	const items = footer.getByRole("listitem");
 	await expect(items.nth(1)).toHaveCSS("border-left-width", "1px");
 	await expect(items.first()).toHaveCSS("border-left-width", "0px");
-	await expect(items.first().getByRole("link")).toHaveCSS("font-size", "14px");
+	await expect(items.first().getByRole("link")).toHaveCSS("font-size", "13px");
 	expect((await footer.innerText()).trim()).toMatch(/AGPL-3\.0 \(and MIT\)$/);
 	const first = await items.first().boundingBox();
 	const last = await footer.getByText(/AGPL-3\.0/).boundingBox();

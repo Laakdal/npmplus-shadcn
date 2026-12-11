@@ -24,7 +24,7 @@ export function AppFooter() {
 	const githubLinkType = githubTag.length < 13 ? "tree" : "releases/tag";
 
 	return (
-		<footer className="flex min-h-11.5 flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t px-4 py-2 text-sm leading-4 md:px-6">
+		<footer className="flex min-h-12 flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t px-4 py-2 text-[13px] leading-4 md:px-6">
 			<ul className="flex flex-wrap items-center justify-center gap-y-1">
 				<FooterLink href="https://github.com/ZoeyVid/NPMplus">
 					<T id="footer.github" />

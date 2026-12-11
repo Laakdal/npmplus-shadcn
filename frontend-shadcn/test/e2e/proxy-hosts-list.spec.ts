@@ -18,18 +18,22 @@ test("shows a host and hides owner and ID", async ({ page, api }) => {
 		"TLS",
 		"Access",
 		"Status",
+		"Created",
 		"Actions",
 	]);
 	await expect(page.getByText("Showing 1-1 of 1")).toBeVisible();
 });
 
-test("shows when each host was created, on desktop and phone", async ({ page, api }) => {
+test("shows when each host was created: its own column on desktop, a line on phones", async ({ page, api }) => {
 	await createProxyHost(api);
 	await page.goto("/nginx/proxy");
-	const created = /Created: \w{3} \d{1,2}, \d{4}, \d{2}:\d{2}:\d{2}/;
-	await expect(page.getByRole("row", { name: /app\.example\.com/ })).toContainText(created);
+	const date = /^\w{3} \d{1,2}, \d{4}, \d{2}:\d{2}:\d{2}$/;
+	await expect(page.getByRole("columnheader", { name: "Created" })).toBeVisible();
+	const row = page.getByRole("row", { name: /app\.example\.com/ });
+	await expect(row.getByRole("cell").filter({ hasText: date })).toHaveCount(1);
+	expect((await row.boundingBox())?.height).toBe(40);
 	await page.setViewportSize({ width: 390, height: 844 });
-	await expect(page.getByRole("main")).toContainText(created);
+	await expect(page.getByRole("main")).toContainText(/Created: \w{3} \d{1,2}, \d{4}, \d{2}:\d{2}:\d{2}/);
 });
 
 test("delete names the host and removes it", async ({ page, api }) => {

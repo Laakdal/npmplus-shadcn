@@ -27,6 +27,7 @@ import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { getDirectory, useProxyHosts } from "src/hooks";
 import { showError, showObjectSuccess } from "src/lib/notify";
 import { formatDateTime, intl, T } from "src/locale";
+import { domainParts } from "src/modules/DomainParts";
 import { MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 
 const linkClass = "hover:underline underline-offset-4";
@@ -45,13 +46,23 @@ const accessLabel = ({ accessLists, npmplusAccessListType }: ProxyHost) =>
 		? accessLists[0].name
 		: intl.formatMessage({ id: npmplusAccessListType === "custom" ? "access-list.custom" : "access-list.public" });
 
+function DomainName({ domain }: { domain: string }) {
+	const [subdomain, mainDomain] = domainParts(domain);
+	return (
+		<>
+			<span>{subdomain}</span>
+			{mainDomain && <span className="text-muted-foreground">{mainDomain}</span>}
+		</>
+	);
+}
+
 function Domains({ host }: { host: ProxyHost }) {
 	return (
 		<div className="flex flex-wrap gap-x-3 whitespace-normal">
 			{host.domainNames.map((domain) =>
 				domain.includes("*") ? (
 					<span key={domain} className="break-all">
-						{domain}
+						<DomainName domain={domain} />
 					</span>
 				) : (
 					<a
@@ -61,7 +72,7 @@ function Domains({ host }: { host: ProxyHost }) {
 						rel="noopener"
 						className={cn(linkClass, "break-all")}
 					>
-						{domain}
+						<DomainName domain={domain} />
 					</a>
 				),
 			)}
@@ -69,15 +80,12 @@ function Domains({ host }: { host: ProxyHost }) {
 	);
 }
 
-function Source({ host }: { host: ProxyHost }) {
+function Created({ host }: { host: ProxyHost }) {
 	const { locale } = useLocaleState();
 	return (
-		<div className="space-y-0.5">
-			<Domains host={host} />
-			<p className="text-xs text-muted-foreground">
-				<T id="created-on" data={{ date: formatDateTime(host.createdOn, locale) }} />
-			</p>
-		</div>
+		<span className="whitespace-normal text-muted-foreground xl:whitespace-nowrap">
+			{formatDateTime(host.createdOn, locale)}
+		</span>
 	);
 }
 
@@ -180,7 +188,7 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	column.accessor((host) => host.domainNames.join(", "), {
 		id: "domainNames",
 		header: () => <T id="column.source" />,
-		cell: ({ row }) => <Source host={row.original} />,
+		cell: ({ row }) => <Domains host={row.original} />,
 	}),
 	column.accessor(destination, {
 		id: "forwardHost",
@@ -204,6 +212,10 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 			<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} error={host.meta.nginxErr} />
 		),
 	}),
+	column.accessor("createdOn", {
+		header: () => <T id="column.created" />,
+		cell: ({ row }) => <Created host={row.original} />,
+	}),
 	column.display({
 		id: "actions",
 		header: () => (
@@ -216,10 +228,14 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 ];
 
 function HostCard({ host }: { host: ProxyHost }) {
+	const { locale } = useLocaleState();
 	return (
 		<div className="space-y-3">
 			<div className="space-y-1">
-				<Source host={host} />
+				<Domains host={host} />
+				<p className="text-xs text-muted-foreground">
+					<T id="created-on" data={{ date: formatDateTime(host.createdOn, locale) }} />
+				</p>
 				<div className="text-muted-foreground">
 					<Destination host={host} />
 				</div>

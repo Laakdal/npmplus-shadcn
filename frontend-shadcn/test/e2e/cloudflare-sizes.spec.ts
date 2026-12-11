@@ -141,3 +141,9 @@ test("toolbar: a 500px search box with the Add button right beside it, 24px abov
 	expect(Math.round((add?.x ?? 0) - ((search?.x ?? 0) + (search?.width ?? 0)))).toBe(8);
 	expect(Math.round((frame?.y ?? 0) - ((search?.y ?? 0) + (search?.height ?? 0)))).toBe(24);
 });
+
+test("names: the subdomain in white, the main domain in grey", async ({ page }) => {
+	const link = page.getByRole("link", { name: "app.example.com" });
+	await expect(link.getByText("app", { exact: true })).toHaveCSS("color", cf.text);
+	await expect(link.getByText(".example.com", { exact: true })).toHaveCSS("color", "rgb(161, 161, 161)");
+});

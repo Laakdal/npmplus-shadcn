@@ -293,6 +293,9 @@
 	"column.authorizations": {
 		"defaultMessage": "Authorizations"
 	},
+	"column.created": {
+		"defaultMessage": "Created"
+	},
 	"column.custom-locations": {
 		"defaultMessage": "Custom Locations"
 	},

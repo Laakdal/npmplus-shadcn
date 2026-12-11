@@ -136,7 +136,7 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 							{rows.map((row) => (
 								<TableRow key={row.id}>
 									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id} className="h-10 px-3 py-1">
+										<TableCell key={cell.id} className="h-10 px-3 py-0">
 											{flexRender(cell.column.columnDef.cell, cell.getContext())}
 										</TableCell>
 									))}

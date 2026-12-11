@@ -6,7 +6,15 @@ import { T } from "src/locale";
 function FooterLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
 	return (
 		<li className="px-2 lg:border-l lg:px-4 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0">
-			<a href={href} target="_blank" rel="noreferrer" className={cn("hover:underline", className)}>
+			<a
+				href={href}
+				target="_blank"
+				rel="noreferrer"
+				className={cn(
+					"rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50",
+					className,
+				)}
+			>
 				{children}
 			</a>
 		</li>

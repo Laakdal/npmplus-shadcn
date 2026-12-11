@@ -26,7 +26,7 @@ export function LanguageMenu() {
 			>
 				<Flag countryCode={getFlagCodeForLocale(locale)} />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="max-h-[50vh] w-48">
+			<DropdownMenuContent align="end" className="w-auto">
 				<DropdownMenuRadioGroup value={locale?.slice(0, 2)} onValueChange={changeTo}>
 					{localeOptions.map(([code, region]) => (
 						<DropdownMenuRadioItem key={code as string} value={code}>

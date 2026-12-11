@@ -148,3 +148,26 @@ test("every language has its flag, and the list has a thin scrollbar", async ({ 
 	const menu = page.getByRole("menu");
 	expect(await menu.evaluate((element) => getComputedStyle(element).scrollbarWidth)).toBe("thin");
 });
+
+test.describe("on a full-height desktop", () => {
+	test.use({ viewport: { width: 1920, height: 983 } });
+
+	test("the language menu shows every language on one line, without scrolling", async ({ page }) => {
+		await page.goto("/nginx/proxy");
+		await page.getByRole("button", { name: "Language" }).click();
+		const menu = page.getByRole("menu");
+		const items = menu.getByRole("menuitemradio");
+		await expect(items.first()).toBeVisible();
+		expect(await menu.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+		for (const item of await items.all()) {
+			expect((await item.boundingBox())?.height, `${await item.textContent()} wraps`).toBe(33);
+		}
+	});
+
+	test("footer links show the same focus ring as buttons", async ({ page }) => {
+		await page.goto("/nginx/proxy");
+		const link = page.getByRole("contentinfo").getByRole("link").first();
+		await link.focus();
+		await expect(link).toHaveCSS("box-shadow", / 0px 0px 0px 3px/);
+	});
+});

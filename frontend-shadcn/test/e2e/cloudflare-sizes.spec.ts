@@ -44,6 +44,26 @@ test("search box: filled, with a #333 edge", async ({ page }) => {
 	await expect(search).toHaveCSS("border-top-color", "rgb(51, 51, 51)");
 });
 
+test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px below the button", async ({ page }) => {
+	const account = page.getByRole("button", { name: "Account" });
+	await account.click();
+	const menu = page.getByRole("menu");
+	await expect(menu).toHaveCSS("background-color", "rgb(23, 23, 23)");
+	await expect(menu).toHaveCSS("padding-top", "6px");
+	await expect(menu).toHaveCSS("box-shadow", /rgb\(51, 51, 51\) 0px 0px 0px 1px/);
+	const buttonBottom = await account.evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+	expect((await box(menu))!.y - buttonBottom).toBe(8);
+	const item = menu.getByRole("menuitem").first();
+	await item.hover();
+	expect((await box(item))?.height).toBe(33);
+	await expect(item).toHaveCSS("padding-left", "8px");
+	await expect(item).toHaveCSS("column-gap", "8px");
+	await expect(item).toHaveCSS("background-color", "rgb(38, 38, 38)");
+	const line = menu.getByRole("separator");
+	await expect(line).toHaveCSS("background-color", "rgb(38, 38, 38)");
+	await expect(line).toHaveCSS("margin-left", "-6px");
+});
+
 test("table: 12px cell sides, bold white headings, #262626 row lines, #333 frame", async ({ page }) => {
 	const table = page.getByRole("table");
 	const frame = table.locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");

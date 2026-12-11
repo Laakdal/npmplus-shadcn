@@ -19,7 +19,6 @@ import { VIEW } from "src/modules/Permissions";
 import { Brand } from "./Brand";
 import { type NavItem, navigation } from "./navigation";
 
-// Measured from Cloudflare's menu: 14px from the edges, rows 34px high and 1px apart, the submenu line under the icons.
 // Names too long for one line, as in some languages, wrap instead of being cut off.
 const row =
 	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-[-0.16px] [&>span:last-child]:whitespace-normal";

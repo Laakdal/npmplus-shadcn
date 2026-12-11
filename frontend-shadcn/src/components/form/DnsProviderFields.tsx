@@ -11,8 +11,7 @@ const validateSeconds = (value?: number | string) =>
 		? undefined
 		: intl.formatMessage({ id: "error.whole-number" }, { min: 0, max: 7200 });
 
-// Like the original's number box: letters can't be typed, and anything else that isn't a whole number stays as typed so it is refused.
-const toSeconds = (text: string) => {
+const secondsOrTypedText = (text: string): number | string => {
 	const typed = text.replace(/[^0-9.-]/g, "");
 	return /^[0-9]+$/.test(typed) ? Number(typed) : typed;
 };
@@ -66,7 +65,7 @@ export function DnsProviderFields() {
 						description={<T id="certificates.dns.propagation-seconds-note" />}
 						inputMode="numeric"
 						validate={validateSeconds}
-						onValueChange={(text) => setFieldValue("meta.propagationSeconds", toSeconds(text))}
+						onValueChange={(text) => setFieldValue("meta.propagationSeconds", secondsOrTypedText(text))}
 					/>
 				</>
 			)}

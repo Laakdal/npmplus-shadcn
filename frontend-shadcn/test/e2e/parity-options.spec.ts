@@ -17,7 +17,6 @@ import {
 } from "./fixtures";
 import { choose, option, proxyHostDialog, save } from "./proxy-host-dialog";
 
-// Options changed through each UI, then compared as NPMplus stored them.
 const test = base.extend<{ originalApi: APIRequestContext; originalPage: Page }>({
 	originalApi: async ({ playwright }, use) => {
 		const api = await playwright.request.newContext({
@@ -40,7 +39,6 @@ const test = base.extend<{ originalApi: APIRequestContext; originalPage: Page }>
 	},
 });
 
-/** An mTLS client CA: the certificate alone, under provider "mtls". */
 async function createMtlsCertificate(api: APIRequestContext, name: string): Promise<{ id: number }> {
 	const created = await api.post("/api/nginx/certificates", { data: { provider: "mtls", nice_name: name } });
 	expect(created.ok()).toBe(true);
@@ -92,8 +90,7 @@ test.beforeEach(async ({ api, originalApi }) => {
 	await seed(originalApi);
 });
 
-/** Stored hosts without ids or times, with certificates and access lists by name (ids differ between containers). */
-async function storedHosts(api: APIRequestContext) {
+async function hostsByName(api: APIRequestContext) {
 	const names = async (url: string, key: string) =>
 		Object.fromEntries(((await (await api.get(url)).json()) as ApiProxyHost[]).map((item) => [item.id, item[key]]));
 	const certificates = await names("/api/nginx/certificates", "nice_name");
@@ -129,14 +126,12 @@ async function storedHosts(api: APIRequestContext) {
 		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
 }
 
-/** react-select ignores clicks on its input, which sits under the placeholder. */
 async function chooseOriginal(page: Page, select: Locator, name: RegExp) {
 	await select.focus();
 	await page.keyboard.press("ArrowDown");
 	await page.getByRole("listbox").getByRole("option", { name }).first().click();
 }
 
-/** Opens "More options" unless it already starts open, as it does when a setting inside is in use. */
 async function openMore(scope: Locator) {
 	const button = scope.getByRole("button", { name: "More options" }).first();
 	if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
@@ -196,9 +191,8 @@ test("a host for the admin page: https to 127.0.0.1:81 with URI sanitisation dis
 	await modal.locator("#npmplusDisableUriSanitisation").check();
 	await saveOriginal(modal);
 
-	expect(await storedHosts(api)).toEqual(await storedHosts(originalApi));
+	expect(await hostsByName(api)).toEqual(await hostsByName(originalApi));
 
-	// Reopened, the option is in view.
 	await page.goto("/nginx/proxy");
 	await page
 		.getByRole("row", { name: /home\.example\.com/ })
@@ -251,7 +245,7 @@ test("every option, TLS with mTLS, and a changed location", async ({ page, api, 
 	await modal.getByRole("textbox").first().fill("client_max_body_size 2g;");
 	await saveOriginal(modal);
 
-	expect(await storedHosts(api)).toEqual(await storedHosts(originalApi));
+	expect(await hostsByName(api)).toEqual(await hostsByName(originalApi));
 });
 
 test("a directory listing", async ({ page, api, originalPage, originalApi }) => {
@@ -271,5 +265,5 @@ test("a directory listing", async ({ page, api, originalPage, originalApi }) => 
 	await modal.locator("#npmplusFancyindex").check();
 	await saveOriginal(modal);
 
-	expect(await storedHosts(api)).toEqual(await storedHosts(originalApi));
+	expect(await hostsByName(api)).toEqual(await hostsByName(originalApi));
 });

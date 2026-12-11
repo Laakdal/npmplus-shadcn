@@ -13,8 +13,6 @@ function FooterLink({ href, className, children }: { href: string; className?: s
 	);
 }
 
-// Laid out like Cloudflare's footer: one bordered bar, links split by thin lines, the licence last in grey.
-// Narrower screens wrap the links, so they drop the lines that would start a row.
 export function AppFooter() {
 	const health = useHealth();
 	const { data: versionData } = useCheckVersion();

@@ -1,7 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
 
-// Sizes and colours read from the Cloudflare dashboard in its dark theme at 1920 by 983.
 test.use({ viewport: { width: 1920, height: 983 }, colorScheme: "dark" });
 
 const box = async (locator: Locator) => {
@@ -44,7 +43,9 @@ test("search box: filled, with a #333 edge", async ({ page }) => {
 	await expect(search).toHaveCSS("border-top-color", "rgb(51, 51, 51)");
 });
 
-test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px below the button", async ({ page }) => {
+test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px below the button", async ({
+	page,
+}) => {
 	const account = page.getByRole("button", { name: "Account" });
 	await account.click();
 	const menu = page.getByRole("menu");
@@ -52,7 +53,7 @@ test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px
 	await expect(menu).toHaveCSS("padding-top", "6px");
 	await expect(menu).toHaveCSS("box-shadow", /rgb\(51, 51, 51\) 0px 0px 0px 1px/);
 	const buttonBottom = await account.evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
-	expect((await box(menu))!.y - buttonBottom).toBe(8);
+	expect((await box(menu))?.y).toBe(buttonBottom + 8);
 	const item = menu.getByRole("menuitem").first();
 	await item.hover();
 	expect((await box(item))?.height).toBe(33);

@@ -18,11 +18,42 @@ test("light mode uses Cloudflare's greys", async ({ page }) => {
 	await page.goto("/nginx/proxy");
 	await expect(page.locator("body")).toHaveCSS("background-color", "rgb(251, 251, 251)");
 	await expect(page.locator("body")).toHaveCSS("color", "rgb(23, 23, 23)");
-	await expect(page.getByRole("button", { name: "Add Proxy Host" }).first()).toHaveCSS(
-		"background-image",
-		/rgb\(42, 118, 240\) 0%, rgb\(0, 90, 235\) 100%/,
-	);
 });
+
+for (const [theme, colours] of Object.entries({
+	light: {
+		top: "57, 133, 255",
+		bottom: "12, 111, 255",
+		line: "97, 158, 255",
+		edge: "4, 94, 222",
+		hover: "92, 155, 255",
+	},
+	dark: {
+		top: "42, 118, 240",
+		bottom: "0, 90, 235",
+		line: "84, 145, 246",
+		edge: "0, 77, 204",
+		hover: "79, 142, 245",
+	},
+}) as ["light" | "dark", Record<string, string>][]) {
+	test(`${theme}: blue buttons use Cloudflare's gradient, and hovering lightens the top`, async ({ page }) => {
+		await useTheme(page, theme);
+		await page.goto("/nginx/proxy");
+		const add = page.getByRole("button", { name: "Add Proxy Host" }).first();
+		await expect(add).toHaveCSS(
+			"background-image",
+			new RegExp(`rgb\\(${colours.top}\\) 0%, rgb\\(${colours.bottom}\\) 100%`),
+		);
+		const shadow = await add.evaluate((element) => getComputedStyle(element).boxShadow);
+		expect(shadow).toContain(`rgb(${colours.line}) 0px 1px 0px 0px inset`);
+		expect(shadow).toContain(`rgb(${colours.edge}) 0px 0px 0px 1px`);
+		await add.hover();
+		await expect(add).toHaveCSS(
+			"background-image",
+			new RegExp(`rgb\\(${colours.hover}\\) 0%, rgb\\(${colours.bottom}\\) 100%`),
+		);
+	});
+}
 
 for (const theme of ["light", "dark"] as const) {
 	test(`${theme}: text box edges and off switches stand out at 3:1`, async ({ page }) => {

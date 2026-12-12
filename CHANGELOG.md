@@ -21,7 +21,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Quick search: the box at the top of the sidebar, or Ctrl+K (⌘K on a Mac), finds any page, or a proxy host by its domain or destination, and can start adding a proxy host. It only offers what you are allowed to open.
 - On desktop the sidebar folds down to icons with the button at its bottom, like Cloudflare, and remembers the choice. The icons show their names on hover, and Hosts opens a menu of its pages.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
-- Light theme in Cloudflare's greys. Text boxes, dropdowns, switches and tick boxes have edges that are easy to see in both themes, and a box with an error shows a stronger ring when you click into it.
+- Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes, dropdowns, switches and tick boxes have edges that are easy to see in both themes, and a box with an error shows a stronger ring when you click into it.
 - Dropdown lists look like Cloudflare's: one line per choice, with a short grey note on the right, such as a certificate's expiry date.
 - Switching between light and dark changes the whole page at once, like Cloudflare.
 - On phones: footer links are easier to tap, the popup's tabs fit without scrolling, Edit buttons line up, and a long nginx error shows one line until tapped.

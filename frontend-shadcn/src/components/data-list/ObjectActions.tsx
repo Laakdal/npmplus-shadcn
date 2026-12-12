@@ -95,6 +95,7 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 					<T id="action.edit" />
 				</Button>
 			)}
+			{!hasMenu && <span aria-hidden className="size-7 shrink-0" />}
 			{hasMenu && (
 				<HasPermission section={type.section} permission={MANAGE} hideError>
 					<DropdownMenu>

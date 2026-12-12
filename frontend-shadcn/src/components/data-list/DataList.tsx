@@ -68,7 +68,8 @@ declare module "@tanstack/react-table" {
 }
 
 function ColumnLabel<TData>({ column }: HeaderContext<TData, unknown>) {
-	return <T id={column.columnDef.meta?.label ?? column.id} />;
+	const label = column.columnDef.meta?.label;
+	return label && <T id={label} />;
 }
 
 const defaultColumn = { header: ColumnLabel };

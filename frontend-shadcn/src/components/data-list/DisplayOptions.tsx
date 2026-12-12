@@ -14,8 +14,11 @@ import {
 import { T } from "src/locale";
 
 export function DisplayOptions<T>({ table }: { table: Table<T> }) {
-	const columns = table.getAllLeafColumns().filter((column) => column.getCanHide());
-	const changed = columns.some((column) => !column.getIsVisible());
+	const columns = table.getAllLeafColumns().flatMap((column) => {
+		const label = column.columnDef.meta?.label;
+		return column.getCanHide() && label ? [{ column, label }] : [];
+	});
+	const changed = columns.some(({ column }) => !column.getIsVisible());
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger render={<Button variant="outline" className={cn(changed && "text-destructive")} />}>
@@ -42,14 +45,14 @@ export function DisplayOptions<T>({ table }: { table: Table<T> }) {
 							<T id="list.reset" />
 						</DropdownMenuItem>
 					</div>
-					{columns.map((column) => (
+					{columns.map(({ column, label }) => (
 						<DropdownMenuCheckboxItem
 							key={column.id}
 							checked={column.getIsVisible()}
 							closeOnClick={false}
 							onCheckedChange={(visible) => column.toggleVisibility(visible)}
 						>
-							<T id={column.columnDef.meta?.label ?? column.id} />
+							<T id={label} />
 						</DropdownMenuCheckboxItem>
 					))}
 				</DropdownMenuGroup>

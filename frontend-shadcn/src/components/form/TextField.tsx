@@ -27,7 +27,9 @@ export function TextField({
 }: Props) {
 	const { id, value, error, errorId, setValue, setTouched, aria } = useControl<string>(name, validate);
 	const [open, setOpen] = useState(false);
-	const query = (value ?? "").trim().toLowerCase();
+	const query = String(value ?? "")
+		.trim()
+		.toLowerCase();
 	const matches = suggestions?.filter((suggestion) => suggestion.toLowerCase().includes(query)) ?? [];
 	return (
 		<Field className={className} data-invalid={Boolean(error)}>

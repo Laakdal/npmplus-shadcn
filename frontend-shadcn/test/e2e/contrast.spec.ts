@@ -55,3 +55,13 @@ test("the popup's tabs fit a 360px phone without scrolling sideways", async ({ p
 	const row = tabs.locator("xpath=..");
 	expect(await row.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
+
+test("every dropdown in the popup has Cloudflare's up-and-down arrow", async ({ page }) => {
+	const dialog = await openNew(page);
+	await expect(dialog.getByLabel("Scheme").locator("svg.tabler-icon-selector")).toHaveCount(1);
+	await dialog.getByRole("tab", { name: "TLS" }).click();
+	const panel = dialog.getByRole("tabpanel");
+	await expect(panel.getByLabel("TLS Certificate", { exact: true })).toBeVisible();
+	await expect(panel.locator("svg.tabler-icon-chevron-down")).toHaveCount(0);
+	await expect(panel.locator("svg.tabler-icon-selector").first()).toBeVisible();
+});

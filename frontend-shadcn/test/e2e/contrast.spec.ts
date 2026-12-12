@@ -35,3 +35,14 @@ for (const theme of ["light", "dark"] as const) {
 		await expect(off).toHaveCSS("background-color", edge[theme]);
 	});
 }
+
+test("focusing a text box that shows an error makes its ring stronger", async ({ page }) => {
+	const dialog = await openNew(page);
+	const port = dialog.getByLabel("Forward Port");
+	await port.fill("70000");
+	await port.blur();
+	await expect(port).toHaveAttribute("aria-invalid", "true");
+	const resting = await port.evaluate((element) => getComputedStyle(element).boxShadow);
+	await port.focus();
+	await expect.poll(() => port.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe(resting);
+});

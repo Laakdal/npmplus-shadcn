@@ -977,6 +977,9 @@
 	"settings": {
 		"defaultMessage": "Settings"
 	},
+	"settings.description": {
+		"defaultMessage": "Choose what NPMplus shows for addresses it has no host for."
+	},
 	"settings.default-site": {
 		"defaultMessage": "Default Site"
 	},

@@ -103,6 +103,8 @@
 	--border: #e5e5e5;
 	--divider: var(--border);
 	--input: #8a8a8a;
+	--field-edge: oklch(0.145 0 0 / 0.1);
+	--field-focus: oklch(0.15 0 0 / 0.5);
 	--field: #ffffff;
 	--menu: var(--popover);
 	--menu-highlight: var(--accent);
@@ -137,6 +139,8 @@
 	--destructive: #f87171;
 	--border: #333333;
 	--input: #6b6b6b;
+	--field-edge: #333333;
+	--field-focus: oklch(0.935 0 0 / 0.5);
 	--divider: #262626;
 	--field: #171717;
 	--menu: #171717;
@@ -185,6 +189,8 @@
 	--color-destructive: var(--destructive);
 	--color-border: var(--border);
 	--color-input: var(--input);
+	--color-field-edge: var(--field-edge);
+	--color-field-focus: var(--field-focus);
 	--color-ring: var(--ring);
 	--color-divider: var(--divider);
 	--color-field: var(--field);

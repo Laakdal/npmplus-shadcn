@@ -3,6 +3,7 @@ import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
 import { cardPanel, openCard, openNew } from "./proxy-host-dialog";
 
 const edge = { light: "rgb(138, 138, 138)", dark: "rgb(107, 107, 107)" };
+const fieldEdge = { light: "oklch(0.145 0 0 / 0.1)", dark: "rgb(51, 51, 51)" };
 
 async function useTheme(page: Page, theme: "light" | "dark") {
 	await page.addInitScript((value) => localStorage.setItem("npmplus-theme", value), theme);
@@ -55,16 +56,19 @@ for (const [theme, colours] of Object.entries({
 }
 
 for (const theme of ["light", "dark"] as const) {
-	test(`${theme}: text box edges and off switches stand out at 3:1`, async ({ page }) => {
+	test(`${theme}: text boxes have Cloudflare's faint edges, and off switches stand out at 3:1`, async ({ page }) => {
 		await useTheme(page, theme);
 		const dialog = await openNew(page);
-		await expect(dialog.getByLabel("Forward Port")).toHaveCSS("border-top-color", edge[theme]);
-		await expect(dialog.getByLabel("Scheme")).toHaveCSS("border-top-color", edge[theme]);
+		await expect(dialog.getByLabel("Forward Port")).toHaveCSS("border-top-color", fieldEdge[theme]);
+		await expect(dialog.getByLabel("Scheme")).toHaveCSS("border-top-color", fieldEdge[theme]);
 		await dialog.getByRole("button", { name: "More options" }).click();
 		const off = dialog.locator('[role=switch][aria-checked="false"]').first();
 		await expect(off).toHaveCSS("background-color", edge[theme]);
 		await openCard(dialog, "TLS");
-		await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toHaveCSS("border-top-color", edge[theme]);
+		await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toHaveCSS(
+			"border-top-color",
+			fieldEdge[theme],
+		);
 	});
 }
 

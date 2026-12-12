@@ -48,10 +48,18 @@ test("buttons: 36px, 12px sides, 10px beside an icon, Cloudflare's blue and grey
 	await expect(help).toHaveCSS("border-top-color", cf.edge);
 });
 
-test("search box: filled, with an edge that stands out at 3:1", async ({ page }) => {
+test("search box: filled, with Cloudflare's faint #333 edge", async ({ page }) => {
 	const search = page.locator("[data-slot=input-group]").first();
 	await expect(search).toHaveCSS("background-color", cf.fill);
-	await expect(search).toHaveCSS("border-top-color", "rgb(107, 107, 107)");
+	await expect(search).toHaveCSS("border-top-color", cf.edge);
+});
+
+test("text boxes: focus shows Cloudflare's 1.5px light grey edge instead of a blue glow", async ({ page }) => {
+	const dialog = await openNew(page);
+	const port = dialog.getByLabel("Forward Port");
+	await port.focus();
+	await expect(port).toHaveCSS("border-top-color", "oklch(0.935 0 0 / 0.5)");
+	await expect(port).toHaveCSS("box-shadow", /oklch\(0\.935 0 0 \/ 0\.5\) 0px 0px 0px 0\.5px/);
 });
 
 test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px below the button", async ({

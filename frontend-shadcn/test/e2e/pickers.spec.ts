@@ -100,6 +100,7 @@ async function expectEscapeKeeps(
 	await expect(trigger).toHaveText(value);
 	await expect(dialog).toBeVisible();
 	await expect(dialog).toHaveAttribute("data-open");
+	await expect(page.getByRole("alertdialog")).toHaveCount(0);
 }
 
 test("Escape closes the Scheme list and leaves the popup, the choice and the focus where they were", async ({

@@ -15,14 +15,6 @@ import { optionChanges, type ProxyHostValues, toFormValues, toPayload } from "./
 
 const cards: FormCardDef<ProxyHostValues>[] = [
 	{
-		id: "tls",
-		title: <T id="column.ssl" />,
-		summary: <T id="section.tls.summary" />,
-		fields: ["meta.propagationSeconds"],
-		changes: tlsChanges,
-		content: <CertificateFields />,
-	},
-	{
 		id: "options",
 		title: <T id="section.options" />,
 		summary: <T id="section.options.summary" />,
@@ -34,6 +26,14 @@ const cards: FormCardDef<ProxyHostValues>[] = [
 				<CodeField name="npmplusLocationConfig" label={<T id="host.location-config" />} collapsible />
 			</>
 		),
+	},
+	{
+		id: "tls",
+		title: <T id="column.ssl" />,
+		summary: <T id="section.tls.summary" />,
+		fields: ["meta.propagationSeconds"],
+		changes: tlsChanges,
+		content: <CertificateFields />,
 	},
 	{
 		id: "locations",

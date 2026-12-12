@@ -3,7 +3,7 @@ import { cardHeader, cardPanel, openEdit, openNew } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => deleteAllProxyHosts(api));
 
-const titles = ["TLS", "Options", "Custom Locations", "Advanced"];
+const titles = ["Options", "TLS", "Custom Locations", "Advanced"];
 
 test("a new host shows its main fields, then four folded cards that use the defaults", async ({ page }) => {
 	const dialog = await openNew(page);

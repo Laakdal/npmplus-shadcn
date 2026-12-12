@@ -166,3 +166,10 @@ test("group rows: no band of their own, only the small grey label", async ({ pag
 	await expect(label).toHaveCSS("color", "rgb(161, 161, 161)");
 	await expect(page.getByRole("row").filter({ has: label })).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
+
+test("page description: a 14px grey line 8px under the title", async ({ page }) => {
+	const description = page.getByRole("paragraph").filter({ hasText: "Send traffic for your domains to the apps" });
+	expect(await box(description)).toMatchObject({ x: 292, y: 134, height: 21 });
+	await expect(description).toHaveCSS("font-size", "14px");
+	await expect(description).toHaveCSS("color", "rgb(161, 161, 161)");
+});

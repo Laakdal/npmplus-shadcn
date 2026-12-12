@@ -14,6 +14,7 @@ Built on NPMplus `2026-12-09-r2`.
 - New proxy host popup for adding, editing and cloning, with the same four tabs as before and a warning before unsaved changes are lost.
 - Cloudflare-style look in the dark theme: its colours, button and field sizes, table spacing, menus and a footer bar.
 - The Proxy Hosts list shows when each host was created.
+- A short line under the Proxy Hosts title says what the page is for.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.
 

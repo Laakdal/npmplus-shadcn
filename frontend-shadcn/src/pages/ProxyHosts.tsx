@@ -338,6 +338,7 @@ export default function ProxyHosts() {
 		<>
 			<PageHeader
 				title={<T id="proxy-hosts" />}
+				description={<T id="proxy-hosts.description" />}
 				actions={
 					<Button variant="outline" onClick={() => showHelpDialog("ProxyHosts")}>
 						<IconHelp data-icon="inline-start" />

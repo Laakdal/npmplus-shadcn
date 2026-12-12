@@ -1,7 +1,7 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { IconSelector } from "@tabler/icons-react";
 import type { FieldValidator } from "formik";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { ComboboxContent, ComboboxList } from "src/components/ui/combobox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "src/components/ui/field";
 import { Input } from "src/components/ui/input";
@@ -26,12 +26,18 @@ export function TextField({
 	...props
 }: Props) {
 	const { id, value, error, errorId, setValue, setTouched, aria } = useControl<string>(name, validate);
+	const [open, setOpen] = useState(false);
+	const query = (value ?? "").trim().toLowerCase();
+	const matches = suggestions?.filter((suggestion) => suggestion.toLowerCase().includes(query)) ?? [];
 	return (
 		<Field className={className} data-invalid={Boolean(error)}>
 			<FieldLabel htmlFor={id}>{label}</FieldLabel>
 			{suggestions ? (
 				<Autocomplete.Root
 					items={suggestions}
+					filteredItems={matches}
+					open={open && matches.length > 0}
+					onOpenChange={setOpen}
 					value={value ?? ""}
 					onValueChange={(next) => (onValueChange ?? setValue)(next)}
 					openOnInputClick

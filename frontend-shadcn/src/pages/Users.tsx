@@ -123,9 +123,8 @@ function UserList() {
 	const type = useUsersType(me?.id, loginAs);
 	const rows = useMemo(() => data.map((user) => ({ ...user, enabled: !user.isDisabled })), [data]);
 
-	if (isLoading || meLoading || !me) {
-		const failed = error ?? meError;
-		if (!failed) return <Loading />;
+	const failed = error ?? meError;
+	if (failed) {
 		return (
 			<Alert variant="destructive">
 				<AlertDescription>
@@ -134,6 +133,7 @@ function UserList() {
 			</Alert>
 		);
 	}
+	if (isLoading || meLoading || !me) return <Loading />;
 
 	return (
 		<DataList

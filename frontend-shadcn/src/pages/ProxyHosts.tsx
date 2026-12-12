@@ -1,4 +1,4 @@
-import { IconCopy, IconDots, IconHelp, IconPlus, IconPower, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconCopy, IconDots, IconHelp, IconPlus, IconPower, IconTrash } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { cn } from "cn";
@@ -19,7 +19,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "src/components/ui/dropdown-menu";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "src/components/ui/input-group";
 import { useLocaleState } from "src/context";
 import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
@@ -357,13 +356,14 @@ function HostCard({ host }: { host: ProxyHost }) {
 	);
 }
 
-const matches = (host: ProxyHost, search: string) =>
-	[...host.domainNames, host.forwardHost, `${host.forwardPort}`, getDirectory(host)].some((value) =>
-		value.toLowerCase().includes(search),
-	);
+const searchValues = (host: ProxyHost) => [
+	...host.domainNames,
+	host.forwardHost,
+	`${host.forwardPort}`,
+	getDirectory(host),
+];
 
 function ProxyHostList() {
-	const [searchText, setSearchText] = useState("");
 	const { data = [], isLoading, error } = useProxyHosts(["owner", "access_lists", "certificate"]);
 	const { data: user } = useUser("me");
 	const canManage = hasPermission(PROXY_HOSTS, MANAGE, user?.permissions, user?.roles);
@@ -382,14 +382,11 @@ function ProxyHostList() {
 		);
 	}
 
-	const search = searchText.toLowerCase().trim();
-	const hosts = search ? data.filter((host) => matches(host, search)) : data;
-
 	return (
 		<DataList
-			data={hosts}
+			data={data}
 			columns={columns}
-			groupBy={hosts.some(getDirectory) ? getDirectory : undefined}
+			groupBy={getDirectory}
 			renderGroupLabel={(key) => key || <T id="proxy-host.no-directory" />}
 			renderCard={(host) => <HostCard host={host} />}
 			summary={intl.formatMessage(
@@ -398,32 +395,14 @@ function ProxyHostList() {
 			)}
 			caption={intl.formatMessage({ id: "proxy-hosts" })}
 			columnsKey="npmplus-columns-proxy-hosts"
-			search={
-				data.length > 0 && (
-					<InputGroup className="w-full max-w-125">
-						<InputGroupAddon>
-							<IconSearch />
-						</InputGroupAddon>
-						<InputGroupInput
-							type="search"
-							autoComplete="off"
-							aria-label={intl.formatMessage({ id: "search" })}
-							placeholder={intl.formatMessage({ id: "search" })}
-							value={searchText}
-							onChange={(event) => setSearchText(event.target.value)}
-						/>
-					</InputGroup>
-				)
-			}
+			searchValues={searchValues}
 			actions={
-				data.length > 0 && (
-					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
-						<Button onClick={() => showProxyHostDialog("new")}>
-							<IconPlus data-icon="inline-start" />
-							<T id="object.add" tData={{ object: "proxy-host" }} />
-						</Button>
-					</HasPermission>
-				)
+				<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
+					<Button onClick={() => showProxyHostDialog("new")}>
+						<IconPlus data-icon="inline-start" />
+						<T id="object.add" tData={{ object: "proxy-host" }} />
+					</Button>
+				</HasPermission>
 			}
 			selection={
 				canManage
@@ -440,7 +419,6 @@ function ProxyHostList() {
 					object="proxy-host"
 					objects="proxy-hosts"
 					section={PROXY_HOSTS}
-					isFiltered={data.length > 0 && search !== ""}
 					onAdd={() => showProxyHostDialog("new")}
 				/>
 			}

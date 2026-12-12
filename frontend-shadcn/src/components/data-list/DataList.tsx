@@ -1,9 +1,11 @@
-import { IconChevronDown, IconChevronUp, IconSelector } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp, IconSearch, IconSelector } from "@tabler/icons-react";
 import {
 	type CellContext,
 	type ColumnDef,
+	type FilterFn,
 	flexRender,
 	getCoreRowModel,
+	getFilteredRowModel,
 	getSortedRowModel,
 	type Header,
 	type HeaderContext,
@@ -20,6 +22,8 @@ import { DisplayOptions } from "src/components/data-list/DisplayOptions";
 import { readHiddenColumns } from "src/components/data-list/hiddenColumns";
 import { Button } from "src/components/ui/button";
 import { Checkbox } from "src/components/ui/checkbox";
+import { Empty, EmptyTitle } from "src/components/ui/empty";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "src/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "src/components/ui/table";
 import { useIsMobile } from "src/hooks/use-mobile";
 import { intl, T } from "src/locale";
@@ -49,7 +53,8 @@ interface Props<T> {
 	/** Names the list for screen readers */
 	caption: string;
 	selection?: Selection<T>;
-	search?: ReactNode;
+	/** The texts the search box looks in. Without it there is no search box. */
+	searchValues?: (row: T) => string[];
 	actions?: ReactNode;
 	/** Where this browser keeps the hidden columns. Without it there are no display options. */
 	columnsKey?: string;
@@ -75,7 +80,7 @@ const labelled = <TData,>(column: ColumnDef<TData, any>): ColumnDef<TData, any> 
 	column.meta?.label ? column : { ...column, enableHiding: false };
 
 function SelectAllBox<T>({ table, column }: HeaderContext<T, unknown>) {
-	const count = table.getCoreRowModel().rows.length;
+	const count = table.getFilteredRowModel().rows.length;
 	const all = table.getIsAllRowsSelected();
 	return (
 		<Checkbox
@@ -84,7 +89,7 @@ function SelectAllBox<T>({ table, column }: HeaderContext<T, unknown>) {
 				{ objects: column.columnDef.meta?.selection?.countLabel(count) },
 			)}
 			checked={all}
-			indeterminate={!all && table.getSelectedRowModel().rows.length > 0}
+			indeterminate={!all && table.getFilteredSelectedRowModel().rows.length > 0}
 			onCheckedChange={(checked) => table.toggleAllRowsSelected(checked)}
 		/>
 	);
@@ -111,6 +116,13 @@ const selectColumn = <T,>(selection: Selection<T>): ColumnDef<T, any> => ({
 	header: SelectAllBox,
 	cell: SelectRowBox,
 });
+
+const matchesSearch =
+	<T,>(searchValues?: (row: T) => string[]): FilterFn<T> =>
+	(row, _columnId, search: string) => {
+		const text = search.toLowerCase().trim();
+		return !searchValues || searchValues(row.original).some((value) => value.toLowerCase().includes(text));
+	};
 
 function groupRows<T>(rows: Row<T>[], groupBy?: (row: T) => string): [string, Row<T>[]][] {
 	if (!groupBy) return [["", rows]];
@@ -160,7 +172,7 @@ export function DataList<T>({
 	summary,
 	caption,
 	selection: selectionProp,
-	search,
+	searchValues,
 	actions,
 	columnsKey,
 }: Props<T>) {
@@ -168,6 +180,7 @@ export function DataList<T>({
 	const selection = isMobile ? undefined : selectionProp;
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+	const [search, setSearch] = useState("");
 	const listColumns = columns.map(labelled);
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() =>
 		columnsKey ? readHiddenColumns(localStorage.getItem(columnsKey), listColumns) : {},
@@ -176,7 +189,7 @@ export function DataList<T>({
 		data,
 		columns: selection ? [selectColumn(selection), ...listColumns] : listColumns,
 		defaultColumn,
-		state: { sorting, rowSelection, columnVisibility },
+		state: { sorting, rowSelection, columnVisibility, globalFilter: search },
 		onSortingChange: setSorting,
 		onColumnVisibilityChange: (updater) => {
 			const next = typeof updater === "function" ? updater(columnVisibility) : updater;
@@ -189,48 +202,77 @@ export function DataList<T>({
 		enableRowSelection: !!selection,
 		onRowSelectionChange: setRowSelection,
 		getRowId: selection && ((row) => selection.rowId(row)),
+		globalFilterFn: matchesSearch(searchValues),
+		getColumnCanGlobalFilter: () => true,
 		getCoreRowModel: getCoreRowModel(),
+		getFilteredRowModel: getFilteredRowModel(),
 		getSortedRowModel: getSortedRowModel(),
 	});
 
-	const toolbar = (search || actions) && (
+	if (data.length === 0) {
+		return <div className="rounded-lg border bg-card">{empty}</div>;
+	}
+
+	const toolbar = (
 		<div className="mb-6 flex flex-wrap items-center gap-2">
-			{search}
+			{searchValues && (
+				<InputGroup className="w-full max-w-125">
+					<InputGroupAddon>
+						<IconSearch />
+					</InputGroupAddon>
+					<InputGroupInput
+						type="search"
+						autoComplete="off"
+						aria-label={intl.formatMessage({ id: "search" })}
+						placeholder={intl.formatMessage({ id: "search" })}
+						value={search}
+						onChange={(event) => setSearch(event.target.value)}
+					/>
+				</InputGroup>
+			)}
 			{columnsKey && !isMobile && <DisplayOptions table={table} />}
 			{actions}
 		</div>
 	);
 
-	if (data.length === 0) {
+	const rows = table.getRowModel().rows;
+	if (rows.length === 0) {
 		return (
 			<>
 				{toolbar}
-				<div className="rounded-lg border bg-card">{empty}</div>
+				<div className="rounded-lg border bg-card">
+					<Empty>
+						<EmptyTitle>
+							<T id="empty-search" />
+						</EmptyTitle>
+					</Empty>
+				</div>
 			</>
 		);
 	}
 
-	const groups = groupRows(table.getRowModel().rows, groupBy);
+	const grouped = groupBy && rows.some((row) => groupBy(row.original) !== "") ? groupBy : undefined;
+	const groups = groupRows(rows, grouped);
 	const groupLabel = (key: string) => renderGroupLabel?.(key) ?? key;
 	const summaryLine = summary && (
 		<p className="text-sm/[21px] text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
 			{summary}
 		</p>
 	);
-	const ticked = selection ? table.getSelectedRowModel().rows.map((row) => row.original) : [];
+	const ticked = selection ? table.getFilteredSelectedRowModel().rows.map((row) => row.original) : [];
 	const keep = (rows: T[]) => setRowSelection(Object.fromEntries(rows.map((row) => [selection?.rowId(row), true])));
 	const selectionBar = selection && ticked.length > 0 && (
 		<div className="flex flex-wrap items-center justify-between gap-3 px-1">
 			<div className="flex items-center gap-3">
 				<p className="text-sm/[21px]">
-					<T id="list.selected" data={{ count: ticked.length, total: data.length }} />
+					<T id="list.selected" data={{ count: ticked.length, total: rows.length }} />
 				</p>
 				<Button variant="ghost" onClick={() => keep([])}>
 					<T id="list.clear-selection" />
 				</Button>
-				{ticked.length < data.length && (
+				{ticked.length < rows.length && (
 					<Button variant="ghost" onClick={() => table.toggleAllRowsSelected(true)}>
-						<T id="list.select-all" data={{ objects: selection.countLabel(data.length) }} />
+						<T id="list.select-all" data={{ objects: selection.countLabel(rows.length) }} />
 					</Button>
 				)}
 			</div>
@@ -239,7 +281,7 @@ export function DataList<T>({
 	);
 	const footer = (
 		<p className="text-[13px]/[15px] text-muted-foreground">
-			<T id="list.showing" data={{ from: 1, to: data.length, total: data.length }} />
+			<T id="list.showing" data={{ from: 1, to: rows.length, total: rows.length }} />
 		</p>
 	);
 
@@ -251,7 +293,7 @@ export function DataList<T>({
 					{summaryLine}
 					{groups.map(([key, rows]) => (
 						<section key={key} className="space-y-2">
-							{groupBy && (
+							{grouped && (
 								<h2 className="text-xs font-medium text-muted-foreground">{groupLabel(key)}</h2>
 							)}
 							<ul aria-label={caption} className="space-y-2">
@@ -293,7 +335,7 @@ export function DataList<T>({
 						<TableBody>
 							{groups.map(([key, rows]) => (
 								<Fragment key={key}>
-									{groupBy && (
+									{grouped && (
 										<TableRow className="hover:bg-transparent">
 											<th
 												scope="rowgroup"

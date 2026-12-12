@@ -9,20 +9,9 @@ interface Props {
 	object: string;
 	objects: string;
 	section: Section;
-	isFiltered?: boolean;
 	onAdd?: () => void;
 }
-export function EmptyState({ object, objects, section, isFiltered, onAdd }: Props) {
-	if (isFiltered) {
-		return (
-			<Empty>
-				<EmptyTitle>
-					<T id="empty-search" />
-				</EmptyTitle>
-			</Empty>
-		);
-	}
-
+export function EmptyState({ object, objects, section, onAdd }: Props) {
 	return (
 		<Empty>
 			<EmptyHeader>

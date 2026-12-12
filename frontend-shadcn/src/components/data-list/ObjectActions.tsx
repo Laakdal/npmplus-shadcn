@@ -87,6 +87,7 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 	const canDelete = type.canDelete?.(row) ?? true;
 	const canToggle = type.toggle && (type.canToggle?.(row) ?? true);
 	const extra = type.menuItems?.(row);
+	const hasMenu = extra || type.clone || canToggle || canDelete;
 	return (
 		<div className="flex items-center justify-end gap-1">
 			{canEdit && (
@@ -94,45 +95,47 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 					<T id="action.edit" />
 				</Button>
 			)}
-			<HasPermission section={type.section} permission={MANAGE} hideError>
-				<DropdownMenu>
-					<DropdownMenuTrigger
-						render={
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={intl.formatMessage({ id: "action.more" })}
-							/>
-						}
-					>
-						<IconDots />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" className="w-40">
-						{extra}
-						{type.clone && (
-							<DropdownMenuItem onClick={() => type.clone?.(row)}>
-								<IconCopy />
-								<T id="action.clone" />
-							</DropdownMenuItem>
-						)}
-						{canToggle && (
-							<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
-								<IconPower />
-								<T id={row.enabled ? "action.disable" : "action.enable"} />
-							</DropdownMenuItem>
-						)}
-						{canDelete && (
-							<>
-								{(extra || type.clone || canToggle) && <DropdownMenuSeparator />}
-								<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
-									<IconTrash />
-									<T id="action.delete" />
+			{hasMenu && (
+				<HasPermission section={type.section} permission={MANAGE} hideError>
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							render={
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label={intl.formatMessage({ id: "action.more" })}
+								/>
+							}
+						>
+							<IconDots />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" className="w-40">
+							{extra}
+							{type.clone && (
+								<DropdownMenuItem onClick={() => type.clone?.(row)}>
+									<IconCopy />
+									<T id="action.clone" />
 								</DropdownMenuItem>
-							</>
-						)}
-					</DropdownMenuContent>
-				</DropdownMenu>
-			</HasPermission>
+							)}
+							{canToggle && (
+								<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
+									<IconPower />
+									<T id={row.enabled ? "action.disable" : "action.enable"} />
+								</DropdownMenuItem>
+							)}
+							{canDelete && (
+								<>
+									{(extra || type.clone || canToggle) && <DropdownMenuSeparator />}
+									<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
+										<IconTrash />
+										<T id="action.delete" />
+									</DropdownMenuItem>
+								</>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</HasPermission>
+			)}
 		</div>
 	);
 }

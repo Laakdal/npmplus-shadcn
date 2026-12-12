@@ -63,7 +63,6 @@ export async function normalizedHosts(api: APIRequestContext): Promise<ApiProxyH
 		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
 }
 
-/** Stored redirection hosts, compared the same way as proxy hosts. */
 export async function normalizedRedirectionHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
 	const certificates = await names(api, "/api/nginx/certificates", "nice_name");
 	const certificate = (id: number) => certificates[id] ?? id;

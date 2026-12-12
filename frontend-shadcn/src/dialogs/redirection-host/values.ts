@@ -23,7 +23,7 @@ export function toFormValues(host: Partial<RedirectionHost>): RedirectionHostVal
 	return {
 		domainNames: host.domainNames || [],
 		forwardDomainName: host.forwardDomainName || "",
-		// "auto" is the Reference's start value. Its scheme list doesn't offer it, so it shows "keep".
+		// "auto" is the Reference's start value.
 		forwardScheme: host.forwardScheme || "auto",
 		forwardHttpCode: String(host.forwardHttpCode || 301),
 		preservePath: host.preservePath || false,

@@ -19,7 +19,6 @@ import { getDirectory, useRedirectionHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { MANAGE, REDIRECTION_HOSTS, VIEW } from "src/modules/Permissions";
 
-/** "auto" and "$scheme" both send visitors on with the scheme they came with. */
 const schemeLabel = ({ forwardScheme }: RedirectionHost) =>
 	["auto", "$scheme"].includes(forwardScheme)
 		? intl.formatMessage({ id: "redirection-host.keep-scheme" })

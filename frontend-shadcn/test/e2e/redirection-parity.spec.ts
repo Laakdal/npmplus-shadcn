@@ -175,7 +175,7 @@ for (const [name, seed] of Object.entries(seeds)) {
 
 		const ours = await storedHost(api);
 		expect(ours).toEqual(await storedHost(originalApi));
-		// The original turns HTTP/2 on at every save. Nothing else may change.
+		// The original turns HTTP/2 on at every save.
 		expect(ours).toEqual({ ...seeded, http2_support: true });
 	});
 }

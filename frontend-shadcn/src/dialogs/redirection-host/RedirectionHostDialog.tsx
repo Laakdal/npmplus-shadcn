@@ -26,7 +26,6 @@ const tabs: FormTab[] = [
 ];
 
 const RedirectionHostDialog = EasyModal.create(({ hostId, remove }: { hostId: number | "new" } & InnerModalProps) => {
-	// Nothing is kept after closing, for the same reason as in the proxy host popup: a requested certificate.
 	const { data, error } = useRedirectionHost(hostId, { gcTime: 0 });
 	const { mutateAsync: setRedirectionHost } = useSetRedirectionHost();
 	const savedId = hostId === "new" ? undefined : hostId;

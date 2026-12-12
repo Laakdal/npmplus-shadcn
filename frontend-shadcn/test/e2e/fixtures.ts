@@ -79,7 +79,6 @@ export async function deleteAllProxyHosts(api: APIRequestContext): Promise<void>
 	}
 }
 
-/** Redirection specs use domains under old.example.com, which no proxy host spec uses, so the two never clash. */
 export async function createRedirectionHost(
 	api: APIRequestContext,
 	overrides: Partial<ApiProxyHost> = {},

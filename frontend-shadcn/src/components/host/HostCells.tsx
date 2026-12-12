@@ -4,7 +4,6 @@ import { useLocaleState } from "src/context";
 import { formatDateTime } from "src/locale";
 import { domainParts } from "src/modules/DomainParts";
 
-/** What every host list shows: proxy, redirection and 404 hosts. */
 interface Host {
 	domainNames: string[];
 	createdOn: string;

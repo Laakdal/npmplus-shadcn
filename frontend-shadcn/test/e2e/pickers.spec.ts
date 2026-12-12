@@ -19,8 +19,14 @@ async function expectCloudflareList(page: Page, trigger: Locator) {
 	await expect(popup).toHaveCSS("background-color", cf.list);
 	await expect(popup).toHaveCSS("padding-top", "6px");
 	await expect(popup).toHaveCSS("box-shadow", new RegExp(`${cf.edge.replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`));
-	const below = await trigger.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
-	await expect.poll(async () => Math.round((await popup.boundingBox())?.y ?? 0)).toBe(below + 4);
+	// 4px from the box, below it, or above it when the box sits low in the window.
+	const gap = async () => {
+		const { top, bottom } = await trigger.evaluate((element) => element.getBoundingClientRect().toJSON());
+		const box = await popup.boundingBox();
+		if (!box) return null;
+		return Math.round(box.y >= bottom ? box.y - bottom : top - (box.y + box.height));
+	};
+	await expect.poll(gap).toBe(4);
 	const options = list.getByRole("option");
 	for (const option of await options.all()) {
 		expect((await option.boundingBox())?.height, (await option.textContent()) ?? "").toBe(33);

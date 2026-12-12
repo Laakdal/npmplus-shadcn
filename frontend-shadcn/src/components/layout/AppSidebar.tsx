@@ -25,7 +25,7 @@ import type { Peek, useSidebarPeek } from "./useSidebarPeek";
 
 // Names too long for one line, as in some languages, wrap instead of being cut off.
 const row =
-	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-tight transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:size-8.5! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:pl-[9px]! [&>span:last-child]:whitespace-normal";
+	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-tight transition-[padding] duration-250 group-data-[collapsible=icon]:size-8.5! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:pl-[9px]! [&>span:last-child]:whitespace-normal";
 const icon = "text-sidebar-foreground/50";
 const label = "group-data-[collapsible=icon]:sr-only";
 
@@ -73,7 +73,7 @@ function GroupItem({ item }: { item: NavItem }) {
 				</span>
 				<IconChevronRight className="ml-auto size-3! text-sidebar-foreground/40 transition-transform duration-200 group-hover/trigger:text-sidebar-foreground group-data-[panel-open]/trigger:rotate-90" />
 			</CollapsibleTrigger>
-			<CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-250 ease-fold data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+			<CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-250 ease-fold data-ending-style:h-0 data-starting-style:h-0">
 				<SidebarMenuSub className="mt-px mr-0 ml-4.5 gap-px py-0 pr-0 pl-2.25">
 					{item.items?.map((child) => (
 						<HasPermission key={child.label} section={child.section} permission={VIEW} hideError>
@@ -105,16 +105,16 @@ export function AppSidebar({ pinned, peek, peekHandlers }: Props) {
 	const { setOpenMobile, isMobile } = useSidebar();
 	return (
 		<Sidebar collapsible="icon" data-peek={peek} {...peekHandlers}>
-			<SidebarHeader className="h-(--header-height) justify-center border-b px-4 transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:px-[13.5px]">
+			<SidebarHeader className="h-(--header-height) justify-center border-b px-4 transition-[padding] duration-250 group-data-[collapsible=icon]:px-[13.5px]">
 				<Brand onClick={() => setOpenMobile(false)} />
 			</SidebarHeader>
 			<SidebarContent>
-				<div className="px-4 pt-[13px] transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:px-[11px]">
+				<div className="px-4 pt-[13px] transition-[padding] duration-250 group-data-[collapsible=icon]:px-[11px]">
 					<QuickSearchTrigger />
 				</div>
 				<nav
 					aria-label={intl.formatMessage({ id: "menu" })}
-					className="px-3.5 pt-3 pb-2 transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:px-[11px]"
+					className="px-3.5 pt-3 pb-2 transition-[padding] duration-250 group-data-[collapsible=icon]:px-[11px]"
 				>
 					<SidebarMenu className="gap-px">
 						{navigation.map((item) => (

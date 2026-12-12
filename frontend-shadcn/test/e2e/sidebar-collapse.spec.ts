@@ -370,20 +370,13 @@ test("inside the sidebar, spacing and the search box ease over 250ms as the icon
 	await expect(searchButton(page)).toHaveCSS("box-shadow", /^(none|(rgba\(0, 0, 0, 0\)[^,]*(, )?)+)$/);
 });
 
-test("with reduced motion the sidebar and the page change at once", async ({ page }) => {
+test("like Cloudflare, the page still slides when the system asks for reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect.poll(() => widthOf(page)).toBe(260);
+	await expect(gap(page)).toHaveCSS("transition-duration", "0.25s");
 	await collapse(page).click();
-	const moving = await page.evaluate(() =>
-		document
-			.getAnimations()
-			.filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest("[data-slot=sidebar]"))
-			.map((animation) => (animation as CSSTransition).transitionProperty)
-			.filter((property) => /width|padding|margin|left|right|translate|transform|scale/.test(property)),
-	);
-	expect(moving).toEqual([]);
-	expect((await gap(page).boundingBox())?.width).toBe(56);
+	await expect.poll(async () => (await gap(page).boundingBox())?.width).toBe(56);
 });
 
 const heightsDuringGroupToggle = async (page: Page, hosts: Locator) =>
@@ -422,10 +415,10 @@ test("like Cloudflare, the Hosts group opens and closes smoothly over 250ms and 
 	await expect(nav(page).getByRole("link", { name: "Proxy Hosts" })).toBeVisible();
 });
 
-test("with reduced motion the Hosts group opens at once", async ({ page }) => {
+test("like Cloudflare, the Hosts group still slides with reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
-	await expect(nav(page).locator('[data-slot="collapsible-content"]')).toHaveCSS("transition-property", "none");
+	await expect(nav(page).locator('[data-slot="collapsible-content"]')).toHaveCSS("transition-property", "height");
 });
 
 async function widthsDuringPeek(page: Page, x: number, y: number) {
@@ -464,13 +457,13 @@ test("like Cloudflare, the rail widens and folds over 250ms with the page stayin
 	expect(closingGap).toBe(56);
 });
 
-test("with reduced motion the rail widens at once", async ({ page }) => {
+test("like Cloudflare, the rail still slides open with reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await collapsed(page);
 	await page.mouse.move(900, 500);
 	await page.mouse.move(28, 400);
 	await expect.poll(() => widthOf(page)).toBe(260);
-	await expect(container(page)).toHaveCSS("transition-property", "none");
+	await expect(container(page)).toHaveCSS("transition-property", "width");
 });
 
 test("while the rail widens its labels stay on one line and are clipped, not wrapped", async ({ page }) => {

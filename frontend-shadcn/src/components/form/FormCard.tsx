@@ -44,11 +44,11 @@ export function FormCard({ title, summary, badge, hasError, open, onOpenChange, 
 				>
 					{badge || <T id="section.using-defaults" />}
 				</span>
-				<IconChevronDown className="size-4 shrink-0 transition-[rotate] duration-200 ease-out group-data-panel-open:rotate-180 motion-reduce:transition-none" />
+				<IconChevronDown className="size-4 shrink-0 transition-[rotate] duration-200 ease-out group-data-panel-open:rotate-180" />
 			</CollapsibleTrigger>
 			<CollapsibleContent
 				keepMounted
-				className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"
+				className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-out data-ending-style:h-0 data-starting-style:h-0"
 			>
 				<div className="space-y-4 p-4">{children}</div>
 			</CollapsibleContent>

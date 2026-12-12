@@ -21,7 +21,6 @@ const withLastRule = (saved: AccessListClient[]): AccessListClient[] => {
 	return rows.length === 1 ? [blank, ...rows] : rows;
 };
 
-/** As the Reference's AccessClientFields: rules in order, then a last rule for "all" whose directive can change. */
 export function RulesFields() {
 	const { initialValues, setFieldValue } = useFormikContext<AccessListValues>();
 	const [rows, setRows] = useState(() => withLastRule(initialValues.clients));

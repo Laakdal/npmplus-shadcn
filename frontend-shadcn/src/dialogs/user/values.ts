@@ -15,7 +15,6 @@ import {
 
 export type Level = typeof MANAGE | typeof VIEW | typeof HIDDEN;
 
-/** The sections a user can be given, in the order the original lists them. */
 export const sections = [PROXY_HOSTS, REDIRECTION_HOSTS, DEAD_HOSTS, STREAMS, ACCESS_LISTS, CERTIFICATES] as const;
 export type PermissionSection = (typeof sections)[number];
 
@@ -71,7 +70,6 @@ export function toUserPayload(
 	return payload as User;
 }
 
-/** Sets a level, and lets the user see what that section needs: access lists for proxy hosts, certificates for hosts and streams. */
 export function setLevel(permissions: PermissionValues, section: PermissionSection, level: Level): PermissionValues {
 	const next = { ...permissions, [section]: level };
 	if (level !== HIDDEN) {
@@ -81,7 +79,6 @@ export function setLevel(permissions: PermissionValues, section: PermissionSecti
 	return next;
 }
 
-/** Whether Hidden is off for a section, because a section the user can see needs it. */
 export function hiddenLocked(permissions: PermissionValues, section: PermissionSection): boolean {
 	if (section === ACCESS_LISTS) return permissions.proxyHosts !== HIDDEN;
 	if (section === CERTIFICATES) return hostSections.some((host) => permissions[host] !== HIDDEN);

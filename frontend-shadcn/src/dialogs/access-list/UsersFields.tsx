@@ -10,7 +10,6 @@ import type { AccessListValues } from "./values";
 const blank: AccessListItem = { username: "", password: "" };
 const rowClass = "grid grid-cols-[1fr_1fr_2rem] items-center gap-2";
 
-/** As the Reference's BasicAuthFields: always one row to type in, and users without a name aren't sent. */
 export function UsersFields() {
 	const { initialValues, setFieldValue } = useFormikContext<AccessListValues>();
 	const saved = initialValues.items;

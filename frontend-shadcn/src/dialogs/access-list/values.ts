@@ -28,7 +28,6 @@ export const toPayload = (values: AccessListValues, id: number | undefined): Acc
 		clients: values.clients.map(({ directive, address }) => ({ directive, address })),
 	}) as AccessList;
 
-/** A locale key for what the Reference refuses before sending, or nothing. */
 export function validate({ items, clients }: AccessListValues): string | undefined {
 	if (items.length === 0 && clients.length === 0) return "error.access.at-least-one";
 	const usernames = items.map(({ username }) => username);

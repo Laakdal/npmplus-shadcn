@@ -30,7 +30,6 @@ const cards: FormCardDef<DeadHostValues>[] = [
 ];
 
 const DeadHostDialog = EasyModal.create(({ hostId, remove }: { hostId: number | "new" } & InnerModalProps) => {
-	// Nothing is kept after closing, for the same reason as in the proxy host popup: a requested certificate.
 	const { data, error } = useDeadHost(hostId, { gcTime: 0 });
 	const { mutateAsync: setDeadHost } = useSetDeadHost();
 	const savedId = hostId === "new" ? undefined : hostId;

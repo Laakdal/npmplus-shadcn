@@ -9,7 +9,6 @@ import { Spinner } from "src/components/ui/spinner";
 import { showObjectSuccess } from "src/lib/notify";
 import { T } from "src/locale";
 
-/** Renews as soon as it opens, as the original does, and stays open only to show a failure. */
 const RenewCertificateDialog = EasyModal.create(({ id, remove }: { id: number } & InnerModalProps) => {
 	const [open, setOpen] = useState(true);
 	const queryClient = useQueryClient();

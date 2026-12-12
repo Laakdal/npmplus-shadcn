@@ -60,8 +60,6 @@ interface ShowProps {
 }
 
 const ProxyHostDialog = EasyModal.create(({ hostId, clone, remove }: ShowProps & InnerModalProps) => {
-	// Nothing is kept after closing. Otherwise a host saved with "request a new certificate" would
-	// reopen with that still chosen, and the next save would request another one.
 	const { data, error } = useProxyHost(hostId, { gcTime: 0 });
 	const { mutateAsync: setProxyHost } = useSetProxyHost();
 	const savedId = hostId === "new" || clone ? undefined : hostId;

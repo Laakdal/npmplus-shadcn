@@ -3,7 +3,6 @@ import { tidyDirectory } from "src/hooks";
 
 export const KEEP_SCHEME = "$scheme";
 
-/** The fields the Reference's popup sends, and nothing else. */
 export type RedirectionHostValues = Pick<
 	RedirectionHost,
 	| "domainNames"

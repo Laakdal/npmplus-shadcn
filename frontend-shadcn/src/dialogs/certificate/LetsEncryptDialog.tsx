@@ -21,13 +21,11 @@ interface Values {
 	meta: Record<string, unknown>;
 }
 
-/** Results stay only while the domains are the ones tested, as in the original. */
 function TestedResults({ tested }: { tested: { domains: string; results: Reachability } }) {
 	const { values } = useFormikContext<Values>();
 	return values.domainNames.join() === tested.domains && <ReachabilityResults results={tested.results} />;
 }
 
-/** Let's Encrypt by HTTP, which NPMplus checks through port 80, or by a DNS provider's API. */
 const LetsEncryptDialog = EasyModal.create(({ dns, remove }: { dns: boolean } & InnerModalProps) => {
 	const queryClient = useQueryClient();
 	const [tested, setTested] = useState<{ domains: string; results: Reachability }>();

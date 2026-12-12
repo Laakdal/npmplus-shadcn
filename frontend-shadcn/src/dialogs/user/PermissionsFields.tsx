@@ -54,7 +54,6 @@ function Choices<V extends string>({
 
 const text = (id: string) => intl.formatMessage({ id });
 
-/** Who sees what: the original's permissions popup, as a card. Administrators see everything but their visibility. */
 export function PermissionsFields(): ReactNode {
 	const { values, setFieldValue } = useFormikContext<UserValues>();
 	const { permissions, isAdmin } = values;
@@ -82,7 +81,7 @@ export function PermissionsFields(): ReactNode {
 				sections.map((section) => (
 					<Choices
 						key={section}
-						label={text(kebab(section))}
+						label={text(sectionLocaleKey(section))}
 						value={permissions[section]}
 						choices={levels(section)}
 						onChange={(level) => setFieldValue("permissions", setLevel(permissions, section, level))}
@@ -93,5 +92,4 @@ export function PermissionsFields(): ReactNode {
 	);
 }
 
-/** "proxyHosts" becomes "proxy-hosts", the locale key of the section's name. */
-const kebab = (section: string) => section.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+const sectionLocaleKey = (section: string) => section.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

@@ -24,7 +24,6 @@ import { Frame, formDialogClassName } from "src/dialogs/FormDialog";
 import { intl, T } from "src/locale";
 import { validateString } from "src/modules/Validations";
 
-/** The original's steps: its status, then setting up, saving backup codes, turning off or renewing the codes. */
 type Step =
 	| { name: "status" }
 	| { name: "setup"; setup: TwoFactorSetupResponse }
@@ -69,7 +68,6 @@ const TwoFactorDialog = EasyModal.create(({ remove }: InnerModalProps) => {
 	const [error, setError] = useState<string>();
 	const [busy, setBusy] = useState(false);
 
-	/** Runs a call to NPMplus and shows its error, as the original does, in a banner above the step. */
 	const run = async (call: () => Promise<void>) => {
 		setError(undefined);
 		setBusy(true);

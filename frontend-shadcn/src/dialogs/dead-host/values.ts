@@ -1,7 +1,6 @@
 import type { DeadHost } from "src/api/backend";
 import { tidyDirectory } from "src/hooks";
 
-/** The fields the Reference's popup sends, and nothing else. */
 export type DeadHostValues = Pick<
 	DeadHost,
 	| "domainNames"

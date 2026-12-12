@@ -25,9 +25,7 @@ export interface FormCardDef<Values> {
 	id: string;
 	title: ReactNode;
 	summary: ReactNode;
-	/** Formik names in this card, so that it can open on and point out their errors. */
 	fields: string[];
-	/** How many settings differ from a new item. The badge says "N customized" unless `badge` says otherwise. */
 	changes: (values: Values) => number;
 	badge?: (count: number) => ReactNode;
 	content: ReactNode;
@@ -40,19 +38,13 @@ const badgeOf = <Values,>(card: FormCardDef<Values>, values: Values) => {
 
 interface Props<Values> {
 	title: ReactNode;
-	/** Who may save. Without it anyone may, as in popups about your own account. */
 	section?: Section;
-	/** Always shown, above the cards. */
 	main: ReactNode;
 	cards?: FormCardDef<Values>[];
-	/** Puts the cards under one "Additional settings" line that folds, as Cloudflare does for optional settings */
 	foldCards?: boolean;
-	/** More buttons beside Save, such as a test */
 	extraActions?: (formik: FormikProps<Values>) => ReactNode;
-	/** Leave undefined while loading. Later changes are ignored, so a refresh can't overwrite input. */
 	initialValues: Values | undefined;
 	loadError?: Error | null;
-	/** The popup closes when this resolves. If it throws, it stays open and shows the reason. */
 	onSubmit: (values: Values) => Promise<void>;
 	remove: () => void;
 }
@@ -69,11 +61,9 @@ function ErrorMessage({ error }: { error: any }) {
 	);
 }
 
-/** The popup's look, for popups that aren't one form, such as two-factor setup. */
 export const formDialogClassName =
 	"top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-dialog p-1.5 ring-border sm:max-w-none md:top-1/2 md:left-1/2 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[672px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:shadow-xl data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:bg-black/50";
 
-/** The inner box that holds a popup's title and body, with its buttons below. */
 export function Frame({ children }: { children: ReactNode }) {
 	return (
 		<div
@@ -132,6 +122,11 @@ function SaveButton({ busy }: { busy: boolean }) {
 	);
 }
 
+async function commitTypedText() {
+	if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+	await new Promise((resolve) => setTimeout(resolve));
+}
+
 function FormBody<Values extends FormikValues>({
 	formik,
 	header,
@@ -157,9 +152,7 @@ function FormBody<Values extends FormikValues>({
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
 		if (formik.isSubmitting) return;
-		// A field may still hold typed text that it adds when it loses focus, such as a domain without Enter.
-		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-		await new Promise((resolve) => setTimeout(resolve));
+		await commitTypedText();
 		const errors = await formik.validateForm();
 		const withErrors = cards.filter(({ fields }) => hasError(fields, errors)).map(({ id }) => id);
 		if (withErrors.length) {

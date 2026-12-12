@@ -12,8 +12,6 @@ import {
 
 export { expect };
 
-// Another copy of the test containers can be targeted with E2E_OURS, E2E_ORIGINAL, E2E_COMPOSE_OVERRIDE
-// (a compose file layered over ours) and COMPOSE_PROJECT_NAME.
 export const OURS = process.env.E2E_OURS ?? "https://localhost:8181";
 export const ORIGINAL = process.env.E2E_ORIGINAL ?? "https://localhost:8182";
 export const ADMIN = { email: "admin@example.com", password: "test-password-123" };

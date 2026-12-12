@@ -45,14 +45,12 @@ interface Props<T> {
 	/** Names the list for screen readers */
 	caption: string;
 	selection?: Selection<T>;
-	/** Above the list: the search box first, then display options, then `actions` */
 	search?: ReactNode;
 	actions?: ReactNode;
 	/** Where this browser keeps the hidden columns. Without it there are no display options. */
 	columnsKey?: string;
 }
 
-/** Hidden column ids, kept as a list so a column added later starts visible */
 function readHiddenColumns(key?: string): VisibilityState {
 	if (!key) return {};
 	try {

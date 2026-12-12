@@ -160,6 +160,7 @@ function EventList() {
 			renderCard={(event) => <EventCard event={event} />}
 			renderExpanded={(event) => <EventDetails event={event} />}
 			look="log"
+			sortable={false}
 			summary={intl.formatMessage(
 				{ id: "auditlogs.summary" },
 				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },

@@ -54,6 +54,7 @@ interface Props<T> {
 	columnsKey?: string;
 	renderExpanded?: (row: T) => ReactNode;
 	look?: "list" | "log";
+	sortable?: boolean;
 }
 
 declare module "@tanstack/react-table" {
@@ -223,6 +224,7 @@ export function DataList<T extends ListRow>({
 	columnsKey,
 	renderExpanded,
 	look = "list",
+	sortable = true,
 }: Props<T>) {
 	const log = look === "log";
 	const isMobile = useIsMobile();
@@ -256,7 +258,7 @@ export function DataList<T extends ListRow>({
 		],
 		defaultColumn,
 		meta: { type, expanded, toggleExpanded },
-		enableSorting: !log,
+		enableSorting: sortable,
 		state: { sorting, rowSelection, columnVisibility, globalFilter: search },
 		onSortingChange: setSorting,
 		onColumnVisibilityChange: (updater) => {

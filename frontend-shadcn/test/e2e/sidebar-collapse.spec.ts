@@ -309,3 +309,59 @@ test("with reduced motion the sidebar and the page change at once", async ({ pag
 	expect(moving).toEqual([]);
 	expect((await gap(page).boundingBox())?.width).toBe(56);
 });
+
+/** Pauses the transitions a click started inside `scope` and reads `read` at each moment. */
+async function sampleTransitions(page: Page, times: number[], scope: string, read: string) {
+	return page.evaluate(
+		([times, scope, read]) => {
+			const root = document.querySelector(scope as string);
+			const target = document.querySelector(read as string);
+			const animations = document
+				.getAnimations()
+				.filter((animation) => root?.contains((animation.effect as KeyframeEffect).target));
+			for (const animation of animations) animation.pause();
+			const heights = (times as number[]).map((time) => {
+				for (const animation of animations) animation.currentTime = time;
+				return Math.round(target?.getBoundingClientRect().height ?? -1);
+			});
+			for (const animation of animations) animation.finish();
+			return heights;
+		},
+		[times, scope, read] as const,
+	);
+}
+
+test("like Cloudflare, the Hosts group opens and closes smoothly over 250ms and its arrow turns in 200ms", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const hosts = nav(page).getByRole("button", { name: "Hosts" });
+	const panel = nav(page).locator('[data-slot="collapsible-content"]');
+	await expect.poll(async () => (await panel.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+	const full = Math.round((await panel.boundingBox())?.height ?? 0);
+	await expect(panel).toHaveCSS("transition-property", "height");
+	await expect(panel).toHaveCSS("transition-duration", "0.25s");
+	await expect(panel).toHaveCSS("transition-timing-function", slide);
+	await expect(hosts.locator("svg").last()).toHaveCSS("transition-duration", /^0\.2s/);
+
+	await hosts.click();
+	const closing = await sampleTransitions(page, [0, 50, 125, 250], "nav", '[data-slot="collapsible-content"]');
+	expect(closing[0]).toBe(full);
+	expect(closing[1]).toBeGreaterThan(full * 0.9);
+	expect(closing[2]).toBeLessThan(full * 0.8);
+	expect(closing[2]).toBeGreaterThan(full * 0.2);
+	await expect(panel).toBeHidden();
+
+	await hosts.click();
+	const opening = await sampleTransitions(page, [0, 50, 125, 250], "nav", '[data-slot="collapsible-content"]');
+	expect(opening[0]).toBe(0);
+	expect(opening[1]).toBeLessThan(full * 0.1);
+	expect(opening[3]).toBe(full);
+	await expect(nav(page).getByRole("link", { name: "Proxy Hosts" })).toBeVisible();
+});
+
+test("with reduced motion the Hosts group opens at once", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	await expect(nav(page).locator('[data-slot="collapsible-content"]')).toHaveCSS("transition-property", "none");
+});

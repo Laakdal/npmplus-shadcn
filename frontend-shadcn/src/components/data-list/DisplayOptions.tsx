@@ -1,5 +1,5 @@
 import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
-import type { RowData, Table } from "@tanstack/react-table";
+import type { Table } from "@tanstack/react-table";
 import { cn } from "cn";
 import { Button } from "src/components/ui/button";
 import {
@@ -12,12 +12,6 @@ import {
 	DropdownMenuTrigger,
 } from "src/components/ui/dropdown-menu";
 import { T } from "src/locale";
-
-declare module "@tanstack/react-table" {
-	interface ColumnMeta<TData extends RowData, TValue> {
-		label?: string;
-	}
-}
 
 export function DisplayOptions<T>({ table }: { table: Table<T> }) {
 	const columns = table.getAllLeafColumns().filter((column) => column.getCanHide());

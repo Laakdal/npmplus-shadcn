@@ -1,11 +1,14 @@
 import { IconChevronDown, IconChevronUp, IconSelector } from "@tabler/icons-react";
 import {
+	type CellContext,
 	type ColumnDef,
 	flexRender,
 	getCoreRowModel,
 	getSortedRowModel,
 	type Header,
+	type HeaderContext,
 	type Row,
+	type RowData,
 	type RowSelectionState,
 	type SortingState,
 	useReactTable,
@@ -64,31 +67,50 @@ function readHiddenColumns(key?: string): VisibilityState {
 
 const SELECT = "select";
 
-function selectColumn<T>({ rowLabel, countLabel }: Selection<T>): ColumnDef<T, any> {
-	return {
-		id: SELECT,
-		enableSorting: false,
-		enableHiding: false,
-		header: ({ table }) => (
-			<Checkbox
-				aria-label={intl.formatMessage(
-					{ id: "list.select-all" },
-					{ objects: countLabel(table.getCoreRowModel().rows.length) },
-				)}
-				checked={table.getIsAllRowsSelected()}
-				indeterminate={table.getIsSomeRowsSelected()}
-				onCheckedChange={(checked) => table.toggleAllRowsSelected(checked)}
-			/>
-		),
-		cell: ({ row }) => (
-			<Checkbox
-				aria-label={intl.formatMessage({ id: "list.select-row" }, { name: rowLabel(row.original) })}
-				checked={row.getIsSelected()}
-				onCheckedChange={(checked) => row.toggleSelected(checked)}
-			/>
-		),
-	};
+declare module "@tanstack/react-table" {
+	interface ColumnMeta<TData extends RowData, TValue> {
+		label?: string;
+		selection?: Selection<TData>;
+	}
 }
+
+function SelectAllBox<T>({ table, column }: HeaderContext<T, unknown>) {
+	const count = table.getCoreRowModel().rows.length;
+	const all = table.getIsAllRowsSelected();
+	return (
+		<Checkbox
+			aria-label={intl.formatMessage(
+				{ id: "list.select-all" },
+				{ objects: column.columnDef.meta?.selection?.countLabel(count) },
+			)}
+			checked={all}
+			indeterminate={!all && table.getSelectedRowModel().rows.length > 0}
+			onCheckedChange={(checked) => table.toggleAllRowsSelected(checked)}
+		/>
+	);
+}
+
+function SelectRowBox<T>({ row, column }: CellContext<T, unknown>) {
+	return (
+		<Checkbox
+			aria-label={intl.formatMessage(
+				{ id: "list.select-row" },
+				{ name: column.columnDef.meta?.selection?.rowLabel(row.original) },
+			)}
+			checked={row.getIsSelected()}
+			onCheckedChange={(checked) => row.toggleSelected(checked)}
+		/>
+	);
+}
+
+const selectColumn = <T,>(selection: Selection<T>): ColumnDef<T, any> => ({
+	id: SELECT,
+	enableSorting: false,
+	enableHiding: false,
+	meta: { selection },
+	header: SelectAllBox,
+	cell: SelectRowBox,
+});
 
 function groupRows<T>(rows: Row<T>[], groupBy?: (row: T) => string): [string, Row<T>[]][] {
 	if (!groupBy) return [["", rows]];

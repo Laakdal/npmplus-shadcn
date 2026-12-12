@@ -211,7 +211,7 @@ test("tick hosts, then disable or enable them together, one call per host as in 
 	page,
 	api,
 }) => {
-	const [a, b, c] = await twoOnOneOff(api);
+	const [a, , c] = await twoOnOneOff(api);
 	await page.goto("/nginx/proxy");
 	await expect(page.getByText(/selected$/)).toBeHidden();
 	const calls = watchChanges(page);
@@ -238,7 +238,6 @@ test("tick hosts, then disable or enable them together, one call per host as in 
 		[`POST /api/nginx/proxy-hosts/${a.id}/enable`, `POST /api/nginx/proxy-hosts/${c.id}/enable`].sort(),
 	);
 	expect((await listProxyHosts(api)).every((host) => host.enabled)).toBe(true);
-	expect(b.enabled).toBe(true);
 });
 
 test("delete ticked hosts after one confirmation", async ({ page, api }) => {
@@ -374,4 +373,31 @@ test("on a phone, an nginx error shows one line until tapped", async ({ page, ap
 	await expect(page.getByText(/test failed/)).toBeHidden();
 	await error.click();
 	await expect(page.getByText(/test failed/)).toBeVisible();
+});
+
+test("Space ticks a box and keeps the keyboard on it", async ({ page, api }) => {
+	await twoOnOneOff(api);
+	await page.goto("/nginx/proxy");
+	const box = page.getByRole("checkbox", { name: "Select a.example.com" });
+	await box.focus();
+	await page.keyboard.press("Space");
+	await expect(box).toBeChecked();
+	await expect(box).toBeFocused();
+	await page.keyboard.press("Space");
+	await expect(box).not.toBeChecked();
+	await expect(box).toBeFocused();
+});
+
+test("deleting a ticked host from its row menu leaves the select-all box empty", async ({ page, api }) => {
+	await twoOnOneOff(api);
+	await page.goto("/nginx/proxy");
+	await tick(page, "c.example.com");
+	await page
+		.getByRole("row", { name: /c\.example\.com/ })
+		.getByRole("button", { name: "More actions" })
+		.click();
+	await page.getByRole("menuitem", { name: "Delete" }).click();
+	await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+	await expect(rows(page)).toHaveCount(2);
+	await expect(page.getByRole("checkbox", { name: /^Select all/ })).toHaveAttribute("aria-checked", "false");
 });

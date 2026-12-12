@@ -9,9 +9,11 @@ import {
 	type RowSelectionState,
 	type SortingState,
 	useReactTable,
+	type VisibilityState,
 } from "@tanstack/react-table";
 import { cn } from "cn";
 import { Fragment, type ReactNode, useState } from "react";
+import { DisplayOptions } from "src/components/data-list/DisplayOptions";
 import { Button } from "src/components/ui/button";
 import { Checkbox } from "src/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "src/components/ui/table";
@@ -43,6 +45,23 @@ interface Props<T> {
 	/** Names the list for screen readers */
 	caption: string;
 	selection?: Selection<T>;
+	/** Above the list: the search box first, then display options, then `actions` */
+	search?: ReactNode;
+	actions?: ReactNode;
+	/** Where this browser keeps the hidden columns. Without it there are no display options. */
+	columnsKey?: string;
+}
+
+/** Hidden column ids, kept as a list so a column added later starts visible */
+function readHiddenColumns(key?: string): VisibilityState {
+	if (!key) return {};
+	try {
+		const ids: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+		if (!Array.isArray(ids)) return {};
+		return Object.fromEntries(ids.filter((id) => typeof id === "string").map((id) => [id, false]));
+	} catch {
+		return {};
+	}
 }
 
 const SELECT = "select";
@@ -51,6 +70,7 @@ function selectColumn<T>({ rowLabel, countLabel }: Selection<T>): ColumnDef<T, a
 	return {
 		id: SELECT,
 		enableSorting: false,
+		enableHiding: false,
 		header: ({ table }) => (
 			<Checkbox
 				aria-label={intl.formatMessage(
@@ -122,16 +142,28 @@ export function DataList<T>({
 	summary,
 	caption,
 	selection: selectionProp,
+	search,
+	actions,
+	columnsKey,
 }: Props<T>) {
 	const isMobile = useIsMobile();
 	const selection = isMobile ? undefined : selectionProp;
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+	const [columnVisibility, setColumnVisibility] = useState(() => readHiddenColumns(columnsKey));
 	const table = useReactTable<T>({
 		data,
 		columns: selection ? [selectColumn(selection), ...columns] : columns,
-		state: { sorting, rowSelection },
+		state: { sorting, rowSelection, columnVisibility },
 		onSortingChange: setSorting,
+		onColumnVisibilityChange: (updater) => {
+			const next = typeof updater === "function" ? updater(columnVisibility) : updater;
+			setColumnVisibility(next);
+			if (columnsKey) {
+				const hidden = Object.keys(next).filter((id) => next[id] === false);
+				localStorage.setItem(columnsKey, JSON.stringify(hidden));
+			}
+		},
 		enableRowSelection: !!selection,
 		onRowSelectionChange: setRowSelection,
 		getRowId: selection && ((row) => selection.rowId(row)),
@@ -139,8 +171,21 @@ export function DataList<T>({
 		getSortedRowModel: getSortedRowModel(),
 	});
 
+	const toolbar = (search || actions) && (
+		<div className="mb-6 flex flex-wrap items-center gap-2">
+			{search}
+			{columnsKey && !isMobile && <DisplayOptions table={table} />}
+			{actions}
+		</div>
+	);
+
 	if (data.length === 0) {
-		return <div className="rounded-lg border bg-card">{empty}</div>;
+		return (
+			<>
+				{toolbar}
+				<div className="rounded-lg border bg-card">{empty}</div>
+			</>
+		);
 	}
 
 	const groups = groupRows(table.getRowModel().rows, groupBy);
@@ -178,85 +223,93 @@ export function DataList<T>({
 
 	if (isMobile) {
 		return (
-			<div className="space-y-4">
-				{summaryLine}
-				{groups.map(([key, rows]) => (
-					<section key={key} className="space-y-2">
-						{groupBy && <h2 className="text-xs font-medium text-muted-foreground">{groupLabel(key)}</h2>}
-						<ul aria-label={caption} className="space-y-2">
-							{rows.map((row) => (
-								<li key={row.id} className="rounded-lg border bg-card p-4">
-									{renderCard(row.original)}
-								</li>
-							))}
-						</ul>
-					</section>
-				))}
-				{footer}
-			</div>
+			<>
+				{toolbar}
+				<div className="space-y-4">
+					{summaryLine}
+					{groups.map(([key, rows]) => (
+						<section key={key} className="space-y-2">
+							{groupBy && (
+								<h2 className="text-xs font-medium text-muted-foreground">{groupLabel(key)}</h2>
+							)}
+							<ul aria-label={caption} className="space-y-2">
+								{rows.map((row) => (
+									<li key={row.id} className="rounded-lg border bg-card p-4">
+										{renderCard(row.original)}
+									</li>
+								))}
+							</ul>
+						</section>
+					))}
+					{footer}
+				</div>
+			</>
 		);
 	}
 
 	return (
-		<div data-slot="data-list" className="overflow-hidden rounded-lg border shadow-xs">
-			{(summaryLine || selectionBar) && (
-				<div className="flex flex-col gap-2 px-4 py-2">
-					{summaryLine}
-					{selectionBar}
-				</div>
-			)}
-			<div data-slot="data-list-table" className="rounded-t-lg bg-card ring-1 ring-border">
-				<Table aria-label={caption} className="[&_tr]:border-divider">
-					<TableHeader>
-						{table.getHeaderGroups().map((headerGroup) => (
-							<TableRow key={headerGroup.id} className="hover:bg-transparent">
-								{headerGroup.headers.map((header) => (
-									<ColumnHeader key={header.id} header={header} />
-								))}
-							</TableRow>
-						))}
-					</TableHeader>
-					<TableBody>
-						{groups.map(([key, rows]) => (
-							<Fragment key={key}>
-								{groupBy && (
-									<TableRow className="hover:bg-transparent">
-										<th
-											scope="rowgroup"
-											colSpan={table.getVisibleLeafColumns().length}
-											className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
-										>
-											{groupLabel(key)}
-										</th>
-									</TableRow>
-								)}
-								{rows.map((row) => (
-									<TableRow
-										key={row.id}
-										data-state={row.getIsSelected() ? "selected" : undefined}
-										className="data-[state=selected]:bg-divider"
-									>
-										{row.getVisibleCells().map((cell) => (
-											<TableCell
-												key={cell.id}
-												className={cn(
-													"h-10 py-0",
-													cell.column.id === SELECT ? "w-11 px-3.5" : "px-3",
-												)}
+		<>
+			{toolbar}
+			<div data-slot="data-list" className="overflow-hidden rounded-lg border shadow-xs">
+				{(summaryLine || selectionBar) && (
+					<div className="flex flex-col gap-2 px-4 py-2">
+						{summaryLine}
+						{selectionBar}
+					</div>
+				)}
+				<div data-slot="data-list-table" className="rounded-t-lg bg-card ring-1 ring-border">
+					<Table aria-label={caption} className="[&_tr]:border-divider">
+						<TableHeader>
+							{table.getHeaderGroups().map((headerGroup) => (
+								<TableRow key={headerGroup.id} className="hover:bg-transparent">
+									{headerGroup.headers.map((header) => (
+										<ColumnHeader key={header.id} header={header} />
+									))}
+								</TableRow>
+							))}
+						</TableHeader>
+						<TableBody>
+							{groups.map(([key, rows]) => (
+								<Fragment key={key}>
+									{groupBy && (
+										<TableRow className="hover:bg-transparent">
+											<th
+												scope="rowgroup"
+												colSpan={table.getVisibleLeafColumns().length}
+												className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
 											>
-												{flexRender(cell.column.columnDef.cell, cell.getContext())}
-											</TableCell>
-										))}
-									</TableRow>
-								))}
-							</Fragment>
-						))}
-					</TableBody>
-				</Table>
+												{groupLabel(key)}
+											</th>
+										</TableRow>
+									)}
+									{rows.map((row) => (
+										<TableRow
+											key={row.id}
+											data-state={row.getIsSelected() ? "selected" : undefined}
+											className="data-[state=selected]:bg-divider"
+										>
+											{row.getVisibleCells().map((cell) => (
+												<TableCell
+													key={cell.id}
+													className={cn(
+														"h-10 py-0",
+														cell.column.id === SELECT ? "w-11 px-3.5" : "px-3",
+													)}
+												>
+													{flexRender(cell.column.columnDef.cell, cell.getContext())}
+												</TableCell>
+											))}
+										</TableRow>
+									))}
+								</Fragment>
+							))}
+						</TableBody>
+					</Table>
+				</div>
+				<div data-slot="data-list-footer" className="border-t px-4 py-2">
+					{footer}
+				</div>
 			</div>
-			<div data-slot="data-list-footer" className="border-t px-4 py-2">
-				{footer}
-			</div>
-		</div>
+		</>
 	);
 }

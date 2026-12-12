@@ -297,3 +297,46 @@ test("ticking is for the desktop table: phone cards have no tick boxes", async (
 	await expect(page.getByRole("listitem").filter({ hasText: "app.example.com" })).toBeVisible();
 	await expect(page.getByRole("checkbox")).toHaveCount(0);
 });
+
+test("display options hide and show columns, remembered in this browser", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.goto("/nginx/proxy");
+	const options = page.getByRole("button", { name: /^Display options/ });
+	await options.click();
+	const menu = page.getByRole("menu");
+	await expect(menu.getByRole("menuitemcheckbox")).toHaveText(["Destination", "TLS", "Access", "Status", "Created"]);
+	await menu.getByRole("menuitemcheckbox", { name: "TLS" }).click();
+	await menu.getByRole("menuitemcheckbox", { name: "Created" }).click();
+	await expect(menu.getByRole("menuitemcheckbox", { name: "TLS" })).toHaveAttribute("aria-checked", "false");
+	await page.keyboard.press("Escape");
+	const headings = ["", "Source", "Destination", "Access", "Status", "Actions"];
+	await expect(page.getByRole("columnheader")).toHaveText(headings);
+	await expect(options).toContainText("Display options have been changed");
+	expect(await page.evaluate(() => localStorage.getItem("npmplus-columns-proxy-hosts"))).toBe(
+		JSON.stringify(["certificate", "createdOn"]),
+	);
+	await page.reload();
+	await expect(page.getByRole("columnheader")).toHaveText(headings);
+	await options.click();
+	await menu.getByRole("menuitem", { name: "Reset" }).click();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("columnheader")).toHaveCount(8);
+	await expect(options).not.toContainText("changed");
+});
+
+test("display options ignore stored columns that no longer exist", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.addInitScript(() =>
+		localStorage.setItem("npmplus-columns-proxy-hosts", JSON.stringify(["gone", "forwardHost", 7])),
+	);
+	await page.goto("/nginx/proxy");
+	await expect(page.getByRole("columnheader")).toHaveText([
+		"",
+		"Source",
+		"TLS",
+		"Access",
+		"Status",
+		"Created",
+		"Actions",
+	]);
+});

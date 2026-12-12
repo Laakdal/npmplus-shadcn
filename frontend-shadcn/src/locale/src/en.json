@@ -587,6 +587,18 @@
 	"list.clear-selection": {
 		"defaultMessage": "Clear selection"
 	},
+	"list.columns": {
+		"defaultMessage": "Edit columns"
+	},
+	"list.display-options": {
+		"defaultMessage": "Display options"
+	},
+	"list.display-options-changed": {
+		"defaultMessage": "Display options have been changed"
+	},
+	"list.reset": {
+		"defaultMessage": "Reset"
+	},
 	"list.select-all": {
 		"defaultMessage": "Select all {objects}"
 	},

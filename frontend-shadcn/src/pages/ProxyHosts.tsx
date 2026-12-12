@@ -276,6 +276,7 @@ const column = createColumnHelper<ProxyHost>();
 const columns: ColumnDef<ProxyHost, any>[] = [
 	column.accessor((host) => host.domainNames.join(", "), {
 		id: "domainNames",
+		enableHiding: false,
 		header: () => <T id="column.source" />,
 		cell: ({ row }) => <Domains host={row.original} />,
 	}),
@@ -307,6 +308,7 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	}),
 	column.display({
 		id: "actions",
+		enableHiding: false,
 		header: () => (
 			<span className="sr-only">
 				<T id="column.actions" />
@@ -379,9 +381,20 @@ function ProxyHostList() {
 	const hosts = search ? data.filter((host) => matches(host, search)) : data;
 
 	return (
-		<>
-			{data.length > 0 && (
-				<div className="mb-6 flex flex-wrap items-center gap-2">
+		<DataList
+			data={hosts}
+			columns={columns}
+			groupBy={hosts.some(getDirectory) ? getDirectory : undefined}
+			renderGroupLabel={(key) => key || <T id="proxy-host.no-directory" />}
+			renderCard={(host) => <HostCard host={host} />}
+			summary={intl.formatMessage(
+				{ id: "proxy-hosts.summary" },
+				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+			)}
+			caption={intl.formatMessage({ id: "proxy-hosts" })}
+			columnsKey="npmplus-columns-proxy-hosts"
+			search={
+				data.length > 0 && (
 					<InputGroup className="w-full max-w-125">
 						<InputGroupAddon>
 							<IconSearch />
@@ -395,46 +408,38 @@ function ProxyHostList() {
 							onChange={(event) => setSearchText(event.target.value)}
 						/>
 					</InputGroup>
+				)
+			}
+			actions={
+				data.length > 0 && (
 					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
 						<Button onClick={() => showProxyHostDialog("new")}>
 							<IconPlus data-icon="inline-start" />
 							<T id="object.add" tData={{ object: "proxy-host" }} />
 						</Button>
 					</HasPermission>
-				</div>
-			)}
-			<DataList
-				data={hosts}
-				columns={columns}
-				groupBy={hosts.some(getDirectory) ? getDirectory : undefined}
-				renderGroupLabel={(key) => key || <T id="proxy-host.no-directory" />}
-				renderCard={(host) => <HostCard host={host} />}
-				summary={intl.formatMessage(
-					{ id: "proxy-hosts.summary" },
-					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
-				)}
-				caption={intl.formatMessage({ id: "proxy-hosts" })}
-				selection={
-					canManage
-						? {
-								rowId: (host) => String(host.id),
-								rowLabel: (host) => host.domainNames.join(", "),
-								countLabel,
-								actions: (ticked, keep) => <BulkActions hosts={ticked} keep={keep} />,
-							}
-						: undefined
-				}
-				empty={
-					<EmptyState
-						object="proxy-host"
-						objects="proxy-hosts"
-						section={PROXY_HOSTS}
-						isFiltered={data.length > 0 && search !== ""}
-						onAdd={() => showProxyHostDialog("new")}
-					/>
-				}
-			/>
-		</>
+				)
+			}
+			selection={
+				canManage
+					? {
+							rowId: (host) => String(host.id),
+							rowLabel: (host) => host.domainNames.join(", "),
+							countLabel,
+							actions: (ticked, keep) => <BulkActions hosts={ticked} keep={keep} />,
+						}
+					: undefined
+			}
+			empty={
+				<EmptyState
+					object="proxy-host"
+					objects="proxy-hosts"
+					section={PROXY_HOSTS}
+					isFiltered={data.length > 0 && search !== ""}
+					onAdd={() => showProxyHostDialog("new")}
+				/>
+			}
+		/>
 	);
 }
 

@@ -134,12 +134,14 @@ test("table rows: names in normal weight, Edit as a borderless 36px text button"
 	await expect(edit).toHaveCSS("padding-left", "12px");
 });
 
-test("toolbar: a 500px search box with the Add button right beside it, 24px above the table", async ({ page }) => {
+test("toolbar: a 500px search box, then Display options and Add, 8px apart, 24px above the table", async ({ page }) => {
 	const search = await page.locator("[data-slot=input-group]").first().boundingBox();
+	const options = await page.getByRole("button", { name: /^Display options/ }).boundingBox();
 	const add = await page.getByRole("button", { name: "Add Proxy Host" }).boundingBox();
 	const frame = await page.locator("[data-slot=data-list]").boundingBox();
 	expect(Math.round(search?.width ?? 0)).toBe(500);
-	expect(Math.round((add?.x ?? 0) - ((search?.x ?? 0) + (search?.width ?? 0)))).toBe(8);
+	expect(Math.round((options?.x ?? 0) - ((search?.x ?? 0) + (search?.width ?? 0)))).toBe(8);
+	expect(Math.round((add?.x ?? 0) - ((options?.x ?? 0) + (options?.width ?? 0)))).toBe(8);
 	expect(Math.round((frame?.y ?? 0) - ((search?.y ?? 0) + (search?.height ?? 0)))).toBe(24);
 });
 
@@ -231,4 +233,29 @@ test("red buttons: solid red with white text and a dark red edge, as Cloudflare'
 	await expect(remove).toHaveCSS("background-color", "rgb(248, 113, 113)");
 	await expect(remove).toHaveCSS("color", "rgb(255, 255, 255)");
 	await expect(remove).toHaveCSS("box-shadow", /0px 0px 0px 1px/);
+});
+
+test("display options: outline button, menu centred under it, bold label, tick on the left of 33px rows", async ({
+	page,
+}) => {
+	const button = page.getByRole("button", { name: /^Display options/ });
+	await expect(button).toHaveCSS("background-color", cf.card);
+	await expect(button).toHaveCSS("padding-left", "10px");
+	await button.click();
+	const menu = page.getByRole("menu");
+	const b = await button.boundingBox();
+	const m = await menu.boundingBox();
+	const offCentre = (m?.x ?? 0) + (m?.width ?? 0) / 2 - ((b?.x ?? 0) + (b?.width ?? 0) / 2);
+	expect(Math.abs(offCentre)).toBeLessThanOrEqual(1);
+	const label = menu.getByText("Edit columns");
+	await expect(label).toHaveCSS("font-size", "14px");
+	await expect(label).toHaveCSS("font-weight", "600");
+	await expect(label).toHaveCSS("color", cf.text);
+	const item = menu.getByRole("menuitemcheckbox", { name: "TLS" });
+	expect((await box(item))?.height).toBe(33);
+	await expect(item).toHaveCSS("padding-left", "32px");
+	const tick = item.locator("svg");
+	const tickBox = await box(tick);
+	expect((tickBox?.x ?? 0) - ((await box(item))?.x ?? 0)).toBe(9);
+	expect(Math.round((await tick.boundingBox())?.width ?? 0)).toBe(12);
 });

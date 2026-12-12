@@ -12,6 +12,7 @@ import {
 } from "src/components/ui/alert-dialog";
 import { Button } from "src/components/ui/button";
 import { Spinner } from "src/components/ui/spinner";
+import { errorText } from "src/lib/notify";
 import { T } from "src/locale";
 
 interface ShowProps {
@@ -35,7 +36,7 @@ const ConfirmDialog = EasyModal.create(
 				await onConfirm();
 				setOpen(false);
 			} catch (err) {
-				setError(err instanceof Error ? err.message : String(err));
+				setError(errorText(err));
 			}
 			setIsSubmitting(false);
 		};

@@ -20,6 +20,7 @@ import { DialogClose } from "src/components/ui/dialog";
 import { Input } from "src/components/ui/input";
 import { Spinner } from "src/components/ui/spinner";
 import { DialogPanel, DialogShell } from "src/dialogs/DialogShell";
+import { errorText } from "src/lib/notify";
 import { intl, T } from "src/locale";
 import { validateString } from "src/modules/Validations";
 
@@ -73,7 +74,7 @@ const TwoFactorDialog = EasyModal.create(({ remove }: InnerModalProps) => {
 		try {
 			await call();
 		} catch (err) {
-			setError(err instanceof Error ? err.message : String(err));
+			setError(errorText(err));
 		}
 		setBusy(false);
 	};

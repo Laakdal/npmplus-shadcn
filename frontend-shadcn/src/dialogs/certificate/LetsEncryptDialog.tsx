@@ -10,7 +10,7 @@ import { SwitchField } from "src/components/form/SwitchField";
 import { Button } from "src/components/ui/button";
 import { Spinner } from "src/components/ui/spinner";
 import { FormDialog } from "src/dialogs/FormDialog";
-import { showError, showObjectSuccess } from "src/lib/notify";
+import { errorText, showError, showObjectSuccess } from "src/lib/notify";
 import { intl, T } from "src/locale";
 import { CERTIFICATES } from "src/modules/Permissions";
 import { type Reachability, ReachabilityResults } from "./ReachabilityResults";
@@ -51,7 +51,7 @@ const LetsEncryptDialog = EasyModal.create(({ dns, remove }: { dns: boolean } & 
 		try {
 			setTested({ domains: domains.join(), results: await testHttpCertificate(domains) });
 		} catch (err) {
-			showError(intl.formatMessage({ id: err instanceof Error ? err.message : String(err) }));
+			showError(intl.formatMessage({ id: errorText(err) }));
 		} finally {
 			setTesting(false);
 		}

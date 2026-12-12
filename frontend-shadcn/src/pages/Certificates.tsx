@@ -29,7 +29,7 @@ import { showReachabilityDialog } from "src/dialogs/certificate/ReachabilityDial
 import { showRenewCertificateDialog } from "src/dialogs/certificate/RenewCertificateDialog";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { useCertificates, useUser } from "src/hooks";
-import { showError } from "src/lib/notify";
+import { errorText, showError } from "src/lib/notify";
 import { formatDateTime, intl, parseDate, T } from "src/locale";
 import { CERTIFICATES, hasPermission, MANAGE, VIEW } from "src/modules/Permissions";
 
@@ -48,7 +48,7 @@ const download = async (cert: Certificate) => {
 	try {
 		await downloadCertificate(cert.id);
 	} catch (err) {
-		showError(intl.formatMessage({ id: err instanceof Error ? err.message : String(err) }));
+		showError(intl.formatMessage({ id: errorText(err) }));
 	}
 };
 

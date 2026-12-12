@@ -13,13 +13,11 @@ import {
 } from "src/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "src/components/ui/tooltip";
 import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
-import { showError, showObjectSuccess, showObjectsSuccess } from "src/lib/notify";
+import { errorText, showError, showObjectSuccess, showObjectsSuccess } from "src/lib/notify";
 import { intl, T } from "src/locale";
 import { MANAGE } from "src/modules/Permissions";
 
 type Action = "enabled" | "disabled" | "deleted";
-
-const errorText = (err: unknown) => intl.formatMessage({ id: err instanceof Error ? err.message : String(err) });
 
 /**
  * Enable, disable and delete, for one row from its menu or for the ticked rows.
@@ -42,7 +40,7 @@ function useObjectActions<R extends ListRow>(type: ObjectType<R>, ticked?: { kee
 		if (!set) return;
 		const outcome = await runner(rows, (row) => set(row, enabled))();
 		finish(enabled ? "enabled" : "disabled", outcome);
-		if (outcome.error) showError(errorText(outcome.error));
+		if (outcome.error) showError(intl.formatMessage({ id: errorText(outcome.error) }));
 	};
 
 	const confirmDelete = (rows: R[]) => {

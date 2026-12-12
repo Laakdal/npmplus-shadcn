@@ -5,6 +5,8 @@ const showSuccess = (message: string) => {
 	toast.add({ type: "success", title: message });
 };
 
+export const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+
 export const showError = (message: string) => {
 	toast.add({ type: "error", title: intl.formatMessage({ id: "notification.error" }), description: message });
 };

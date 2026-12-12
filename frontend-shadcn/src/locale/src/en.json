@@ -950,6 +950,12 @@
 	"section.access-options.summary": {
 		"defaultMessage": "Satisfy any, pass auth to upstream"
 	},
+	"section.permissions.summary": {
+		"defaultMessage": "What this user can see and change"
+	},
+	"section.user-options.summary": {
+		"defaultMessage": "Administrator, disabled"
+	},
 	"setting": {
 		"defaultMessage": "Setting"
 	},
@@ -1115,6 +1121,9 @@
 	"user": {
 		"defaultMessage": "User"
 	},
+	"user.admin-sees-all": {
+		"defaultMessage": "Administrators can see and manage everything."
+	},
 	"user.change-password": {
 		"defaultMessage": "Change Password"
 	},
@@ -1162,5 +1171,14 @@
 	},
 	"users": {
 		"defaultMessage": "Users"
+	},
+	"users.count": {
+		"defaultMessage": "{count} {count, plural, one {User} other {Users}}"
+	},
+	"users.description": {
+		"defaultMessage": "Who can sign in, and what each person can see and change."
+	},
+	"users.summary": {
+		"defaultMessage": "You have <b>{count}</b> {count, plural, one {User} other {Users}}"
 	}
 }

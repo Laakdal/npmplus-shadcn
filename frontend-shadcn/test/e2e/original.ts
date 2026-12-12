@@ -1,5 +1,13 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
-import { type ApiProxyHost, authFile, test as base, expect, listProxyHosts, ORIGINAL } from "./fixtures";
+import {
+	type ApiProxyHost,
+	authFile,
+	test as base,
+	expect,
+	listProxyHosts,
+	listRedirectionHosts,
+	ORIGINAL,
+} from "./fixtures";
 
 export const test = base.extend<{ originalApi: APIRequestContext; originalPage: Page }>({
 	originalApi: async ({ playwright }, use) => {
@@ -27,15 +35,16 @@ function omit<T extends object, K extends keyof T>(value: T, ...keys: K[]): Omit
 	return Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>;
 }
 
+const names = async (api: APIRequestContext, url: string, key: string): Promise<Record<number, string>> =>
+	Object.fromEntries(((await (await api.get(url)).json()) as ApiProxyHost[]).map((item) => [item.id, item[key]]));
+
 /**
  * Stored proxy hosts, sorted by domain, comparable between the two containers:
  * IDs, dates and owner are left out, and certificate and access list IDs become their names.
  */
 export async function normalizedHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
-	const names = async (url: string, key: string): Promise<Record<number, string>> =>
-		Object.fromEntries(((await (await api.get(url)).json()) as ApiProxyHost[]).map((item) => [item.id, item[key]]));
-	const certificates = await names("/api/nginx/certificates", "nice_name");
-	const lists = await names("/api/nginx/access-lists", "name");
+	const certificates = await names(api, "/api/nginx/certificates", "nice_name");
+	const lists = await names(api, "/api/nginx/access-lists", "name");
 	const certificate = (id: number) => certificates[id] ?? id;
 	const accessLists = (ids: number[] = []) => ids.map((id) => lists[id]).sort();
 	return (await listProxyHosts(api))
@@ -49,6 +58,21 @@ export async function normalizedHosts(api: APIRequestContext): Promise<ApiProxyH
 					...omit(location, "id"),
 					npmplus_access_list_ids: accessLists(location.npmplus_access_list_ids),
 				})),
+			}),
+		)
+		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
+}
+
+/** Stored redirection hosts, compared the same way as proxy hosts. */
+export async function normalizedRedirectionHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
+	const certificates = await names(api, "/api/nginx/certificates", "nice_name");
+	const certificate = (id: number) => certificates[id] ?? id;
+	return (await listRedirectionHosts(api))
+		.map(
+			(host): ApiProxyHost => ({
+				...omit(host, "id", "created_on", "modified_on", "owner_user_id", "certificate_id"),
+				certificate: certificate(host.certificate_id),
+				meta: { ...host.meta, npmplus_mtls_certificate_id: certificate(host.meta.npmplus_mtls_certificate_id) },
 			}),
 		)
 		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));

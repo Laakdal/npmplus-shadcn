@@ -3,6 +3,7 @@ import {
 	createCustomCertificate,
 	createRedirectionHost,
 	deleteAllCertificates,
+	deleteAllProxyHosts,
 	deleteAllRedirectionHosts,
 	expect,
 	listRedirectionHosts,
@@ -12,6 +13,7 @@ import { choose, option, save } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => {
 	await deleteAllRedirectionHosts(api);
+	await deleteAllProxyHosts(api);
 	await deleteAllCertificates(api);
 });
 test.afterAll(async ({ api }) => deleteAllRedirectionHosts(api));

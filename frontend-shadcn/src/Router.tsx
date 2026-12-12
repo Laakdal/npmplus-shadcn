@@ -9,6 +9,7 @@ import { useHealth } from "src/hooks";
 import AccessLists from "src/pages/AccessLists";
 import AuditLog from "src/pages/AuditLog";
 import Certificates from "src/pages/Certificates";
+import Dashboard from "src/pages/Dashboard";
 import DeadHosts from "src/pages/DeadHosts";
 import Login from "src/pages/Login";
 import NotBuilt from "src/pages/NotBuilt";
@@ -21,6 +22,7 @@ import Streams from "src/pages/Streams";
 import Users from "src/pages/Users";
 
 const builtPages: Record<string, ReactNode> = {
+	"/": <Dashboard />,
 	"/nginx/proxy": <ProxyHosts />,
 	"/nginx/redirection": <RedirectionHosts />,
 	"/nginx/404": <DeadHosts />,

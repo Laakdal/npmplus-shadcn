@@ -449,6 +449,9 @@
 	"dashboard": {
 		"defaultMessage": "Dashboard"
 	},
+	"dashboard.description": {
+		"defaultMessage": "How many hosts and streams NPMplus serves. Pick one to open its list."
+	},
 	"dead-host": {
 		"defaultMessage": "404 Host"
 	},

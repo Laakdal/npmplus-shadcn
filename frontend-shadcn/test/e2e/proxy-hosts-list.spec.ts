@@ -333,10 +333,13 @@ test("display options hide and show columns, remembered in this browser", async 
 	await expect(options).not.toContainText("changed");
 });
 
-test("display options ignore stored columns that no longer exist", async ({ page, api }) => {
+test("display options ignore stored columns that no longer exist or can't be hidden", async ({ page, api }) => {
 	await createProxyHost(api);
 	await page.addInitScript(() =>
-		localStorage.setItem("npmplus-columns-proxy-hosts", JSON.stringify(["gone", "forwardHost", 7])),
+		localStorage.setItem(
+			"npmplus-columns-proxy-hosts",
+			JSON.stringify(["gone", "forwardHost", 7, "domainNames", "actions"]),
+		),
 	);
 	await page.goto("/nginx/proxy");
 	await expect(page.getByRole("columnheader")).toHaveText([

@@ -17,6 +17,7 @@ import {
 import { cn } from "cn";
 import { Fragment, type ReactNode, useState } from "react";
 import { DisplayOptions } from "src/components/data-list/DisplayOptions";
+import { readHiddenColumns } from "src/components/data-list/hiddenColumns";
 import { Button } from "src/components/ui/button";
 import { Checkbox } from "src/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "src/components/ui/table";
@@ -52,17 +53,6 @@ interface Props<T> {
 	actions?: ReactNode;
 	/** Where this browser keeps the hidden columns. Without it there are no display options. */
 	columnsKey?: string;
-}
-
-function readHiddenColumns(key?: string): VisibilityState {
-	if (!key) return {};
-	try {
-		const ids: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-		if (!Array.isArray(ids)) return {};
-		return Object.fromEntries(ids.filter((id) => typeof id === "string").map((id) => [id, false]));
-	} catch {
-		return {};
-	}
 }
 
 const SELECT = "select";
@@ -170,7 +160,9 @@ export function DataList<T>({
 	const selection = isMobile ? undefined : selectionProp;
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-	const [columnVisibility, setColumnVisibility] = useState(() => readHiddenColumns(columnsKey));
+	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() =>
+		columnsKey ? readHiddenColumns(localStorage.getItem(columnsKey), columns) : {},
+	);
 	const table = useReactTable<T>({
 		data,
 		columns: selection ? [selectColumn(selection), ...columns] : columns,

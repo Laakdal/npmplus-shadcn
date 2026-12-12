@@ -1,5 +1,5 @@
 import type { Stream } from "src/api/backend";
-import { tidyDirectory } from "src/hooks";
+import { tidyDirectory } from "src/modules/Directory";
 
 /** The fields the Reference's popup sends, and nothing else. NPMplus keeps ports as text, such as "8000-8010". */
 export type StreamValues = Pick<

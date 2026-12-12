@@ -7,5 +7,4 @@ const useDirectorySuggestions = (items: { meta?: { directory?: unknown } }[] | u
 		[items],
 	);
 
-export { tidyDirectory } from "src/modules/Directory";
 export { useDirectorySuggestions };

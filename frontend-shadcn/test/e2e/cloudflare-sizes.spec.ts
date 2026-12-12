@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
-import { openCard, openNew } from "./proxy-host-dialog";
+import { cardPanel, openCard, openNew } from "./proxy-host-dialog";
 
 test.use({ viewport: { width: 1920, height: 983 }, colorScheme: "dark" });
 
@@ -303,10 +303,15 @@ test("switches: on is Cloudflare's #155dfc with a #2b7fff edge and a light blue 
 test("switch rows: 54px apart", async ({ page }) => {
 	const dialog = await openNew(page);
 	await openCard(dialog, "Options");
-	const switches = dialog.getByRole("switch");
-	const first = await switches.nth(0).boundingBox();
-	const second = await switches.nth(1).boundingBox();
-	expect(Math.round((second?.y ?? 0) - (first?.y ?? 0))).toBe(54);
+	// Both rows in one frame, polled, because the card slides open.
+	const switches = cardPanel(dialog, /^Options/).getByRole("switch");
+	await expect
+		.poll(() =>
+			switches.evaluateAll(([first, second]) =>
+				Math.round(second.getBoundingClientRect().y - first.getBoundingClientRect().y),
+			),
+		)
+		.toBe(54);
 });
 
 test("popup backdrop: #f3f3f3 in light and #0b0b0b in dark, at 80%, without blur", async ({ page }) => {

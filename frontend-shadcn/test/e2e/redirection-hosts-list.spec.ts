@@ -49,11 +49,16 @@ test("shows a host with its code, scheme and destination, and hides owner and ID
 	await expect(page.getByText("Showing 1-1 of 1")).toBeVisible();
 });
 
-test("a scheme of auto or $scheme shows as keep", async ({ page, api }) => {
+test("$scheme shows as keep, and auto, which nginx can't follow, shows as it is", async ({ page, api }) => {
 	await createRedirectionHost(api, { domain_names: ["a.old.example.com"], forward_scheme: "auto" });
 	await createRedirectionHost(api, { domain_names: ["b.old.example.com"], forward_scheme: "$scheme" });
 	await page.goto("/nginx/redirection");
-	await expect(page.getByRole("cell", { name: "keep", exact: true })).toHaveCount(2);
+	await expect(
+		page.getByRole("row", { name: /a\.old\.example\.com/ }).getByRole("cell", { name: "auto", exact: true }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("row", { name: /b\.old\.example\.com/ }).getByRole("cell", { name: "keep", exact: true }),
+	).toBeVisible();
 });
 
 test("search matches domain, destination and group", async ({ page, api }) => {

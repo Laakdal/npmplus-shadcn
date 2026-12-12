@@ -15,14 +15,13 @@ import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
+import { KEEP_SCHEME } from "src/dialogs/redirection-host/values";
 import { getDirectory, useRedirectionHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { MANAGE, REDIRECTION_HOSTS, VIEW } from "src/modules/Permissions";
 
 const schemeLabel = ({ forwardScheme }: RedirectionHost) =>
-	["auto", "$scheme"].includes(forwardScheme)
-		? intl.formatMessage({ id: "redirection-host.keep-scheme" })
-		: forwardScheme;
+	forwardScheme === KEEP_SCHEME ? intl.formatMessage({ id: "redirection-host.keep-scheme" }) : forwardScheme;
 
 const redirectionHosts: ObjectType<RedirectionHost> = {
 	object: "redirection-host",

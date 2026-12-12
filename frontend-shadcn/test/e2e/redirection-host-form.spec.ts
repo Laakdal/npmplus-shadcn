@@ -32,7 +32,7 @@ async function openEdit(page: Page) {
 	return dialogOf(page);
 }
 
-test("adds a host with the original's defaults: scheme auto shown as keep, and 301", async ({ page, api }) => {
+test("adds a host that keeps the visitor's scheme and answers 301 by default", async ({ page, api }) => {
 	const dialog = await openNew(page);
 	await expect(dialog.getByLabel("Scheme")).toContainText("keep");
 	await expect(dialog.getByLabel("HTTP Code")).toContainText("301 Moved permanently");
@@ -46,7 +46,7 @@ test("adds a host with the original's defaults: scheme auto shown as keep, and 3
 	expect(host).toMatchObject({
 		domain_names: ["new.old.example.com"],
 		forward_domain_name: "target.example.com",
-		forward_scheme: "auto",
+		forward_scheme: "$scheme",
 		forward_http_code: 301,
 		preserve_path: false,
 		block_exploits: false,
@@ -54,16 +54,6 @@ test("adds a host with the original's defaults: scheme auto shown as keep, and 3
 		certificate_id: 0,
 		meta: { nginx_online: true },
 	});
-});
-
-test("choosing keep while it already shows keep leaves auto, as in the original", async ({ page, api }) => {
-	const dialog = await openNew(page);
-	await dialog.getByLabel("Domain Names").fill("new.old.example.com");
-	await dialog.getByLabel("Forward Domain").fill("target.example.com");
-	await choose(page, dialog.getByLabel("Scheme"), "keep");
-	await save(dialog);
-	await expect(dialog).toBeHidden();
-	expect((await listRedirectionHosts(api))[0].forward_scheme).toBe("auto");
 });
 
 test("saves the scheme, code, path handling and group", async ({ page, api }) => {

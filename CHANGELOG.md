@@ -23,7 +23,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Folding and unfolding the sidebar moves like Cloudflare's: the sidebar changes at once while the page beside it slides over a quarter of a second, and the search box fades to a plain icon. With reduced motion turned on, nothing slides.
 - The Hosts group in the sidebar slides open and closed, and its arrow turns, like Cloudflare's groups.
 - New Redirection Hosts page, built like Proxy Hosts: search, groups, status with the nginx error, tick boxes, display options, enable, disable, delete and help.
-- New redirection host popup for adding and editing, with the same fields as before and the same saved data.
+- New redirection host popup for adding and editing, with the same fields as before and the same saved data, except one fix: a new host left on "keep" really keeps the visitor's scheme. The original saves "auto", which sends visitors to an `auto://` address, and opening and saving such a host here repairs it.
 - Quick search also finds redirection hosts by their domain or destination.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes, dropdowns, switches and tick boxes have edges that are easy to see in both themes, and a box with an error shows a stronger ring when you click into it.

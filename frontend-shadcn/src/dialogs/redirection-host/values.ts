@@ -1,6 +1,8 @@
 import type { RedirectionHost } from "src/api/backend";
 import { tidyDirectory } from "src/hooks";
 
+export const KEEP_SCHEME = "$scheme";
+
 /** The fields the Reference's popup sends, and nothing else. */
 export type RedirectionHostValues = Pick<
 	RedirectionHost,
@@ -23,8 +25,8 @@ export function toFormValues(host: Partial<RedirectionHost>): RedirectionHostVal
 	return {
 		domainNames: host.domainNames || [],
 		forwardDomainName: host.forwardDomainName || "",
-		// "auto" is the Reference's start value.
-		forwardScheme: host.forwardScheme || "auto",
+		// The Reference starts at "auto", which nginx writes as auto://. NPMplus migrated stored "auto" rows to keep.
+		forwardScheme: !host.forwardScheme || host.forwardScheme === "auto" ? KEEP_SCHEME : host.forwardScheme,
 		forwardHttpCode: String(host.forwardHttpCode || 301),
 		preservePath: host.preservePath || false,
 		// Hidden in the Reference, and sent as it was saved.

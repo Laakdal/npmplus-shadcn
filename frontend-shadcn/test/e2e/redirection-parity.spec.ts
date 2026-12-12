@@ -61,6 +61,7 @@ async function openEditOriginal(page: Page): Promise<Locator> {
 	return page.locator(".modal.show");
 }
 
+// The original saves an untouched scheme as "auto", which nginx writes as auto://. Ours saves the keep it shows.
 test("new host, untouched", async ({ page, api, originalPage, originalApi }) => {
 	const dialog = await openNewOurs(page);
 	await save(dialog);
@@ -68,9 +69,9 @@ test("new host, untouched", async ({ page, api, originalPage, originalApi }) => 
 
 	await saveOriginal(await openNewOriginal(originalPage));
 
-	const ours = await storedHost(api);
-	expect(ours).toEqual(await storedHost(originalApi));
-	expect(ours.forward_scheme).toBe("auto");
+	const original = await storedHost(originalApi);
+	expect(original.forward_scheme).toBe("auto");
+	expect(await storedHost(api)).toEqual({ ...original, forward_scheme: "$scheme" });
 });
 
 test("new host with every field changed", async ({ page, api, originalPage, originalApi }) => {
@@ -130,10 +131,11 @@ test("Force HTTPS switched on and off again", async ({ page, api, originalPage, 
 	await chooseOriginal(originalPage, modal.getByRole("combobox").first(), /Test certificate/);
 	await saveOriginal(modal);
 
-	expect(await storedHost(api)).toEqual(await storedHost(originalApi));
+	const original = await storedHost(originalApi);
+	expect(await storedHost(api)).toEqual({ ...original, forward_scheme: "$scheme" });
 });
 
-const seeds = {
+const seeds: Record<string, Record<string, unknown>> = {
 	"scheme auto": { forward_scheme: "auto" },
 	"every option": {
 		forward_scheme: "$scheme",
@@ -173,9 +175,10 @@ for (const [name, seed] of Object.entries(seeds)) {
 
 		await saveOriginal(await openEditOriginal(originalPage));
 
-		const ours = await storedHost(api);
-		expect(ours).toEqual(await storedHost(originalApi));
+		const original = await storedHost(originalApi);
 		// The original turns HTTP/2 on at every save.
-		expect(ours).toEqual({ ...seeded, http2_support: true });
+		expect(original).toEqual({ ...seeded, http2_support: true });
+		const repaired = seed.forward_scheme === "auto" ? { forward_scheme: "$scheme" } : {};
+		expect(await storedHost(api)).toEqual({ ...original, ...repaired });
 	});
 }

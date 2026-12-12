@@ -211,8 +211,34 @@
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
-		scrollbar-width: thin;
-		scrollbar-color: var(--scrollbar) transparent;
+	}
+
+	/* Chrome on Windows draws arrow buttons with scrollbar-width, so it gets the WebKit rules without them. */
+	@supports not selector(::-webkit-scrollbar) {
+		* {
+			scrollbar-width: thin;
+			scrollbar-color: var(--scrollbar) transparent;
+		}
+	}
+
+	::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+
+	::-webkit-scrollbar-track,
+	::-webkit-scrollbar-corner {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		border: 3px solid transparent;
+		border-radius: 9999px;
+		background: var(--scrollbar) padding-box;
+	}
+
+	::-webkit-scrollbar-button {
+		display: none;
 	}
 
 	body {

@@ -162,10 +162,7 @@ function FormBody<Values extends FormikValues>({
 			<Frame>
 				{header}
 				{formik.status?.error && <ErrorMessage error={formik.status.error} />}
-				<div
-					data-slot="form-body"
-					className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
-				>
+				<div data-slot="form-body" className="min-h-0 flex-1 overflow-y-auto">
 					<div className="space-y-6 px-4.5 pt-0.5 pb-4.5">
 						<div className="space-y-5">{main}</div>
 						{cards.length > 0 && (

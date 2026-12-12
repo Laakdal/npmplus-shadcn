@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 const StorageKey = "npmplus-theme";
 export const Light = "light";
 export const Dark = "dark";
+const Switching = "theme-switching";
 
 export type Theme = typeof Light | typeof Dark;
 
@@ -20,11 +21,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 	const [theme, setThemeNow] = useState<Theme>(() => (localStorage.getItem(StorageKey) === Light ? Light : Dark));
 
 	const setTheme = useCallback((next: Theme) => {
-		if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setThemeNow(next);
-			return;
-		}
-		document.startViewTransition(() => flushSync(() => setThemeNow(next)));
+		const root = document.documentElement;
+		root.classList.add(Switching);
+		flushSync(() => setThemeNow(next));
+		getComputedStyle(root).color;
+		root.classList.remove(Switching);
 	}, []);
 
 	useLayoutEffect(() => {

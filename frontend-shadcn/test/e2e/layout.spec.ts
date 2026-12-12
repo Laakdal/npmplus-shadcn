@@ -190,32 +190,18 @@ test("no footer line starts with a divider, from narrow desktops up", async ({ p
 	}
 });
 
-test("switching theme cross-fades the whole page as one picture over half a second", async ({ page }) => {
+test("switching theme changes the whole page in one frame, with nothing fading behind, like Cloudflare", async ({
+	page,
+}) => {
 	await page.goto("/nginx/proxy");
-	await page.getByRole("heading", { level: 1 }).waitFor();
-	const fades = await page.getByRole("button", { name: "Theme" }).evaluate(async (button) => {
+	await page.getByRole("table").waitFor();
+	const after = await page.getByRole("button", { name: "Theme" }).evaluate(async (button) => {
 		(button as HTMLButtonElement).click();
 		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-		return document
-			.getAnimations()
-			.map((animation) => animation.effect as KeyframeEffect)
-			.filter((effect) => effect.pseudoElement?.startsWith("::view-transition"))
-			.map((effect) => `${effect.pseudoElement} ${effect.getTiming().duration}`);
+		return {
+			dark: document.documentElement.classList.contains("dark"),
+			fading: document.getAnimations().map((animation) => animation.constructor.name),
+		};
 	});
-	expect(fades).toEqual(
-		expect.arrayContaining(["::view-transition-old(root) 500", "::view-transition-new(root) 500"]),
-	);
-	await expect(page.locator("html")).not.toHaveClass(/dark/);
-});
-
-test("switching theme is instant when the system asks for less motion", async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/nginx/proxy");
-	await page.getByRole("heading", { level: 1 }).waitFor();
-	const animations = await page.getByRole("button", { name: "Theme" }).evaluate((button) => {
-		(button as HTMLButtonElement).click();
-		return document.getAnimations().length;
-	});
-	expect(animations).toBe(0);
-	await expect(page.locator("html")).not.toHaveClass(/dark/);
+	expect(after).toEqual({ dark: false, fading: [] });
 });

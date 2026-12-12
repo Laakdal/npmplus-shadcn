@@ -211,7 +211,9 @@
 	display: none;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 500ms;
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+	transition: none !important;
 }

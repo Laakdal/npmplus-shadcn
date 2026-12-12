@@ -10,7 +10,7 @@ import {
 	expect,
 } from "./fixtures";
 import { chooseOriginal, normalizedHosts, openEditOriginal, openNewOriginal, saveOriginal, test } from "./original";
-import { cardHeader, choose, openCard, option, proxyHostDialog, save } from "./proxy-host-dialog";
+import { cardHeader, cardPanel, choose, openCard, option, proxyHostDialog, save } from "./proxy-host-dialog";
 
 async function seed(api: APIRequestContext) {
 	await deleteAllProxyHosts(api);
@@ -102,13 +102,15 @@ test("every option, TLS with mTLS, and a changed location", async ({ page, api, 
 	await page.getByRole("button", { name: "Edit" }).click();
 	const dialog = proxyHostDialog(page);
 	await openCard(dialog, "Options");
+	// The seeded custom location opens its card too, with the same switches, so stay inside the host's Options.
+	const options = cardPanel(dialog, /^Options/);
 	for (const name of switches) {
-		const control = option(dialog, name);
+		const control = option(options, name);
 		if (!(await control.isChecked())) await control.click();
 	}
-	await choose(page, dialog.getByRole("combobox", { name: "X-Frame-Options", exact: true }), "upstream");
-	await choose(page, dialog.getByRole("combobox", { name: "Auth Request", exact: true }), "authelia (modern)");
-	await dialog.getByRole("textbox", { name: "Auth Request Upstream" }).fill("http://10.0.0.4:9091");
+	await choose(page, options.getByRole("combobox", { name: "X-Frame-Options", exact: true }), "upstream");
+	await choose(page, options.getByRole("combobox", { name: "Auth Request", exact: true }), "authelia (modern)");
+	await options.getByRole("textbox", { name: "Auth Request Upstream" }).fill("http://10.0.0.4:9091");
 	await openCard(dialog, /^Custom Locations/);
 	const card = dialog.getByRole("group", { name: "Location 1", exact: true });
 	await choose(page, card.getByRole("combobox", { name: "Match" }), "~*");
@@ -150,9 +152,9 @@ test("a directory listing", async ({ page, api, originalPage, originalApi }) => 
 	const dialog = proxyHostDialog(page);
 	// The seeded host's custom location has a Scheme box too, further down.
 	await choose(page, dialog.getByRole("combobox", { name: "Scheme", exact: true }).first(), "path:");
-	await dialog.getByRole("textbox", { name: "Forward Hostname / IP / Path" }).fill("/data/files");
+	await dialog.getByRole("textbox", { name: "Forward Hostname / IP / Path" }).first().fill("/data/files");
 	await openCard(dialog, "Options");
-	await option(dialog, "Enable fancyindex").click();
+	await option(cardPanel(dialog, /^Options/), "Enable fancyindex").click();
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 

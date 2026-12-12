@@ -15,6 +15,7 @@ import NotFound from "src/pages/NotFound";
 import ProxyHosts from "src/pages/ProxyHosts";
 import RedirectionHosts from "src/pages/RedirectionHosts";
 import Streams from "src/pages/Streams";
+import Users from "src/pages/Users";
 
 const builtPages: Record<string, ReactNode> = {
 	"/nginx/proxy": <ProxyHosts />,
@@ -23,6 +24,7 @@ const builtPages: Record<string, ReactNode> = {
 	"/certificates": <Certificates />,
 	"/access": <AccessLists />,
 	"/nginx/stream": <Streams />,
+	"/users": <Users />,
 };
 const unbuiltPages = navigation.flatMap((item) => item.items ?? [item]).filter(({ to }) => !(to && to in builtPages));
 

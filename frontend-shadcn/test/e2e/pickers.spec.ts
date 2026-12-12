@@ -1,0 +1,36 @@
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+const cf = { list: "rgb(15, 15, 15)", edge: "rgb(51, 51, 51)", picked: "rgb(38, 38, 38)" };
+
+async function openNew(page: Page) {
+	await page.goto("/nginx/proxy");
+	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();
+	return page.getByRole("dialog");
+}
+
+async function expectCloudflareList(page: Page, trigger: Locator) {
+	await trigger.click();
+	const list = page.getByRole("listbox");
+	await expect(list).toBeVisible();
+	const popup = list.locator("xpath=ancestor-or-self::*[contains(@class,'ring-1')][1]");
+	await expect(popup).toHaveCSS("background-color", cf.list);
+	await expect(popup).toHaveCSS("padding-top", "6px");
+	await expect(popup).toHaveCSS("box-shadow", new RegExp(`${cf.edge.replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`));
+	const below = await trigger.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
+	await expect.poll(async () => Math.round((await popup.boundingBox())?.y ?? 0)).toBe(below + 4);
+	const options = list.getByRole("option");
+	for (const option of await options.all()) {
+		expect((await option.boundingBox())?.height, (await option.textContent()) ?? "").toBe(33);
+		await expect(option).toHaveCSS("border-top-left-radius", "4px");
+	}
+	const picked = list.locator('[role=option][aria-selected="true"]');
+	await expect(picked).toHaveCSS("background-color", cf.picked);
+	expect((await picked.locator("svg").last().boundingBox())?.width).toBe(14);
+	return list;
+}
+
+test("a dropdown's list matches Cloudflare's: 6px padding, 33px rows, tick on the picked row", async ({ page }) => {
+	const dialog = await openNew(page);
+	await expectCloudflareList(page, dialog.getByLabel("Scheme"));
+});

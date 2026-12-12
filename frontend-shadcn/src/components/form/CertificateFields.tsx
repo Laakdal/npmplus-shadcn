@@ -1,9 +1,10 @@
+import { intlFormat } from "date-fns";
 import { getIn, setIn, useFormikContext } from "formik";
 import type { Certificate } from "src/api/backend";
 import { Field, FieldError } from "src/components/ui/field";
 import { useLocaleState } from "src/context";
 import { useCertificates } from "src/hooks";
-import { formatDateTime, intl, T } from "src/locale";
+import { intl, parseDate, T } from "src/locale";
 import { DnsProviderFields } from "./DnsProviderFields";
 import { SearchSelect } from "./SearchSelect";
 import { SwitchField } from "./SwitchField";
@@ -21,6 +22,11 @@ const noRequest = { ...noDns, "meta.dnsChallenge": undefined, "meta.reuseKey": u
 
 const setAll = (values: any, changes: Record<string, unknown>) =>
 	Object.entries(changes).reduce((next, [field, value]) => setIn(next, field, value), values);
+
+const formatDate = (value: string, locale = "en-US") => {
+	const date = parseDate(value);
+	return date ? intlFormat(date, { dateStyle: "medium" }, { locale }) : value;
+};
 
 export function CertificateFields() {
 	const { locale } = useLocaleState();
@@ -44,19 +50,15 @@ export function CertificateFields() {
 				: {}),
 		});
 
-	const toOption = ({ id, niceName, provider, expiresOn }: Certificate) => ({
+	const toOption = ({ id, niceName, expiresOn }: Certificate) => ({
 		value: id,
 		label: niceName,
-		description: `${provider === "letsencrypt" ? intl.formatMessage({ id: "lets-encrypt" }) : provider} — ${intl.formatMessage(
+		description: intl.formatMessage(
 			{ id: "expires.on" },
-			{ date: expiresOn ? formatDateTime(expiresOn, locale) : "N/A" },
-		)}`,
+			{ date: expiresOn ? formatDate(expiresOn, locale) : "N/A" },
+		),
 	});
-	const none = (description: string) => ({
-		value: 0,
-		label: intl.formatMessage({ id: "certificate.none.title" }),
-		description: intl.formatMessage({ id: description }),
-	});
+	const none = { value: 0, label: intl.formatMessage({ id: "certificate.none.title" }) };
 
 	return (
 		<div className="space-y-5">
@@ -72,7 +74,7 @@ export function CertificateFields() {
 				label={<T id="ssl-certificate" />}
 				onValueChange={changeCertificate}
 				options={[
-					none("certificate.none.subtitle.for-http"),
+					none,
 					{
 						value: "new",
 						label: intl.formatMessage({ id: "certificates.request.title" }),
@@ -130,10 +132,7 @@ export function CertificateFields() {
 				label={<T id="mtls-certificate" />}
 				disabled={!isSaved}
 				onValueChange={(id) => change({ [MTLS_ID]: id, ...(id > 0 ? {} : { [MTLS_OPTIONAL]: false }) })}
-				options={[
-					none("certificate.none.subtitle"),
-					...certificates.filter(({ provider }) => provider === "mtls").map(toOption),
-				]}
+				options={[none, ...certificates.filter(({ provider }) => provider === "mtls").map(toOption)]}
 				placeholder={intl.formatMessage({ id: "certificate.none.title" })}
 			/>
 			<SwitchField

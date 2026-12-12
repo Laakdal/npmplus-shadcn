@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { createCustomCertificate, deleteAllCertificates, expect, test } from "./fixtures";
 
 const cf = { list: "rgb(15, 15, 15)", edge: "rgb(51, 51, 51)", picked: "rgb(38, 38, 38)" };
 
@@ -33,4 +33,22 @@ async function expectCloudflareList(page: Page, trigger: Locator) {
 test("a dropdown's list matches Cloudflare's: 6px padding, 33px rows, tick on the picked row", async ({ page }) => {
 	const dialog = await openNew(page);
 	await expectCloudflareList(page, dialog.getByLabel("Scheme"));
+});
+
+test("certificate choices are one line each, with a short grey note on the right", async ({ page, api }) => {
+	await deleteAllCertificates(api);
+	await createCustomCertificate(api, "Picker test certificate");
+	const dialog = await openNew(page);
+	await dialog.getByRole("tab", { name: "TLS" }).click();
+	const list = await expectCloudflareList(page, dialog.getByLabel("TLS Certificate", { exact: true }));
+	await expect(list.getByRole("option", { name: "None", exact: true })).toBeVisible();
+	const request = list.getByRole("option", { name: /Request a new Certificate/ });
+	const note = request.getByText("with Certbot");
+	await expect(note).toHaveCSS("color", "rgb(161, 161, 161)");
+	const row = await request.boundingBox();
+	const noteBox = await note.boundingBox();
+	expect(
+		Math.round((row?.x ?? 0) + (row?.width ?? 0) - ((noteBox?.x ?? 0) + (noteBox?.width ?? 0))),
+	).toBeLessThanOrEqual(32);
+	await expect(list.getByRole("option", { name: /Picker test certificate/ }).getByText(/^Expires/)).toBeVisible();
 });

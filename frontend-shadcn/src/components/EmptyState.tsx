@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { HasPermission } from "src/components/HasPermission";
 import { Button } from "src/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "src/components/ui/empty";
@@ -10,8 +11,10 @@ interface Props {
 	objects: string;
 	section: Section;
 	onAdd?: () => void;
+	/** Shown instead of the Add button, such as a menu of ways to add */
+	action?: ReactNode;
 }
-export function EmptyState({ object, objects, section, onAdd }: Props) {
+export function EmptyState({ object, objects, section, onAdd, action }: Props) {
 	return (
 		<Empty>
 			<EmptyHeader>
@@ -26,9 +29,11 @@ export function EmptyState({ object, objects, section, onAdd }: Props) {
 			</EmptyHeader>
 			<HasPermission section={section} permission={MANAGE} hideError>
 				<EmptyContent>
-					<Button onClick={onAdd}>
-						<T id="object.add" tData={{ object }} />
-					</Button>
+					{action ?? (
+						<Button onClick={onAdd}>
+							<T id="object.add" tData={{ object }} />
+						</Button>
+					)}
 				</EmptyContent>
 			</HasPermission>
 		</Empty>

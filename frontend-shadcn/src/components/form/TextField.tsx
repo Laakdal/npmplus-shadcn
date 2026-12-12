@@ -4,7 +4,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "src/components/
 import { Input } from "src/components/ui/input";
 import { useControl } from "./useControl";
 
-interface Props extends Pick<ComponentProps<"input">, "placeholder" | "inputMode" | "className"> {
+interface Props extends Pick<ComponentProps<"input">, "placeholder" | "inputMode" | "className" | "disabled"> {
 	name: string;
 	label: ReactNode;
 	description?: ReactNode;

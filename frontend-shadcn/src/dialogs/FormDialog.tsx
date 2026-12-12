@@ -38,7 +38,9 @@ interface Props<Values> {
 	section: Section;
 	/** Always shown, above the cards. */
 	main: ReactNode;
-	cards: FormCardDef<Values>[];
+	cards?: FormCardDef<Values>[];
+	/** More buttons beside Save, such as a test */
+	extraActions?: (formik: FormikProps<Values>) => ReactNode;
 	/** Leave undefined while loading. Later changes are ignored, so a refresh can't overwrite input. */
 	initialValues: Values | undefined;
 	loadError?: Error | null;
@@ -64,7 +66,9 @@ function FormBody<Values extends FormikValues>({
 	main,
 	cards,
 	section,
-}: Pick<Props<Values>, "main" | "cards" | "section"> & { formik: FormikProps<Values> }) {
+	extraActions,
+}: Required<Pick<Props<Values>, "cards">> &
+	Pick<Props<Values>, "main" | "section" | "extraActions"> & { formik: FormikProps<Values> }) {
 	const [open, setOpen] = useState(() =>
 		cards.filter((card) => card.badge(formik.initialValues)).map(({ id }) => id),
 	);
@@ -96,37 +100,42 @@ function FormBody<Values extends FormikValues>({
 			>
 				<div className="space-y-6 px-4.5 pt-1 pb-4.5">
 					<div className="space-y-5">{main}</div>
-					<FormCards>
-						{cards.map(({ id, title, summary, fields, badge, content }) => (
-							<FormCard
-								key={id}
-								title={title}
-								summary={summary}
-								badge={badge(formik.values)}
-								hasError={hasError(fields, formik.errors, formik.touched)}
-								open={open.includes(id)}
-								onOpenChange={(isOpen) =>
-									setOpen((current) =>
-										isOpen ? [...current, id] : current.filter((other) => other !== id),
-									)
-								}
-							>
-								{content}
-							</FormCard>
-						))}
-					</FormCards>
+					{cards.length > 0 && (
+						<FormCards>
+							{cards.map(({ id, title, summary, fields, badge, content }) => (
+								<FormCard
+									key={id}
+									title={title}
+									summary={summary}
+									badge={badge(formik.values)}
+									hasError={hasError(fields, formik.errors, formik.touched)}
+									open={open.includes(id)}
+									onOpenChange={(isOpen) =>
+										setOpen((current) =>
+											isOpen ? [...current, id] : current.filter((other) => other !== id),
+										)
+									}
+								>
+									{content}
+								</FormCard>
+							))}
+						</FormCards>
+					)}
 				</div>
 			</div>
 			<div className="flex shrink-0 justify-between gap-2 pt-1.75">
 				<DialogClose render={<Button variant="ghost" />} disabled={formik.isSubmitting}>
 					<T id="cancel" />
 				</DialogClose>
-				<HasPermission section={section} permission={MANAGE} hideError>
-					<Button type="submit" disabled={formik.isSubmitting}>
-						{formik.isSubmitting && <Spinner />}
-						<T id="save" />
-					</Button>
-				</HasPermission>
+				<div className="flex gap-2">
+					{extraActions?.(formik)}
+					<HasPermission section={section} permission={MANAGE} hideError>
+						<Button type="submit" disabled={formik.isSubmitting}>
+							{formik.isSubmitting && <Spinner />}
+							<T id="save" />
+						</Button>
+					</HasPermission>
+				</div>
 			</div>
 		</form>
 	);
@@ -136,7 +145,8 @@ export function FormDialog<Values extends FormikValues>({
 	title,
 	section,
 	main,
-	cards,
+	cards = [],
+	extraActions,
 	initialValues,
 	loadError,
 	onSubmit,
@@ -189,7 +199,15 @@ export function FormDialog<Values extends FormikValues>({
 				</div>
 				{initialValues ? (
 					<Formik innerRef={formikRef} initialValues={initialValues} onSubmit={submit}>
-						{(formik) => <FormBody formik={formik} main={main} cards={cards} section={section} />}
+						{(formik) => (
+							<FormBody
+								formik={formik}
+								main={main}
+								cards={cards}
+								section={section}
+								extraActions={extraActions}
+							/>
+						)}
 					</Formik>
 				) : loadError ? (
 					<ErrorMessage error={loadError} />

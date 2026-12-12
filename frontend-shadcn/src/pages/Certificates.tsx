@@ -223,6 +223,8 @@ function CertificateList() {
 			edit: (cert) => showCustomCertificateDialog(cert),
 			canEdit: (cert) => cert.provider === "other" || cert.provider === "mtls",
 			canDelete: (cert) => !usage(cert).inUse,
+			lockedReason: (cert) =>
+				usage(cert).inUse ? intl.formatMessage({ id: "certificate.delete-in-use" }) : undefined,
 			menuItems: (cert) =>
 				isLetsEncrypt(cert) && (
 					<>

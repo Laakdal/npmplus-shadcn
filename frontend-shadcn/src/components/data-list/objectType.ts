@@ -26,6 +26,7 @@ export interface ObjectType<T> {
 	edit?: (row: T) => void;
 	canEdit?: (row: T) => boolean;
 	canDelete?: (row: T) => boolean;
+	lockedReason?: (row: T) => string | undefined;
 	clone?: (row: T) => void;
 	menuItems?: (row: T) => ReactNode;
 }

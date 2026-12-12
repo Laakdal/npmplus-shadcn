@@ -44,6 +44,7 @@ Built on NPMplus `2026-12-09-r2`.
 - New Audit Logs page for admins, laid out like Cloudflare's logs: every change with a coloured bar and its time, the action, what it changed, its name and who made it, with no sort arrows. Search, display options, and a click on a row opens its saved details below it, coloured like Cloudflare's, with a copy button.
 - A refused certificate upload, such as a key given as the certificate, shows the server's reason instead of a blank page.
 - The Custom certificate popup has no Intermediate Certificate box, because NPMplus refuses every upload with one. Put the chain in the certificate file after your own certificate.
+- A certificate in use shows a greyed-out ⋯ instead of none, and hovering it explains that it can't be deleted until its hosts use another certificate.
 - New Settings page for admins: choose what NPMplus shows for addresses it has no host for (the congratulations page, a 404 page, no response, a redirect or your own HTML), saved the same way as before.
 - New Dashboard, the first page after signing in: a card for each kind of host with how many there are, each opening its list. You only see cards for the hosts you may view.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.

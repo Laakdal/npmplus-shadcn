@@ -11,6 +11,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "src/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "src/components/ui/tooltip";
 import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
 import { showError, showObjectSuccess, showObjectsSuccess } from "src/lib/notify";
 import { intl, T } from "src/locale";
@@ -90,6 +91,7 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 	const extra = type.menuItems?.(row);
 	const hasMenu = extra || type.clone || canToggle || canDelete;
 	const someRowsHaveMenu = type.menuItems || type.clone || type.toggle || type.remove;
+	const lockedReason = hasMenu ? undefined : type.lockedReason?.(row);
 	return (
 		<div className="flex items-center justify-end gap-1">
 			{canEdit && (
@@ -97,7 +99,27 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 					<T id="action.edit" />
 				</Button>
 			)}
-			{!hasMenu && someRowsHaveMenu && <span aria-hidden className="size-7 shrink-0" />}
+			{!hasMenu && someRowsHaveMenu && !lockedReason && <span aria-hidden className="size-7 shrink-0" />}
+			{lockedReason && (
+				<HasPermission section={type.section} permission={MANAGE} hideError>
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-disabled
+									aria-label={intl.formatMessage({ id: "action.more" })}
+									className="cursor-default opacity-40 hover:bg-transparent aria-expanded:bg-transparent"
+								/>
+							}
+						>
+							<IconDots />
+						</TooltipTrigger>
+						<TooltipContent className="max-w-64">{lockedReason}</TooltipContent>
+					</Tooltip>
+				</HasPermission>
+			)}
 			{hasMenu && (
 				<HasPermission section={type.section} permission={MANAGE} hideError>
 					<DropdownMenu>

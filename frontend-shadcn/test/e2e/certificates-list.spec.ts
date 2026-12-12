@@ -60,7 +60,10 @@ test("shows ID, name, provider, status, expiry and date", async ({ page, api }) 
 	await expect(row(page, mtls.id).getByRole("cell")).toContainText(["", String(mtls.id), "*.example.com", "mTLS"]);
 });
 
-test("a certificate in use counts and lists its hosts, and can't be deleted", async ({ page, api }) => {
+test("a certificate in use counts and lists its hosts, and its greyed menu says why it can't be deleted", async ({
+	page,
+	api,
+}) => {
 	const used = await createCustomCertificate(api, "Used");
 	const spare = await createCustomCertificate(api, "Spare");
 	await createProxyHost(api, { domain_names: ["app.example.com"], certificate_id: used.id });
@@ -68,13 +71,23 @@ test("a certificate in use counts and lists its hosts, and can't be deleted", as
 	await page.goto("/certificates");
 	const status = row(page, used.id).getByText(/In Use\s*\(2\)/);
 	await expect(status).toBeVisible();
-	await row(page, used.id).locator("[data-slot=tooltip-trigger]").focus();
+	await row(page, used.id).locator("[data-slot=tooltip-trigger]").first().focus();
 	const tooltip = page.locator("[data-slot=tooltip-content]");
 	await expect(tooltip).toContainText("Proxy Hosts");
 	await expect(tooltip).toContainText("app.example.com");
 	await expect(tooltip).toContainText("web.example.com");
 
-	await expect(row(page, used.id).getByRole("button", { name: "More actions" })).toHaveCount(0);
+	const locked = row(page, used.id).getByRole("button", { name: "More actions" });
+	await expect(locked).toHaveAttribute("aria-disabled", "true");
+	await locked.focus();
+	await expect(tooltip).toHaveText(
+		"Can't be deleted while in use. Give the hosts that use it another certificate first.",
+	);
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("menu")).toHaveCount(0);
+	const lockedBox = await locked.boundingBox();
+	const spareMenu = await row(page, spare.id).getByRole("button", { name: "More actions" }).boundingBox();
+	expect(lockedBox?.x).toBe(spareMenu?.x);
 	const usedEdit = await row(page, used.id).getByRole("button", { name: "Edit" }).boundingBox();
 	const spareEdit = await row(page, spare.id).getByRole("button", { name: "Edit" }).boundingBox();
 	expect(usedEdit?.x).toBe(spareEdit?.x);
@@ -93,7 +106,10 @@ test("an mTLS certificate named by a host's client check counts as in use", asyn
 	});
 	await page.goto("/certificates");
 	await expect(row(page, mtls.id)).toContainText(/In Use\s*\(1\)/);
-	await expect(row(page, mtls.id).getByRole("button", { name: "More actions" })).toHaveCount(0);
+	await expect(row(page, mtls.id).getByRole("button", { name: "More actions" })).toHaveAttribute(
+		"aria-disabled",
+		"true",
+	);
 });
 
 test("Let's Encrypt rows: HTTP can be tested, renewed, downloaded and deleted; DNS can't be tested; neither edited", async ({

@@ -248,6 +248,9 @@
 	"certificate.custom-intermediate": {
 		"defaultMessage": "Intermediate Certificate"
 	},
+	"certificate.delete-in-use": {
+		"defaultMessage": "Can't be deleted while in use. Give the hosts that use it another certificate first."
+	},
 	"certificate.in-use": {
 		"defaultMessage": "In Use"
 	},

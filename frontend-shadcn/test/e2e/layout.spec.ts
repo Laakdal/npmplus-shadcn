@@ -208,3 +208,13 @@ test("switching theme changes the whole page in one frame, with nothing fading b
 	});
 	expect(after).toEqual({ dark: false, fading: [] });
 });
+
+test("footer links on a phone are at least 24px tall to tap", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/nginx/proxy");
+	const links = page.getByRole("contentinfo").getByRole("link");
+	await expect(links.first()).toBeVisible();
+	for (const link of await links.all()) {
+		expect((await link.boundingBox())?.height, (await link.textContent()) ?? "").toBeGreaterThanOrEqual(24);
+	}
+});

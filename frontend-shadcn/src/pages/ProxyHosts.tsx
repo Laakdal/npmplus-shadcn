@@ -336,7 +336,7 @@ function HostCard({ host }: { host: ProxyHost }) {
 					{host.meta.nginxErr}
 				</p>
 			)}
-			<div className="flex items-center justify-between gap-3">
+			<div className="flex items-start justify-between gap-3">
 				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
 					<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} />
 					<span className="text-muted-foreground">

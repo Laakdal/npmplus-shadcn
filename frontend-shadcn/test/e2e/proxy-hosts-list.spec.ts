@@ -1,6 +1,7 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 import {
 	type ApiProxyHost,
+	createCustomCertificate,
 	createProxyHost,
 	createUser,
 	deleteAllProxyHosts,
@@ -339,4 +340,24 @@ test("display options ignore stored columns that no longer exist", async ({ page
 		"Created",
 		"Actions",
 	]);
+});
+
+test("on a phone, Edit sits at the same height in every card, even when the status line wraps", async ({
+	page,
+	api,
+}) => {
+	const certificate = await createCustomCertificate(api, "Phone card certificate");
+	await createProxyHost(api, { domain_names: ["plain.example.com"] });
+	await createProxyHost(api, { domain_names: ["secure.example.com"], certificate_id: certificate.id });
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/nginx/proxy");
+	const edits = page.getByRole("button", { name: "Edit", exact: true });
+	await expect(edits).toHaveCount(2);
+	const offsets: number[] = [];
+	for (const [index, status] of (await page.getByText("Online", { exact: true }).all()).entries()) {
+		const edit = await edits.nth(index).boundingBox();
+		const line = await status.boundingBox();
+		offsets.push(Math.round((edit?.y ?? 0) - (line?.y ?? 0)));
+	}
+	expect(offsets[0]).toBe(offsets[1]);
 });

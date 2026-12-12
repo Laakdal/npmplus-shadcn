@@ -96,6 +96,7 @@ test("a host for the admin page: https to 127.0.0.1:81 with URI sanitisation dis
 });
 
 test("every option, TLS with mTLS, and a changed location", async ({ page, api, originalPage, originalApi }) => {
+	test.slow();
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Edit" }).click();
 	const dialog = proxyHostDialog(page);

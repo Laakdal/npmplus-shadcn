@@ -20,7 +20,6 @@ export function DetailsFields() {
 				name="incomingPort"
 				label={<T id="stream.incoming-port" />}
 				placeholder="8080"
-				inputMode="numeric"
 				validate={validateString(1, 11)}
 			/>
 			<div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
@@ -34,7 +33,6 @@ export function DetailsFields() {
 					name="forwardingPort"
 					label={<T id="host.forward-port" />}
 					placeholder="8081"
-					inputMode="numeric"
 					validate={validateString(0, 12)}
 				/>
 			</div>

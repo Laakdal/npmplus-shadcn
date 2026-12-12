@@ -1,4 +1,4 @@
-import { IconLogout } from "@tabler/icons-react";
+import { IconLock, IconLogout, IconShieldLock, IconUser } from "@tabler/icons-react";
 import { Button } from "src/components/ui/button";
 import {
 	DropdownMenu,
@@ -8,6 +8,9 @@ import {
 	DropdownMenuTrigger,
 } from "src/components/ui/dropdown-menu";
 import { useAuthState } from "src/context";
+import { showChangePasswordDialog } from "src/dialogs/account/ChangePasswordDialog";
+import { showTwoFactorDialog } from "src/dialogs/account/TwoFactorDialog";
+import { showUserDialog } from "src/dialogs/user/UserDialog";
 import { useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { isAdmin } from "src/modules/Permissions";
@@ -30,6 +33,19 @@ export function UserMenu() {
 						<T id={isAdmin(user?.roles) ? "role.admin" : "role.standard-user"} />
 					</p>
 				</div>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem disabled={!user} onClick={() => user && showUserDialog(user.id)}>
+					<IconUser />
+					<T id="user.edit-profile" />
+				</DropdownMenuItem>
+				<DropdownMenuItem onClick={showChangePasswordDialog}>
+					<IconLock />
+					<T id="user.change-password" />
+				</DropdownMenuItem>
+				<DropdownMenuItem onClick={showTwoFactorDialog}>
+					<IconShieldLock />
+					<T id="user.two-factor" />
+				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={logout}>
 					<IconLogout />

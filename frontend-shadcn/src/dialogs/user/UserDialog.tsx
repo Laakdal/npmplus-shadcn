@@ -69,7 +69,7 @@ const UserDialog = EasyModal.create(({ userId, remove }: { userId: number | "new
 	return (
 		<FormDialog
 			title={<T id={savedId ? "object.edit" : "object.add"} tData={{ object: "user" }} />}
-			section={ADMIN}
+			section={self ? undefined : ADMIN}
 			main={main}
 			cards={cards}
 			initialValues={initialValues}

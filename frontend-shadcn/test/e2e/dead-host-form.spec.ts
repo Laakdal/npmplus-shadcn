@@ -142,3 +142,18 @@ test("the Advanced card says customized while it holds nginx config, which is sa
 		http2_support: false,
 	});
 });
+
+test("reopening a host doesn't request its certificate again", async ({ page, api }) => {
+	const { id } = await createDeadHost(api);
+	const dialog = await openEdit(page);
+	await openCard(dialog, "TLS");
+	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /Request a new Certificate/);
+	await page.route(`**/api/nginx/dead-hosts/${id}`, (route) =>
+		route.request().method() === "PUT" ? route.fulfill({ status: 200, json: { id } }) : route.fallback(),
+	);
+	await save(dialog);
+	await expect(dialog).toBeHidden();
+	await page.getByRole("button", { name: "Edit" }).click();
+	await openCard(dialog, "TLS");
+	await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toContainText("None");
+});

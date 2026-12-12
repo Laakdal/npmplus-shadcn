@@ -39,7 +39,7 @@ export function FormCard({ title, summary, badge, hasError, open, onOpenChange, 
 				<span
 					className={cn(
 						"ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
-						badge ? "bg-primary/20 text-primary" : "border border-divider",
+						badge ? "bg-info-tint text-info" : "border border-divider",
 					)}
 				>
 					{badge || <T id="section.using-defaults" />}

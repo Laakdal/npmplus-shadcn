@@ -8,11 +8,10 @@ import {
 	IconShield,
 	IconUser,
 } from "@tabler/icons-react";
-import { cn } from "cn";
 import type { AuditLog } from "src/api/backend";
 import { intl } from "src/locale";
 
-const icons: Record<string, Icon> = {
+export const eventIcons: Record<string, Icon> = {
 	user: IconUser,
 	"proxy-host": IconBolt,
 	"redirection-host": IconArrowsCross,
@@ -46,24 +45,3 @@ export const eventTitle = ({ action, objectType }: AuditLog): string =>
 		{ id: `object.event.${action}` },
 		{ object: intl.formatMessage({ id: objectType, defaultMessage: objectType }) },
 	);
-
-export function AuditEvent({ event }: { event: AuditLog }) {
-	const EventIcon = icons[event.objectType];
-	return (
-		<span className="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-normal">
-			<span className="inline-flex items-center gap-1.5 font-medium">
-				{EventIcon && (
-					<EventIcon
-						aria-hidden
-						className={cn(
-							"size-4",
-							{ created: "text-green-500", deleted: "text-destructive" }[event.action] ?? "text-blue-500",
-						)}
-					/>
-				)}
-				{eventTitle(event)}
-			</span>
-			<span className="break-all text-muted-foreground">{eventSubject(event)}</span>
-		</span>
-	);
-}

@@ -40,7 +40,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Quick search also finds users by name, nickname or email.
 - The account menu edits your profile, changes your password and sets up two-factor sign-in with a QR code, backup codes and a way to turn it off.
 - First-run setup: a new install asks for the admin's name, email and password, then signs in.
-- New Audit Logs page for admins: every change, who made it and when, with search, display options and a popup that shows the saved details.
+- New Audit Logs page for admins, laid out like Cloudflare's logs: every change with a coloured bar and its time, the action, what it changed, its name and who made it. Search, display options, and a click on a row opens its saved details below it.
 - New Settings page for admins: choose what NPMplus shows for addresses it has no host for (the congratulations page, a 404 page, no response, a redirect or your own HTML), saved the same way as before.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes and dropdowns have Cloudflare's faint edges and a thin grey edge when you click into them; switches and tick boxes have edges that are easy to see in both themes. A box with an error shows a stronger ring when you click into it.

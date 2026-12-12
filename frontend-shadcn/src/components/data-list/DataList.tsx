@@ -1,4 +1,4 @@
-import { IconChevronDown, IconChevronUp, IconSearch, IconSelector } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconChevronUp, IconSearch, IconSelector } from "@tabler/icons-react";
 import {
 	type CellContext,
 	type ColumnDef,
@@ -52,6 +52,8 @@ interface Props<T> {
 	actions?: ReactNode;
 	/** Where this browser keeps the hidden columns. Without it there are no display options. */
 	columnsKey?: string;
+	/** Rows open below themselves to show this, with a chevron in front, as Cloudflare's logs do */
+	renderExpanded?: (row: T) => ReactNode;
 }
 
 declare module "@tanstack/react-table" {
@@ -64,6 +66,8 @@ declare module "@tanstack/react-table" {
 
 	interface TableMeta<TData extends RowData> {
 		type?: ObjectType<TData>;
+		expanded?: Set<string>;
+		toggleExpanded?: (id: string) => void;
 	}
 }
 
@@ -111,6 +115,31 @@ const selectColumn: DisplayColumnDef<any, any> = {
 	meta: { className: "w-11 px-3.5 after:hidden" },
 	header: SelectAllBox,
 	cell: SelectRowBox,
+};
+
+function ExpandCell<T>({ row, table }: CellContext<T, unknown>) {
+	const open = table.options.meta?.expanded?.has(row.id);
+	return (
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			aria-expanded={open}
+			aria-label={intl.formatMessage({ id: "action.view-details" })}
+			onClick={() => table.options.meta?.toggleExpanded?.(row.id)}
+			className="text-muted-foreground"
+		>
+			<IconChevronRight className={cn("transition-[rotate] duration-200 ease-out", open && "rotate-90")} />
+		</Button>
+	);
+}
+
+const expandColumn: DisplayColumnDef<any, any> = {
+	id: "expand",
+	enableSorting: false,
+	enableHiding: false,
+	meta: { className: "w-11 px-2 after:hidden" },
+	header: () => null,
+	cell: ExpandCell,
 };
 
 function ActionsLabel() {
@@ -191,6 +220,7 @@ export function DataList<T extends ListRow>({
 	searchValues,
 	actions,
 	columnsKey,
+	renderExpanded,
 }: Props<T>) {
 	const isMobile = useIsMobile();
 	const { data: user } = useUser("me");
@@ -205,11 +235,24 @@ export function DataList<T extends ListRow>({
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() =>
 		columnsKey ? readHiddenColumns(localStorage.getItem(columnsKey), listColumns) : {},
 	);
+	const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+	const toggleExpanded = (id: string) =>
+		setExpanded((current) => {
+			const next = new Set(current);
+			if (!next.delete(id)) next.add(id);
+			return next;
+		});
+	const hasActions = Boolean(type.edit || type.menuItems || type.clone || type.toggle || type.remove);
 	const table = useReactTable<T>({
 		data,
-		columns: [...(selectable ? [selectColumn] : []), ...listColumns, actionsColumn],
+		columns: [
+			...(renderExpanded ? [expandColumn] : []),
+			...(selectable ? [selectColumn] : []),
+			...listColumns,
+			...(hasActions ? [actionsColumn] : []),
+		],
 		defaultColumn,
-		meta: { type },
+		meta: { type, expanded, toggleExpanded },
 		state: { sorting, rowSelection, columnVisibility, globalFilter: search },
 		onSortingChange: setSorting,
 		onColumnVisibilityChange: (updater) => {
@@ -370,23 +413,44 @@ export function DataList<T extends ListRow>({
 										</TableRow>
 									)}
 									{rows.map((row) => (
-										<TableRow
-											key={row.id}
-											data-state={row.getIsSelected() ? "selected" : undefined}
-											className="data-[state=selected]:bg-divider"
-										>
-											{row.getVisibleCells().map((cell) => (
-												<TableCell
-													key={cell.id}
-													className={cn(
-														"h-10 px-3 py-0",
-														cell.column.columnDef.meta?.className,
-													)}
-												>
-													{flexRender(cell.column.columnDef.cell, cell.getContext())}
-												</TableCell>
-											))}
-										</TableRow>
+										<Fragment key={row.id}>
+											<TableRow
+												data-state={row.getIsSelected() ? "selected" : undefined}
+												className={cn(
+													"data-[state=selected]:bg-divider",
+													renderExpanded && "cursor-pointer",
+												)}
+												onClick={
+													renderExpanded &&
+													((event) => {
+														if (!(event.target as HTMLElement).closest("button, a, input"))
+															toggleExpanded(row.id);
+													})
+												}
+											>
+												{row.getVisibleCells().map((cell) => (
+													<TableCell
+														key={cell.id}
+														className={cn(
+															"h-10 px-3 py-0",
+															cell.column.columnDef.meta?.className,
+														)}
+													>
+														{flexRender(cell.column.columnDef.cell, cell.getContext())}
+													</TableCell>
+												))}
+											</TableRow>
+											{renderExpanded && expanded.has(row.id) && (
+												<TableRow className="hover:bg-transparent">
+													<TableCell
+														colSpan={row.getVisibleCells().length}
+														className="p-0 whitespace-normal"
+													>
+														{renderExpanded(row.original)}
+													</TableCell>
+												</TableRow>
+											)}
+										</Fragment>
 									))}
 								</Fragment>
 							))}

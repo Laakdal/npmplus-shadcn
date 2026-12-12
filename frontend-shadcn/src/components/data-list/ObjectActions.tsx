@@ -94,7 +94,7 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 		<div className="flex items-center justify-end gap-1">
 			{canEdit && (
 				<Button variant="ghost" onClick={() => type.edit?.(row)}>
-					<T id={type.editLabel ?? "action.edit"} />
+					<T id="action.edit" />
 				</Button>
 			)}
 			{!hasMenu && someRowsHaveMenu && <span aria-hidden className="size-7 shrink-0" />}

@@ -28,8 +28,6 @@ export interface ObjectType<T> {
 	/** Without it, rows have no Delete, and without this and toggle, the list has no tick boxes */
 	remove?: (row: T) => Promise<unknown>;
 	edit?: (row: T) => void;
-	/** Locale key for the button that calls edit, when it only shows the row, such as "action.view-details" */
-	editLabel?: string;
 	/** Rows without Edit, such as certificates from Let's Encrypt */
 	canEdit?: (row: T) => boolean;
 	/** Rows without Delete, such as certificates still in use */

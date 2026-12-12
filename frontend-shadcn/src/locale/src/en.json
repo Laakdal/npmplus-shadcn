@@ -197,6 +197,24 @@
 	"auditlog": {
 		"defaultMessage": "Audit Log"
 	},
+	"auditlog.action.created": {
+		"defaultMessage": "Created"
+	},
+	"auditlog.action.deleted": {
+		"defaultMessage": "Deleted"
+	},
+	"auditlog.action.disabled": {
+		"defaultMessage": "Disabled"
+	},
+	"auditlog.action.enabled": {
+		"defaultMessage": "Enabled"
+	},
+	"auditlog.action.renewed": {
+		"defaultMessage": "Renewed"
+	},
+	"auditlog.action.updated": {
+		"defaultMessage": "Updated"
+	},
 	"auditlogs": {
 		"defaultMessage": "Audit Logs"
 	},
@@ -335,6 +353,9 @@
 	"column.access": {
 		"defaultMessage": "Access"
 	},
+	"column.action": {
+		"defaultMessage": "Action"
+	},
 	"column.actions": {
 		"defaultMessage": "Actions"
 	},
@@ -383,6 +404,9 @@
 	"column.name": {
 		"defaultMessage": "Name"
 	},
+	"column.object": {
+		"defaultMessage": "Object"
+	},
 	"column.protocol": {
 		"defaultMessage": "Protocol"
 	},
@@ -415,6 +439,9 @@
 	},
 	"column.status": {
 		"defaultMessage": "Status"
+	},
+	"column.timestamp": {
+		"defaultMessage": "Timestamp"
 	},
 	"created-on": {
 		"defaultMessage": "Created: {date}"

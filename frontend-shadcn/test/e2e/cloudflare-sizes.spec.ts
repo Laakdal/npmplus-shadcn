@@ -79,7 +79,7 @@ test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px
 	await expect(item).toHaveCSS("padding-left", "8px");
 	await expect(item).toHaveCSS("column-gap", "8px");
 	await expect(item).toHaveCSS("background-color", cf.line);
-	const line = menu.getByRole("separator");
+	const line = menu.getByRole("separator").first();
 	await expect(line).toHaveCSS("background-color", cf.line);
 	await expect(line).toHaveCSS("margin-left", "-6px");
 });

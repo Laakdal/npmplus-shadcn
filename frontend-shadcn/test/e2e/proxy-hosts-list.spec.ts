@@ -66,6 +66,7 @@ test("search matches domain, destination and port", async ({ page, api }) => {
 	await createProxyHost(api, { domain_names: ["b.example.com"], forward_host: "10.0.0.8", forward_port: 9090 });
 	await page.goto("/nginx/proxy");
 	await expect(rows(page)).toHaveCount(2);
+	await expect(page.getByText("You have 2 Proxy Hosts")).toBeVisible();
 	for (const [search, match] of [
 		["B.EXAMPLE", "b.example.com"],
 		["10.0.0.7", "a.example.com"],
@@ -74,6 +75,7 @@ test("search matches domain, destination and port", async ({ page, api }) => {
 		await page.getByRole("searchbox", { name: "Search" }).fill(search);
 		await expect(rows(page)).toHaveCount(1);
 		await expect(rows(page)).toContainText(match);
+		await expect(page.getByText("You have 2 Proxy Hosts")).toBeVisible();
 	}
 	await page.getByRole("searchbox", { name: "Search" }).fill("nothing-like-this");
 	await expect(page.getByText("No results found")).toBeVisible();

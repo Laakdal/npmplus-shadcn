@@ -318,6 +318,10 @@ function ProxyHostList() {
 				groupBy={hosts.some(getDirectory) ? getDirectory : undefined}
 				renderGroupLabel={(key) => key || <T id="proxy-host.no-directory" />}
 				renderCard={(host) => <HostCard host={host} />}
+				summary={intl.formatMessage(
+					{ id: "proxy-hosts.summary" },
+					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
 				caption={intl.formatMessage({ id: "proxy-hosts" })}
 				empty={
 					<EmptyState

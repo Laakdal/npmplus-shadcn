@@ -22,6 +22,8 @@ interface Props<T> {
 	/** Shown instead of a table row on phones */
 	renderCard: (row: T) => ReactNode;
 	empty: ReactNode;
+	/** A line above the list, such as how many there are. Bold text stands out. */
+	summary?: ReactNode;
 	/** Names the list for screen readers */
 	caption: string;
 }
@@ -63,7 +65,16 @@ function ColumnHeader<T>({ header }: { header: Header<T, unknown> }) {
 	);
 }
 
-export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCard, empty, caption }: Props<T>) {
+export function DataList<T>({
+	data,
+	columns,
+	groupBy,
+	renderGroupLabel,
+	renderCard,
+	empty,
+	summary,
+	caption,
+}: Props<T>) {
 	const isMobile = useIsMobile();
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const table = useReactTable({
@@ -81,8 +92,13 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 
 	const groups = groupRows(table.getRowModel().rows, groupBy);
 	const groupLabel = (key: string) => renderGroupLabel?.(key) ?? key;
+	const summaryLine = summary && (
+		<p className="text-sm/[21px] text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
+			{summary}
+		</p>
+	);
 	const footer = (
-		<p className="text-xs text-muted-foreground">
+		<p className="text-[13px]/[15px] text-muted-foreground">
 			<T id="list.showing" data={{ from: 1, to: data.length, total: data.length }} />
 		</p>
 	);
@@ -90,6 +106,7 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 	if (isMobile) {
 		return (
 			<div className="space-y-4">
+				{summaryLine}
 				{groups.map(([key, rows]) => (
 					<section key={key} className="space-y-2">
 						{groupBy && <h2 className="text-xs font-medium text-muted-foreground">{groupLabel(key)}</h2>}
@@ -108,45 +125,50 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 	}
 
 	return (
-		<div data-slot="data-list" className="overflow-hidden rounded-lg border bg-card">
-			<Table aria-label={caption} className="[&_tr]:border-divider">
-				<TableHeader>
-					{table.getHeaderGroups().map((headerGroup) => (
-						<TableRow key={headerGroup.id} className="hover:bg-transparent">
-							{headerGroup.headers.map((header) => (
-								<ColumnHeader key={header.id} header={header} />
-							))}
-						</TableRow>
-					))}
-				</TableHeader>
-				<TableBody>
-					{groups.map(([key, rows]) => (
-						<Fragment key={key}>
-							{groupBy && (
-								<TableRow className="hover:bg-transparent">
-									<th
-										scope="rowgroup"
-										colSpan={columns.length}
-										className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
-									>
-										{groupLabel(key)}
-									</th>
-								</TableRow>
-							)}
-							{rows.map((row) => (
-								<TableRow key={row.id}>
-									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id} className="h-10 px-3 py-0">
-											{flexRender(cell.column.columnDef.cell, cell.getContext())}
-										</TableCell>
-									))}
-								</TableRow>
-							))}
-						</Fragment>
-					))}
-				</TableBody>
-			</Table>
-			<div className="border-t border-divider px-4 py-2">{footer}</div>
+		<div data-slot="data-list" className="overflow-hidden rounded-lg border shadow-xs">
+			{summaryLine && <div className="px-4 py-2">{summaryLine}</div>}
+			<div data-slot="data-list-table" className="rounded-t-lg bg-card ring-1 ring-border">
+				<Table aria-label={caption} className="[&_tr]:border-divider">
+					<TableHeader>
+						{table.getHeaderGroups().map((headerGroup) => (
+							<TableRow key={headerGroup.id} className="hover:bg-transparent">
+								{headerGroup.headers.map((header) => (
+									<ColumnHeader key={header.id} header={header} />
+								))}
+							</TableRow>
+						))}
+					</TableHeader>
+					<TableBody>
+						{groups.map(([key, rows]) => (
+							<Fragment key={key}>
+								{groupBy && (
+									<TableRow className="hover:bg-transparent">
+										<th
+											scope="rowgroup"
+											colSpan={columns.length}
+											className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
+										>
+											{groupLabel(key)}
+										</th>
+									</TableRow>
+								)}
+								{rows.map((row) => (
+									<TableRow key={row.id}>
+										{row.getVisibleCells().map((cell) => (
+											<TableCell key={cell.id} className="h-10 px-3 py-0">
+												{flexRender(cell.column.columnDef.cell, cell.getContext())}
+											</TableCell>
+										))}
+									</TableRow>
+								))}
+							</Fragment>
+						))}
+					</TableBody>
+				</Table>
+			</div>
+			<div data-slot="data-list-footer" className="border-t px-4 py-2">
+				{footer}
+			</div>
 		</div>
 	);
 }

@@ -81,7 +81,8 @@ test("table: 12px cell sides, bold white headings, #262626 row lines, #333 frame
 	const frame = page.locator("[data-slot=data-list]");
 	await expect(frame).toHaveCSS("border-top-color", cf.edge);
 	await expect(frame).toHaveCSS("border-radius", "8px");
-	await expect(frame).toHaveCSS("background-color", cf.card);
+	await expect(frame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+	await expect(page.locator("[data-slot=data-list-table]")).toHaveCSS("background-color", cf.card);
 	const heading = table.getByRole("columnheader").first();
 	expect((await box(heading))?.height).toBe(40);
 	await expect(heading).toHaveCSS("padding-left", "12px");
@@ -172,4 +173,22 @@ test("page description: a 14px grey line 8px under the title", async ({ page }) 
 	expect(await box(description)).toMatchObject({ x: 292, y: 134, height: 21 });
 	await expect(description).toHaveCSS("font-size", "14px");
 	await expect(description).toHaveCSS("color", "rgb(161, 161, 161)");
+});
+
+test("table card: the count in a page-coloured band on top, the table in #0f0f0f, a page-coloured footer", async ({
+	page,
+}) => {
+	const count = page.getByRole("paragraph").filter({ hasText: "You have 1 Proxy Host" });
+	await expect(count).toHaveCSS("font-size", "14px");
+	await expect(count).toHaveCSS("color", "rgb(161, 161, 161)");
+	await expect(count.locator("strong")).toHaveCSS("color", cf.text);
+	await expect(count.locator("strong")).toHaveCSS("font-weight", "600");
+	const frame = await box(page.locator("[data-slot=data-list]"));
+	const table = await box(page.locator("[data-slot=data-list-table]"));
+	expect((table?.y ?? 0) - (frame?.y ?? 0)).toBe(38);
+	const footer = page.locator("[data-slot=data-list-footer]");
+	expect((await box(footer))?.height).toBe(32);
+	await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+	await expect(footer).toHaveCSS("border-top-color", cf.edge);
+	await expect(footer.getByText("Showing 1-1 of 1")).toHaveCSS("font-size", "13px");
 });

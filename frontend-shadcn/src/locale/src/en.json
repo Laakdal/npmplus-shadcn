@@ -779,6 +779,9 @@
 	"proxy-hosts.description": {
 		"defaultMessage": "Send traffic for your domains to the apps and services on your network."
 	},
+	"proxy-hosts.summary": {
+		"defaultMessage": "You have <b>{count}</b> {count, plural, one {Proxy Host} other {Proxy Hosts}}"
+	},
 	"public": {
 		"defaultMessage": "Public"
 	},

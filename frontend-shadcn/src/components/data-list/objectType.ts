@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import { intl } from "src/locale";
 import type { Section } from "src/modules/Permissions";
 
-/** A row of a shared list: hosts and streams all have these. */
+/** A row of a shared list. Hosts and streams can be enabled and disabled; certificates can't. */
 export interface ListRow {
 	id: number;
-	enabled: boolean;
+	enabled?: boolean;
 }
 
 /** What the shared list needs to know about one kind of object, such as proxy hosts. */
@@ -20,10 +21,17 @@ export interface ObjectType<T> {
 	name: (row: T) => string;
 	/** A second line under the name in the delete popup */
 	detail?: (row: T) => string;
-	toggle: (row: T, enabled: boolean) => Promise<unknown>;
+	/** Without it, rows have no Enable or Disable */
+	toggle?: (row: T, enabled: boolean) => Promise<unknown>;
 	remove: (row: T) => Promise<unknown>;
-	edit: (row: T) => void;
+	edit?: (row: T) => void;
+	/** Rows without Edit, such as certificates from Let's Encrypt */
+	canEdit?: (row: T) => boolean;
+	/** Rows without Delete, such as certificates still in use */
+	canDelete?: (row: T) => boolean;
 	clone?: (row: T) => void;
+	/** More items at the top of a row's menu */
+	menuItems?: (row: T) => ReactNode;
 }
 
 export const countLabel = <T>(type: ObjectType<T>, count: number) =>

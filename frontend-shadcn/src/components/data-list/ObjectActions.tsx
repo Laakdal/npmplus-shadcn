@@ -37,7 +37,9 @@ function useObjectActions<R extends ListRow>(type: ObjectType<R>, ticked?: { kee
 	};
 
 	const toggle = async (rows: R[], enabled: boolean) => {
-		const outcome = await runner(rows, (row) => type.toggle(row, enabled))();
+		const set = type.toggle;
+		if (!set) return;
+		const outcome = await runner(rows, (row) => set(row, enabled))();
 		finish(enabled ? "enabled" : "disabled", outcome);
 		if (outcome.error) showError(errorText(outcome.error));
 	};
@@ -81,11 +83,16 @@ function useObjectActions<R extends ListRow>(type: ObjectType<R>, ticked?: { kee
 
 export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<R>; row: R }) {
 	const { toggle, confirmDelete } = useObjectActions(type);
+	const canEdit = type.edit && (type.canEdit?.(row) ?? true);
+	const canDelete = type.canDelete?.(row) ?? true;
+	const extra = type.menuItems?.(row);
 	return (
 		<div className="flex items-center justify-end gap-1">
-			<Button variant="ghost" onClick={() => type.edit(row)}>
-				<T id="action.edit" />
-			</Button>
+			{canEdit && (
+				<Button variant="ghost" onClick={() => type.edit?.(row)}>
+					<T id="action.edit" />
+				</Button>
+			)}
 			<HasPermission section={type.section} permission={MANAGE} hideError>
 				<DropdownMenu>
 					<DropdownMenuTrigger
@@ -100,21 +107,28 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 						<IconDots />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" className="w-40">
+						{extra}
 						{type.clone && (
 							<DropdownMenuItem onClick={() => type.clone?.(row)}>
 								<IconCopy />
 								<T id="action.clone" />
 							</DropdownMenuItem>
 						)}
-						<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
-							<IconPower />
-							<T id={row.enabled ? "action.disable" : "action.enable"} />
-						</DropdownMenuItem>
-						<DropdownMenuSeparator />
-						<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
-							<IconTrash />
-							<T id="action.delete" />
-						</DropdownMenuItem>
+						{type.toggle && (
+							<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
+								<IconPower />
+								<T id={row.enabled ? "action.disable" : "action.enable"} />
+							</DropdownMenuItem>
+						)}
+						{canDelete && (
+							<>
+								{(extra || type.clone || type.toggle) && <DropdownMenuSeparator />}
+								<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
+									<IconTrash />
+									<T id="action.delete" />
+								</DropdownMenuItem>
+							</>
+						)}
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</HasPermission>
@@ -133,8 +147,9 @@ export function BulkActions<R extends ListRow>({
 }) {
 	const { toggle, confirmDelete } = useObjectActions(type, { keep });
 	const [busy, setBusy] = useState(false);
-	const toEnable = rows.filter((row) => !row.enabled);
-	const toDisable = rows.filter((row) => row.enabled);
+	const toEnable = type.toggle ? rows.filter((row) => !row.enabled) : [];
+	const toDisable = type.toggle ? rows.filter((row) => row.enabled) : [];
+	const toDelete = rows.filter((row) => type.canDelete?.(row) ?? true);
 
 	const toggleAll = async (targets: R[], enabled: boolean) => {
 		setBusy(true);
@@ -156,10 +171,12 @@ export function BulkActions<R extends ListRow>({
 					<T id="action.disable-count" data={{ count: toDisable.length }} />
 				</Button>
 			)}
-			<Button variant="destructive" disabled={busy} onClick={() => confirmDelete(rows)}>
-				<IconTrash data-icon="inline-start" />
-				<T id="action.delete-count" data={{ count: rows.length }} />
-			</Button>
+			{toDelete.length > 0 && (
+				<Button variant="destructive" disabled={busy} onClick={() => confirmDelete(toDelete)}>
+					<IconTrash data-icon="inline-start" />
+					<T id="action.delete-count" data={{ count: toDelete.length }} />
+				</Button>
+			)}
 		</>
 	);
 }

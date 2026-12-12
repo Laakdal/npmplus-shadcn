@@ -19,7 +19,6 @@ async function expectCloudflareList(page: Page, trigger: Locator) {
 	await expect(popup).toHaveCSS("background-color", cf.list);
 	await expect(popup).toHaveCSS("padding-top", "6px");
 	await expect(popup).toHaveCSS("box-shadow", new RegExp(`${cf.edge.replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`));
-	// 4px from the box, below it, or above it when the box sits low in the window.
 	const gap = async () => {
 		const { top, bottom } = await trigger.evaluate((element) => element.getBoundingClientRect().toJSON());
 		const box = await popup.boundingBox();

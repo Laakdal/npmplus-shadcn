@@ -1,7 +1,6 @@
 import { type Locator, request } from "@playwright/test";
 import { ADMIN, createSession, expect, isSetUp, ORIGINAL, OURS, test } from "./fixtures";
 
-/** These run only against fresh containers that have no users, as on a first install. */
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeAll(async () => {
 	test.skip(

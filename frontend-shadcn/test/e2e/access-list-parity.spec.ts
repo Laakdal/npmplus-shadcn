@@ -36,7 +36,6 @@ async function seed(api: APIRequestContext) {
 			satisfy_any: true,
 			pass_auth: false,
 			items: [{ username: "family", password: "family-password" }],
-			// Saved without the last rule for all, as the API allows.
 			clients: [{ directive: "allow", address: "10.0.0.0/24" }],
 		},
 	});

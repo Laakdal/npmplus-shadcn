@@ -11,7 +11,6 @@ export interface ApiUser {
 	permissions?: Record<string, string>;
 }
 
-/** The signed-in admin. Fails rather than return nothing, so the helpers below never lose track of it. */
 export async function me(api: APIRequestContext): Promise<ApiUser> {
 	const response = await api.get("/api/users/me");
 	expect(response.ok(), await response.text()).toBe(true);
@@ -20,7 +19,6 @@ export async function me(api: APIRequestContext): Promise<ApiUser> {
 	return user;
 }
 
-/** Adds a user straight through the API, with *.example.com addresses only. */
 export async function seedUser(api: APIRequestContext, data: Partial<ApiUser> & { name: string }): Promise<ApiUser> {
 	const slug = data.name.toLowerCase().replace(/[^a-z]+/g, "-");
 	const response = await api.post("/api/users", {
@@ -30,7 +28,6 @@ export async function seedUser(api: APIRequestContext, data: Partial<ApiUser> & 
 	return response.json();
 }
 
-/** Deletes every user but the signed-in admin, which is left out by ID. */
 export async function deleteOtherUsers(api: APIRequestContext): Promise<void> {
 	const { id: own } = await me(api);
 	for (const user of (await (await api.get("/api/users")).json()) as ApiUser[]) {
@@ -40,10 +37,6 @@ export async function deleteOtherUsers(api: APIRequestContext): Promise<void> {
 	}
 }
 
-/**
- * Answers any change to the signed-in admin in the browser, so a broken guard can't lock
- * the test container's only admin out. The returned list holds the changes that were tried.
- */
 export async function shieldOwnAccount(page: Page, api: APIRequestContext): Promise<string[]> {
 	const own = await me(api);
 	const tried: string[] = [];

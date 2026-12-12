@@ -46,7 +46,6 @@ test.beforeEach(async ({ api, originalApi }) => {
 	await seed(originalApi);
 });
 
-/** A custom location's own options; the host's are in the Options card. */
 async function openMore(scope: Locator) {
 	const button = scope.getByRole("button", { name: "More options" });
 	if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
@@ -102,7 +101,6 @@ test("every option, TLS with mTLS, and a changed location", async ({ page, api, 
 	await page.getByRole("button", { name: "Edit" }).click();
 	const dialog = proxyHostDialog(page);
 	await openCard(dialog, "Options");
-	// The seeded custom location opens its card too, with the same switches, so stay inside the host's Options.
 	const options = cardPanel(dialog, /^Options/);
 	for (const name of switches) {
 		const control = option(options, name);
@@ -150,7 +148,6 @@ test("a directory listing", async ({ page, api, originalPage, originalApi }) => 
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Edit" }).click();
 	const dialog = proxyHostDialog(page);
-	// The seeded host's custom location has a Scheme box too, further down.
 	await choose(page, dialog.getByRole("combobox", { name: "Scheme", exact: true }).first(), "path:");
 	await dialog.getByRole("textbox", { name: "Forward Hostname / IP / Path" }).first().fill("/data/files");
 	await openCard(dialog, "Options");

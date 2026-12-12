@@ -303,7 +303,6 @@ test("switches: on is Cloudflare's #155dfc with a #2b7fff edge and a light blue 
 test("switch rows: 54px apart", async ({ page }) => {
 	const dialog = await openNew(page);
 	await openCard(dialog, "Options");
-	// Both rows in one frame, polled, because the card slides open.
 	const switches = cardPanel(dialog, /^Options/).getByRole("switch");
 	await expect
 		.poll(() =>

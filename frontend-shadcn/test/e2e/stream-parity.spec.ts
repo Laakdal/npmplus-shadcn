@@ -69,7 +69,6 @@ async function openEditOriginal(page: Page): Promise<Locator> {
 	return page.locator(".modal.show");
 }
 
-/** Both sides get the same certificate and mTLS certificate, and a stream that uses them with every TCP option. */
 async function seedSecuredStream(api: APIRequestContext, originalApi: APIRequestContext) {
 	for (const target of [api, originalApi]) {
 		const { id: certificate_id } = await createCustomCertificate(target, "Test certificate");

@@ -376,7 +376,6 @@ test("the popup scrolls with a thin scrollbar", async ({ page }) => {
 	expect(await scroller.evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar").width)).toBe("10px");
 	expect(await scroller.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 	await scroller.hover();
-	// The Options card may still be sliding open, so keep wheeling until its last box shows.
 	const last = dialog.getByRole("button", { name: "Location Configuration" });
 	await expect(async () => {
 		await page.mouse.wheel(0, 400);

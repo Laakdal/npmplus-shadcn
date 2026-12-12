@@ -90,7 +90,6 @@ test("the popup's card headers fit a 360px phone without spilling over", async (
 	for (const title of [/^Options/, /^TLS/, /^Custom Locations/, /^Advanced/])
 		await expect(cardHeader(dialog, title)).toBeVisible();
 	const headers = dialog.locator("[data-slot=collapsible-trigger]");
-	// Polled, because the popup and the card may still be sliding open.
 	for (const header of await headers.all())
 		await expect.poll(() => header.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });

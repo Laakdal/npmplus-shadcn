@@ -61,7 +61,7 @@ async function openEditOriginal(page: Page): Promise<Locator> {
 	return page.locator(".modal.show");
 }
 
-// The original saves an untouched scheme as "auto", which nginx writes as auto://. Ours saves the keep it shows.
+// The original saves an untouched scheme as "auto", which nginx writes as auto://. Ours saves $scheme, the "keep" it shows.
 test("new host, untouched", async ({ page, api, originalPage, originalApi }) => {
 	const dialog = await openNewOurs(page);
 	await save(dialog);
@@ -114,7 +114,6 @@ test("new host with every field changed", async ({ page, api, originalPage, orig
 });
 
 // The original adds trust_forwarded_proto here, which redirection hosts don't have, so NPMplus refuses the save.
-// Ours saves what the original saves when Force HTTPS is left alone.
 test("Force HTTPS switched on and off again", async ({ page, api, originalPage, originalApi }) => {
 	for (const target of [api, originalApi]) await createCustomCertificate(target, "Test certificate");
 

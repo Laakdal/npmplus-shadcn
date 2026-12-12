@@ -146,7 +146,6 @@ for (const [name, options] of Object.entries({ "every option": everyOption, "a d
 
 		const ours = await storedHost(api);
 		expect(ours).toEqual(await storedHost(originalApi));
-		// NPMplus turns these two on at every save. Nothing else may change.
 		expect(ours).toEqual({ ...seeded, allow_websocket_upgrade: true, http2_support: true });
 	});
 }

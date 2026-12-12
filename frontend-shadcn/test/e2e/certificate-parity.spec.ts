@@ -14,7 +14,6 @@ test.afterAll(async ({ api, originalApi }) => {
 	for (const target of [api, originalApi]) await deleteAllCertificates(target);
 });
 
-/** The stored certificates without IDs, dates or owner. */
 async function stored(api: APIRequestContext) {
 	const certificates = await (await api.get("/api/nginx/certificates")).json();
 	return certificates.map(({ provider, nice_name, domain_names, expires_on, meta }: Record<string, unknown>) => ({

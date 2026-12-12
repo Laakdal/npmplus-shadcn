@@ -40,10 +40,6 @@ function omit<T extends object, K extends keyof T>(value: T, ...keys: K[]): Omit
 const names = async (api: APIRequestContext, url: string, key: string): Promise<Record<number, string>> =>
 	Object.fromEntries(((await (await api.get(url)).json()) as ApiProxyHost[]).map((item) => [item.id, item[key]]));
 
-/**
- * Stored proxy hosts, sorted by domain, comparable between the two containers:
- * IDs, dates and owner are left out, and certificate and access list IDs become their names.
- */
 export async function normalizedHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
 	const certificates = await names(api, "/api/nginx/certificates", "nice_name");
 	const lists = await names(api, "/api/nginx/access-lists", "name");
@@ -65,7 +61,6 @@ export async function normalizedHosts(api: APIRequestContext): Promise<ApiProxyH
 		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
 }
 
-/** Stored redirection hosts, 404 hosts or streams, compared the same way as proxy hosts. */
 async function normalizedPlainHosts(
 	api: APIRequestContext,
 	hosts: ApiProxyHost[],
@@ -100,7 +95,6 @@ export const normalizedDeadHosts = async (api: APIRequestContext) =>
 export const normalizedStreams = async (api: APIRequestContext) =>
 	normalizedPlainHosts(api, await listStreams(api), (stream) => stream.incoming_port);
 
-/** Opens the Reference's new-host popup and enters one domain name. */
 export async function openNewOriginal(page: Page, domain: string): Promise<Locator> {
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();

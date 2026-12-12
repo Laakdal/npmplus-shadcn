@@ -10,7 +10,6 @@ const selfSign = [
 
 export default async function globalSetup() {
 	mkdirSync(path.dirname(authFile("ours")), { recursive: true });
-	// A container without users shows first-run setup, which the setup spec fills in; it has no session yet.
 	for (const [name, origin] of [
 		["ours", OURS],
 		["original", ORIGINAL],

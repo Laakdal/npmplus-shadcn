@@ -5,7 +5,6 @@ import { totp } from "./totp";
 
 type User = Awaited<ReturnType<typeof createUser>>;
 
-/** A standard user, who may see nothing but their own account. */
 async function standardUser(api: APIRequestContext): Promise<User> {
 	return createUser(api, {
 		proxy_hosts: "hidden",
@@ -23,7 +22,6 @@ async function openAccount(page: Page, item: string) {
 	await page.getByRole("menuitem", { name: item }).click();
 }
 
-/** Signs in through the API, and returns NPMplus's answer, or nothing if it refused. */
 async function signIn(email: string, password: string) {
 	const client = await request.newContext({ baseURL: OURS, ignoreHTTPSErrors: true });
 	const response = await client.post("/api/tokens", { data: { identity: email, secret: password } });

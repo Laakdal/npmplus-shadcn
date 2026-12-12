@@ -113,7 +113,6 @@ test("a location without newer options still opens and saves", async ({ page, ap
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 	const [host] = await listProxyHosts(api);
-	// Without a saved value, nginx treats this option as on.
 	expect(host.locations).toEqual([
 		{ ...before.locations[0], forward_port: 81, npmplus_disable_uri_sanitisation: true },
 	]);

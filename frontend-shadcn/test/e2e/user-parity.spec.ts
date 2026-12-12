@@ -13,7 +13,6 @@ test.afterAll(async ({ api, originalApi }) => {
 	for (const target of [api, originalApi]) await deleteOtherUsers(target);
 });
 
-/** Alice as stored, without IDs, dates or avatar. */
 async function storedAlice(api: APIRequestContext) {
 	const users: ApiUser[] = await (await api.get("/api/users?expand=permissions")).json();
 	const alice = users.find((user) => user.email === email);

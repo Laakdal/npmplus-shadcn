@@ -25,7 +25,6 @@ test.afterEach(async ({ api, originalApi }) => {
 	await deleteUser(originalApi, original.id);
 });
 
-/** A page signed in as the test user on one UI. */
 async function pageAs(browser: Browser, origin: string, user: User): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: origin,
@@ -48,7 +47,6 @@ async function openOriginal(page: Page, item: string): Promise<Locator> {
 	return page.locator(".modal.show");
 }
 
-/** The user as stored, without IDs, dates or avatar; the email differs, as each container has its own user. */
 async function stored(api: APIRequestContext, id: number) {
 	const { name, nickname, roles, is_disabled } = await (await api.get(`/api/users/${id}`)).json();
 	return { name, nickname, roles, is_disabled };

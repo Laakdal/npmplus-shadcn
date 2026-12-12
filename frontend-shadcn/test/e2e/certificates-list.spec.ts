@@ -25,7 +25,6 @@ test.afterAll(async ({ api }) => {
 	await deleteAllCertificates(api);
 });
 
-/** A row by its ID, the first cell after the tick box. */
 const row = (page: Page, id: number) =>
 	page.getByRole("row").filter({ has: page.getByRole("cell", { name: String(id), exact: true }) });
 

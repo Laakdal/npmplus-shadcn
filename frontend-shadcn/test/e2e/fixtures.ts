@@ -42,7 +42,6 @@ async function json(response: APIResponse): Promise<any> {
 	return response.json();
 }
 
-/** Whether NPMplus has users yet. Until then it shows first-run setup instead of signing in. */
 export async function isSetUp(origin: string): Promise<boolean> {
 	const client = await request.newContext({ baseURL: origin, ignoreHTTPSErrors: true });
 	const { setup } = await json(await client.get("/api/"));
@@ -111,7 +110,6 @@ export async function deleteAllRedirectionHosts(api: APIRequestContext): Promise
 	}
 }
 
-/** 404 host specs use domains under gone.example.com, which no other host spec uses, so they never clash. */
 export async function createDeadHost(
 	api: APIRequestContext,
 	overrides: Partial<ApiProxyHost> = {},
@@ -130,7 +128,6 @@ export async function deleteAllDeadHosts(api: APIRequestContext): Promise<void> 
 	}
 }
 
-/** Stream specs listen on ports from 9100, which nothing else in the container uses. */
 export async function createStream(
 	api: APIRequestContext,
 	overrides: Partial<ApiProxyHost> = {},
@@ -201,7 +198,6 @@ export async function createCustomCertificate(api: APIRequestContext, name: stri
 	return certificate;
 }
 
-/** A client CA for mTLS: the certificate file only, no key. */
 export async function createMtlsCertificate(api: APIRequestContext, name: string): Promise<{ id: number }> {
 	const certificate = await json(
 		await api.post("/api/nginx/certificates", { data: { provider: "mtls", nice_name: name } }),

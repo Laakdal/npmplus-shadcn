@@ -17,7 +17,6 @@ test.afterAll(async ({ api, originalApi }) => {
 	for (const target of [api, originalApi]) await reset(target);
 });
 
-/** The same steps in each UI: pick a choice, then type into the box it shows. */
 interface Steps {
 	choice: string;
 	redirect?: string;

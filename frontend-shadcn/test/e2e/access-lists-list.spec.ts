@@ -2,7 +2,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { createUser, deleteAllAccessLists, deleteAllProxyHosts, deleteUser, expect, test } from "./fixtures";
 
 test.beforeEach(async ({ api }) => {
-	// A proxy host left by another spec may use a list, and NPMplus then keeps it.
 	await deleteAllProxyHosts(api);
 	await deleteAllAccessLists(api);
 });

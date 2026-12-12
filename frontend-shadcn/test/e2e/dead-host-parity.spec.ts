@@ -103,7 +103,6 @@ test("new host with every field changed", async ({ page, api, originalPage, orig
 });
 
 // The original adds trust_forwarded_proto here, which 404 hosts don't have, so NPMplus refuses the save.
-// Ours saves what the original saves when Force HTTPS is left alone.
 test("Force HTTPS switched on and off again", async ({ page, api, originalPage, originalApi }) => {
 	for (const target of [api, originalApi]) await createCustomCertificate(target, "Test certificate");
 

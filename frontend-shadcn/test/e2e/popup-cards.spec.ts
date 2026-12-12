@@ -62,7 +62,6 @@ test("the popup and its cards are sized like Cloudflare's", async ({ page }) => 
 	await expect(header.locator("svg")).toHaveCSS("transition-duration", "0.2s");
 	await expect(cardPanel(dialog, /^TLS/)).toHaveCSS("transition", /height 0\.3s cubic-bezier\(0, 0, 0\.2, 1\)/);
 
-	// Both in one frame, since the popup may still be sliding in.
 	const [cancel, save] = await page.evaluate(() =>
 		["Cancel", "Save changes"].map((name) => {
 			const button = [...document.querySelectorAll("[role=dialog] button")].find((b) => b.textContent === name);

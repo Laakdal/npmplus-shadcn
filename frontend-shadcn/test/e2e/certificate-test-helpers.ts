@@ -14,7 +14,6 @@ const owner = {
 	roles: ["admin"],
 };
 
-/** A certificate as the API lists it, made up so that no test asks Let's Encrypt for one. */
 export function fakeCertificate(id: number, data: Record<string, unknown>): ApiCertificate {
 	return {
 		id,
@@ -52,7 +51,6 @@ export const expiredCertificate = fakeCertificate(903, {
 	expires_on: "2020-01-01 10:00:00",
 });
 
-/** Answers the certificate list in the browser with these, after the real ones. */
 export async function listAlso(page: Page, extra: ApiCertificate[]) {
 	await page.route(/\/api\/nginx\/certificates(\?|$)/, async (route) => {
 		if (route.request().method() !== "GET") return route.fallback();
@@ -61,7 +59,6 @@ export async function listAlso(page: Page, extra: ApiCertificate[]) {
 	});
 }
 
-/** Answers Let's Encrypt calls in the browser, so nothing reaches it; returns the payloads sent. */
 export async function catchLetsEncrypt(page: Page) {
 	const sent: unknown[] = [];
 	await page.route(/\/api\/nginx\/certificates(\?|$)/, (route) => {

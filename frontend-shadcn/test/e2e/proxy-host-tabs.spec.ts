@@ -291,11 +291,16 @@ test("reopening a host doesn't request its certificate again", async ({ page, ap
 	await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toContainText("None");
 });
 
-test("custom nginx config and directory are saved", async ({ page, api }) => {
+test("the group is on Details under Access, and it and the custom nginx config are saved", async ({ page, api }) => {
 	await createProxyHost(api);
-	const dialog = await editTab(page, "Advanced");
+	const dialog = await editTab(page, "Details");
+	const group = dialog.getByLabel("Group");
+	const access = await dialog.getByLabel("Access", { exact: true }).boundingBox();
+	expect((await group.boundingBox())?.y).toBeGreaterThan(access?.y ?? 0);
+	await group.fill("  Media ");
+	await dialog.getByRole("tab", { name: "Advanced" }).click();
+	await expect(dialog.getByLabel("Group")).toBeHidden();
 	await dialog.getByLabel("Custom Nginx Configuration").fill("client_max_body_size 1g;");
-	await dialog.getByLabel("Group").fill("  Media ");
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 	await expect(page.getByRole("rowheader", { name: "Media" })).toBeVisible();
@@ -304,7 +309,6 @@ test("custom nginx config and directory are saved", async ({ page, api }) => {
 	expect(host.meta.directory).toBe("Media");
 
 	await openEdit(page);
-	await openTab(dialog, "Advanced");
 	await dialog.getByLabel("Group").fill("");
 	await save(dialog);
 	await expect(dialog).toBeHidden();
@@ -330,7 +334,7 @@ test("Tab leaves the nginx box", async ({ page }) => {
 	const code = dialog.getByRole("textbox", { name: "Custom Nginx Configuration" });
 	await code.focus();
 	await page.keyboard.press("Tab");
-	await expect(dialog.getByLabel("Group")).toBeFocused();
+	await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
 	await page.keyboard.press("Shift+Tab");
 	await expect(code).toBeFocused();
 	await expect(code).toHaveValue("");

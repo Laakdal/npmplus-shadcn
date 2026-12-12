@@ -62,7 +62,7 @@ test("new host with options", async ({ page, api, originalPage, originalApi }) =
 	const card = dialog.getByRole("group", { name: "Location 1", exact: true });
 	await card.getByLabel("Path", { exact: true }).fill("/api");
 	await card.getByLabel("Forward Hostname / IP / Path").fill("10.0.0.6");
-	await dialog.getByRole("tab", { name: "Advanced" }).click();
+	await dialog.getByRole("tab", { name: "Details" }).click();
 	await dialog.getByLabel("Group").fill("Media");
 	await save(dialog);
 	await expect(dialog).toBeHidden();

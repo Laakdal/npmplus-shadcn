@@ -156,7 +156,10 @@ test("sign in as another user switches to their account, which can't see users",
 	await row(page, /Alice Example/)
 		.getByRole("button", { name: "More actions" })
 		.click();
+	// Signing in as someone reloads the page; keys pressed before it has loaded would be lost.
+	const reloaded = page.waitForEvent("load");
 	await page.getByRole("menuitem", { name: "Sign in as Alice Example" }).click();
+	await reloaded;
 	const nav = page.getByRole("navigation");
 	await expect(nav.getByRole("link", { name: "Proxy Hosts" })).toBeVisible();
 	await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);

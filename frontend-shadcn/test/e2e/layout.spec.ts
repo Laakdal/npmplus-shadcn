@@ -137,7 +137,7 @@ test("long menu names wrap instead of being cut off", async ({ page }) => {
 	expect((await accessLists.boundingBox())?.height).toBeGreaterThan(34);
 });
 
-test("every language has its flag, and the list has a thin scrollbar", async ({ page }) => {
+test("every language has its flag, and the list has a thin scrollbar without arrows", async ({ page }) => {
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Language" }).click();
 	const items = page.getByRole("menuitemradio");
@@ -146,7 +146,10 @@ test("every language has its flag, and the list has a thin scrollbar", async ({ 
 		await expect(item.locator(".tabler-icon-world"), `${await item.textContent()} shows a globe`).toHaveCount(0);
 	}
 	const menu = page.getByRole("menu");
-	expect(await menu.evaluate((element) => getComputedStyle(element).scrollbarWidth)).toBe("thin");
+	expect(await menu.evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar").width)).toBe("10px");
+	expect(await menu.evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar-button").display)).toBe(
+		"none",
+	);
 });
 
 test.describe("on a full-height desktop", () => {

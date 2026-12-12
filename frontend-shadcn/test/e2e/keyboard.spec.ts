@@ -62,6 +62,8 @@ test("adds and deletes a host without a mouse", async ({ page, api }) => {
 	await page.keyboard.press("Enter");
 	await type(dialog.getByLabel("Forward Hostname / IP / Path"), "10.0.0.9");
 	await type(dialog.getByLabel("Forward Port"), "8080");
+	await tabTo(page, dialog.locator("[data-slot=collapsible-trigger]").filter({ hasText: /^Additional settings/ }));
+	await page.keyboard.press("Enter");
 	await tabTo(page, dialog.locator("[data-slot=collapsible-trigger]").filter({ hasText: /^Custom Locations/ }));
 	await page.keyboard.press("Enter");
 	await press(dialog.getByRole("button", { name: "Add Location" }));

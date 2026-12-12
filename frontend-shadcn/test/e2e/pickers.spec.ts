@@ -7,7 +7,7 @@ import {
 	expect,
 	test,
 } from "./fixtures";
-import { openNew } from "./proxy-host-dialog";
+import { choose, openNew } from "./proxy-host-dialog";
 
 const cf = { list: "rgb(15, 15, 15)", edge: "rgb(51, 51, 51)", picked: "rgb(38, 38, 38)" };
 
@@ -82,4 +82,53 @@ test("on a phone the choice's name stays whole and the grey note gives way", asy
 	const row = await option.boundingBox();
 	const note = await option.getByText("No basic auth required").boundingBox();
 	expect((note?.x ?? 0) + (note?.width ?? 0)).toBeLessThanOrEqual((row?.x ?? 0) + (row?.width ?? 0) - 31.5);
+});
+
+async function expectEscapeKeeps(
+	page: Page,
+	dialog: Locator,
+	trigger: Locator,
+	value: RegExp,
+	browse: () => Promise<void>,
+) {
+	await trigger.click();
+	await expect(page.getByRole("listbox")).toBeVisible();
+	await browse();
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("listbox")).toBeHidden();
+	await expect(trigger).toBeFocused();
+	await expect(trigger).toHaveText(value);
+	await expect(dialog).toBeVisible();
+	await expect(dialog).toHaveAttribute("data-open");
+}
+
+test("Escape closes the Scheme list and leaves the popup, the choice and the focus where they were", async ({
+	page,
+}) => {
+	const dialog = await openNew(page);
+	const scheme = dialog.getByLabel("Scheme");
+	await choose(page, scheme, "https");
+	await expectEscapeKeeps(page, dialog, scheme, /^https:\/\//, () => page.keyboard.press("ArrowUp"));
+});
+
+test("Escape closes the certificate search and leaves the popup, the choice and the focus where they were", async ({
+	page,
+	api,
+}) => {
+	await deleteAllCertificates(api);
+	await createCustomCertificate(api, "Escape test certificate");
+	const dialog = await openNew(page);
+	await dialog.getByRole("tab", { name: "TLS" }).click();
+	const certificate = dialog.getByLabel("TLS Certificate", { exact: true });
+	await choose(page, certificate, /Escape test certificate/);
+	await expectEscapeKeeps(page, dialog, certificate, /Escape test certificate/, () => page.keyboard.type("none"));
+});
+
+test("Escape closes the Access list and leaves the popup, the choice and the focus where they were", async ({
+	page,
+}) => {
+	const dialog = await openNew(page);
+	const access = dialog.getByLabel("Access", { exact: true });
+	await choose(page, access, /Custom/);
+	await expectEscapeKeeps(page, dialog, access, /Custom/, () => page.keyboard.press("ArrowUp"));
 });

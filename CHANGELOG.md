@@ -40,7 +40,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Quick search also finds users by name, nickname or email.
 - The account menu edits your profile, changes your password and sets up two-factor sign-in with a QR code, backup codes and a way to turn it off.
 - First-run setup: a new install asks for the admin's name, email and password, then signs in.
-- New Audit Logs page for admins, laid out like Cloudflare's logs: every change with a coloured bar and its time, the action, what it changed, its name and who made it. Search, display options, and a click on a row opens its saved details below it.
+- New Audit Logs page for admins, laid out like Cloudflare's logs: every change with a coloured bar and its time, the action, what it changed, its name and who made it, with no sort arrows. Search, display options, and a click on a row opens its saved details below it, coloured like Cloudflare's, with a copy button.
 - New Settings page for admins: choose what NPMplus shows for addresses it has no host for (the congratulations page, a 404 page, no response, a redirect or your own HTML), saved the same way as before.
 - New Dashboard, the first page after signing in: a card for each kind of host with how many there are, each opening its list. You only see cards for the hosts you may view.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.

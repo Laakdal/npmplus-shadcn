@@ -54,6 +54,8 @@ interface Props<T> {
 	columnsKey?: string;
 	/** Rows open below themselves to show this, with a chevron in front, as Cloudflare's logs do */
 	renderExpanded?: (row: T) => ReactNode;
+	/** "log" draws Cloudflare's log table: one frame, a grey header without sorting, and the count above it */
+	look?: "list" | "log";
 }
 
 declare module "@tanstack/react-table" {
@@ -120,16 +122,15 @@ const selectColumn: DisplayColumnDef<any, any> = {
 function ExpandCell<T>({ row, table }: CellContext<T, unknown>) {
 	const open = table.options.meta?.expanded?.has(row.id);
 	return (
-		<Button
-			variant="ghost"
-			size="icon-sm"
+		<button
+			type="button"
 			aria-expanded={open}
 			aria-label={intl.formatMessage({ id: "action.view-details" })}
 			onClick={() => table.options.meta?.toggleExpanded?.(row.id)}
-			className="text-muted-foreground"
+			className="flex size-6.5 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
 		>
-			<IconChevronRight className={cn("transition-[rotate] duration-200 ease-out", open && "rotate-90")} />
-		</Button>
+			<IconChevronRight className={cn("size-4 transition-transform duration-150", open && "rotate-90")} />
+		</button>
 	);
 }
 
@@ -137,7 +138,7 @@ const expandColumn: DisplayColumnDef<any, any> = {
 	id: "expand",
 	enableSorting: false,
 	enableHiding: false,
-	meta: { className: "w-11 px-2 after:hidden" },
+	meta: { className: "w-[35px] py-0 pr-0 pl-2" },
 	header: () => null,
 	cell: ExpandCell,
 };
@@ -182,9 +183,11 @@ function groupRows<T>(rows: Row<T>[], groupBy?: (row: T) => string): [string, Ro
 const head =
 	"relative px-3 font-semibold after:absolute after:top-1/2 after:right-1 after:h-5 after:w-0.5 after:-translate-y-1/2 after:bg-divider last:after:hidden";
 
-function ColumnHeader<T>({ header }: { header: Header<T, unknown> }) {
+const logHead = "h-11 bg-background px-3 py-2 text-[13px]/5 font-medium text-muted-foreground";
+
+function ColumnHeader<T>({ header, log }: { header: Header<T, unknown>; log: boolean }) {
 	const label = flexRender(header.column.columnDef.header, header.getContext());
-	const className = cn(head, header.column.columnDef.meta?.className);
+	const className = cn(log ? logHead : head, header.column.columnDef.meta?.className);
 	if (!header.column.getCanSort()) {
 		return <TableHead className={className}>{label}</TableHead>;
 	}
@@ -221,7 +224,9 @@ export function DataList<T extends ListRow>({
 	actions,
 	columnsKey,
 	renderExpanded,
+	look = "list",
 }: Props<T>) {
+	const log = look === "log";
 	const isMobile = useIsMobile();
 	const { data: user } = useUser("me");
 	const selectable =
@@ -253,6 +258,7 @@ export function DataList<T extends ListRow>({
 		],
 		defaultColumn,
 		meta: { type, expanded, toggleExpanded },
+		enableSorting: !log,
 		state: { sorting, rowSelection, columnVisibility, globalFilter: search },
 		onSortingChange: setSorting,
 		onColumnVisibilityChange: (updater) => {
@@ -377,6 +383,95 @@ export function DataList<T extends ListRow>({
 		);
 	}
 
+	const tableElement = (
+		<Table aria-label={caption} className={log ? "[&_tr]:border-field-edge" : "[&_tr]:border-divider"}>
+			<TableHeader>
+				{table.getHeaderGroups().map((headerGroup) => (
+					<TableRow key={headerGroup.id} className="hover:bg-transparent">
+						{headerGroup.headers.map((header) => (
+							<ColumnHeader key={header.id} header={header} log={log} />
+						))}
+					</TableRow>
+				))}
+			</TableHeader>
+			<TableBody>
+				{groups.map(([key, rows]) => (
+					<Fragment key={key}>
+						{grouped && (
+							<TableRow className="hover:bg-transparent">
+								<th
+									scope="rowgroup"
+									colSpan={table.getVisibleLeafColumns().length}
+									className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
+								>
+									{groupLabel(key)}
+								</th>
+							</TableRow>
+						)}
+						{rows.map((row) => (
+							<Fragment key={row.id}>
+								<TableRow
+									data-state={row.getIsSelected() ? "selected" : undefined}
+									className={cn(
+										"data-[state=selected]:bg-divider",
+										log &&
+											"hover:bg-background has-aria-expanded:bg-transparent has-aria-expanded:hover:bg-background",
+									)}
+									onClick={
+										renderExpanded &&
+										((event) => {
+											if (!(event.target as HTMLElement).closest("button, a, input"))
+												toggleExpanded(row.id);
+										})
+									}
+								>
+									{row.getVisibleCells().map((cell) => (
+										<TableCell
+											key={cell.id}
+											className={cn(
+												log ? "h-11 px-3 py-2 leading-[21px]" : "h-10 px-3 py-0",
+												cell.column.columnDef.meta?.className,
+											)}
+										>
+											{flexRender(cell.column.columnDef.cell, cell.getContext())}
+										</TableCell>
+									))}
+								</TableRow>
+								{renderExpanded && expanded.has(row.id) && (
+									<TableRow className="hover:bg-transparent">
+										<TableCell
+											colSpan={row.getVisibleCells().length}
+											className="p-0 whitespace-normal"
+										>
+											{renderExpanded(row.original)}
+										</TableCell>
+									</TableRow>
+								)}
+							</Fragment>
+						))}
+					</Fragment>
+				))}
+			</TableBody>
+		</Table>
+	);
+
+	if (log) {
+		return (
+			<>
+				{toolbar}
+				<div className="space-y-3">
+					{summaryLine}
+					<div
+						data-slot="data-list"
+						className="overflow-hidden rounded-lg bg-card shadow-xs ring-1 ring-field-edge"
+					>
+						{tableElement}
+					</div>
+				</div>
+			</>
+		);
+	}
+
 	return (
 		<>
 			{toolbar}
@@ -388,74 +483,7 @@ export function DataList<T extends ListRow>({
 					</div>
 				)}
 				<div data-slot="data-list-table" className="rounded-t-lg bg-card ring-1 ring-border">
-					<Table aria-label={caption} className="[&_tr]:border-divider">
-						<TableHeader>
-							{table.getHeaderGroups().map((headerGroup) => (
-								<TableRow key={headerGroup.id} className="hover:bg-transparent">
-									{headerGroup.headers.map((header) => (
-										<ColumnHeader key={header.id} header={header} />
-									))}
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody>
-							{groups.map(([key, rows]) => (
-								<Fragment key={key}>
-									{grouped && (
-										<TableRow className="hover:bg-transparent">
-											<th
-												scope="rowgroup"
-												colSpan={table.getVisibleLeafColumns().length}
-												className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
-											>
-												{groupLabel(key)}
-											</th>
-										</TableRow>
-									)}
-									{rows.map((row) => (
-										<Fragment key={row.id}>
-											<TableRow
-												data-state={row.getIsSelected() ? "selected" : undefined}
-												className={cn(
-													"data-[state=selected]:bg-divider",
-													renderExpanded && "cursor-pointer",
-												)}
-												onClick={
-													renderExpanded &&
-													((event) => {
-														if (!(event.target as HTMLElement).closest("button, a, input"))
-															toggleExpanded(row.id);
-													})
-												}
-											>
-												{row.getVisibleCells().map((cell) => (
-													<TableCell
-														key={cell.id}
-														className={cn(
-															"h-10 px-3 py-0",
-															cell.column.columnDef.meta?.className,
-														)}
-													>
-														{flexRender(cell.column.columnDef.cell, cell.getContext())}
-													</TableCell>
-												))}
-											</TableRow>
-											{renderExpanded && expanded.has(row.id) && (
-												<TableRow className="hover:bg-transparent">
-													<TableCell
-														colSpan={row.getVisibleCells().length}
-														className="p-0 whitespace-normal"
-													>
-														{renderExpanded(row.original)}
-													</TableCell>
-												</TableRow>
-											)}
-										</Fragment>
-									))}
-								</Fragment>
-							))}
-						</TableBody>
-					</Table>
+					{tableElement}
 				</div>
 				<div data-slot="data-list-footer" className="border-t px-4 py-2">
 					{footer}

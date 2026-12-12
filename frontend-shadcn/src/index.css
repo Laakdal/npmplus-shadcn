@@ -107,6 +107,10 @@
 	--field-focus: oklch(0.15 0 0 / 0.5);
 	--info: oklch(0.424 0.199 265.638);
 	--info-tint: oklch(0.932 0.032 255.6 / 0.45);
+	--json-string: rgb(141 30 177);
+	--json-number: rgb(192 93 8);
+	--json-literal: rgb(232 9 84);
+	--json-guide: oklch(0.87 0 0);
 	--switch-on: #2b7fff;
 	--switch-on-edge: #155dfc;
 	--switch-on-thumb: #ffffff;
@@ -148,6 +152,10 @@
 	--field-focus: oklch(0.935 0 0 / 0.5);
 	--info: oklch(0.707 0.165 254.624);
 	--info-tint: oklch(0.38 0.145 265.5 / 0.22);
+	--json-string: rgb(183 60 223);
+	--json-number: rgb(255 206 75);
+	--json-literal: rgb(248 81 137);
+	--json-guide: oklch(0.371 0 0);
 	--switch-on: #155dfc;
 	--switch-on-edge: #2b7fff;
 	--switch-on-thumb: #8ec5ff;
@@ -203,6 +211,10 @@
 	--color-field-focus: var(--field-focus);
 	--color-info: var(--info);
 	--color-info-tint: var(--info-tint);
+	--color-json-string: var(--json-string);
+	--color-json-number: var(--json-number);
+	--color-json-literal: var(--json-literal);
+	--color-json-guide: var(--json-guide);
 	--color-switch-on: var(--switch-on);
 	--color-switch-on-edge: var(--switch-on-edge);
 	--color-switch-on-thumb: var(--switch-on-thumb);

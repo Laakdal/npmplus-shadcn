@@ -137,6 +137,9 @@
 	"action.clone": {
 		"defaultMessage": "Clone"
 	},
+	"action.copy": {
+		"defaultMessage": "Copy"
+	},
 	"action.close": {
 		"defaultMessage": "Close"
 	},

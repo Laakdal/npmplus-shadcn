@@ -7,15 +7,15 @@ import { eventIcons, eventSubject, eventTitle } from "src/components/AuditEvent"
 import { DataList } from "src/components/data-list/DataList";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { HasPermission } from "src/components/HasPermission";
+import { JsonView } from "src/components/JsonView";
 import { Loading } from "src/components/Loading";
 import { PageHeader } from "src/components/layout/PageHeader";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "src/components/ui/collapsible";
 import { Empty, EmptyHeader, EmptyTitle } from "src/components/ui/empty";
-import { useLocaleState } from "src/context";
 import { useAuditLogs } from "src/hooks";
-import { formatDateTime, intl, T } from "src/locale";
+import { intl, T } from "src/locale";
 import { ADMIN, VIEW } from "src/modules/Permissions";
 
 /** Read only: events can be looked at, never changed. */
@@ -40,13 +40,15 @@ const actionColours: Record<string, string> = {
 function Timestamp({ event }: { event: Event }) {
 	const date = parseISO(event.createdOn);
 	return (
-		<span className="flex items-center gap-2 font-mono text-sm/[21px] whitespace-nowrap">
+		<span className="flex items-center gap-2 font-mono text-sm/[21px] whitespace-nowrap tabular-nums">
 			<span
 				aria-hidden
 				className={cn("h-4.75 w-1 shrink-0 rounded-full", actionColours[event.action] ?? "bg-muted-foreground")}
 			/>
-			<span>{format(date, "yyyy-MM-dd HH:mm:ss")}</span>
-			<span className="text-muted-foreground">{format(date, "O")}</span>
+			<span className="flex gap-1">
+				<span>{format(date, "yyyy-MM-dd HH:mm:ss")}</span>
+				<span className="text-neutral-400 dark:text-neutral-600">{format(date, "O")}</span>
+			</span>
 		</span>
 	);
 }
@@ -71,16 +73,10 @@ function ObjectName({ event }: { event: Event }) {
 	);
 }
 
-function EventDetails({ event, className }: { event: Event; className?: string }) {
-	const { locale } = useLocaleState();
+function EventDetails({ event }: { event: Event }) {
 	return (
-		<div className={cn("space-y-3 border-t border-divider bg-fold py-4 pr-4 pl-14", className)}>
-			<p className="text-sm text-muted-foreground">
-				{eventTitle(event)} · {event.user?.name} · {formatDateTime(event.createdOn, locale)}
-			</p>
-			<pre className="max-h-96 overflow-auto rounded-lg border border-divider bg-card p-3 font-mono text-xs/5">
-				{JSON.stringify(event.meta, null, 2)}
-			</pre>
+		<div className="bg-card p-3">
+			<JsonView value={event.meta} />
 		</div>
 	);
 }
@@ -131,8 +127,8 @@ function EventCard({ event }: { event: Event }) {
 					<T id="action.view-details" />
 				</CollapsibleTrigger>
 			</div>
-			<CollapsibleContent className="-mx-4 -mb-4">
-				<EventDetails event={event} className="pl-4" />
+			<CollapsibleContent className="pt-1">
+				<JsonView value={event.meta} />
 			</CollapsibleContent>
 		</Collapsible>
 	);
@@ -165,6 +161,7 @@ function EventList() {
 			columns={columns}
 			renderCard={(event) => <EventCard event={event} />}
 			renderExpanded={(event) => <EventDetails event={event} />}
+			look="log"
 			summary={intl.formatMessage(
 				{ id: "auditlogs.summary" },
 				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },

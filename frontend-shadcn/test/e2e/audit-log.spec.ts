@@ -36,6 +36,7 @@ test("lists events like Cloudflare's logs: time, action, object, name and user, 
 		port,
 		me.name,
 	]);
+	await expect(page.locator("thead button"), "no sort buttons, as in Cloudflare's logs").toHaveCount(0);
 	await expect(page.getByRole("checkbox")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "More" })).toHaveCount(0);
 	await expect(page.getByRole("button", { name: /^Add/ })).toHaveCount(0);

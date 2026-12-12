@@ -53,7 +53,7 @@ test("new host", async ({ page, api, originalPage, originalApi }) => {
 test("new host with options", async ({ page, api, originalPage, originalApi }) => {
 	const dialog = await openNewOurs(page);
 	await choose(page, dialog.getByLabel("Scheme"), "https://");
-	await dialog.getByRole("button", { name: "More options" }).click();
+	await openCard(dialog, "Options");
 	await option(dialog, "Send noindex header").click();
 	await option(dialog, "Disable Request Buffering").click();
 	await choose(page, dialog.getByLabel("X-Frame-Options"), "DENY");

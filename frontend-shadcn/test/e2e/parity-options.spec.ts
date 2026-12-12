@@ -10,7 +10,7 @@ import {
 	expect,
 } from "./fixtures";
 import { chooseOriginal, normalizedHosts, openEditOriginal, openNewOriginal, saveOriginal, test } from "./original";
-import { choose, openCard, option, proxyHostDialog, save } from "./proxy-host-dialog";
+import { cardHeader, choose, openCard, option, proxyHostDialog, save } from "./proxy-host-dialog";
 
 async function seed(api: APIRequestContext) {
 	await deleteAllProxyHosts(api);
@@ -46,8 +46,9 @@ test.beforeEach(async ({ api, originalApi }) => {
 	await seed(originalApi);
 });
 
+/** A custom location's own options; the host's are in the Options card. */
 async function openMore(scope: Locator) {
-	const button = scope.getByRole("button", { name: "More options" }).first();
+	const button = scope.getByRole("button", { name: "More options" });
 	if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
 }
 
@@ -73,7 +74,7 @@ test("a host for the admin page: https to 127.0.0.1:81 with URI sanitisation dis
 	await choose(page, dialog.getByRole("combobox", { name: "Scheme", exact: true }), "https://");
 	await dialog.getByRole("textbox", { name: "Forward Hostname / IP / Path" }).fill("127.0.0.1");
 	await dialog.getByRole("textbox", { name: "Forward Port" }).fill("81");
-	await openMore(dialog);
+	await openCard(dialog, "Options");
 	await option(dialog, "Disable URI Sanitisation, not recommended").click();
 	await save(dialog);
 	await expect(dialog).toBeHidden();
@@ -92,7 +93,7 @@ test("a host for the admin page: https to 127.0.0.1:81 with URI sanitisation dis
 		.getByRole("row", { name: /home\.example\.com/ })
 		.getByRole("button", { name: "Edit" })
 		.click();
-	await expect(dialog.getByRole("button", { name: "More options" })).toHaveAttribute("aria-expanded", "true");
+	await expect(cardHeader(dialog, /^Options/)).toHaveAttribute("aria-expanded", "true");
 });
 
 test("every option, TLS with mTLS, and a changed location", async ({ page, api, originalPage, originalApi }) => {
@@ -100,7 +101,7 @@ test("every option, TLS with mTLS, and a changed location", async ({ page, api, 
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Edit" }).click();
 	const dialog = proxyHostDialog(page);
-	await openMore(dialog);
+	await openCard(dialog, "Options");
 	for (const name of switches) {
 		const control = option(dialog, name);
 		if (!(await control.isChecked())) await control.click();
@@ -147,9 +148,10 @@ test("a directory listing", async ({ page, api, originalPage, originalApi }) => 
 	await page.goto("/nginx/proxy");
 	await page.getByRole("button", { name: "Edit" }).click();
 	const dialog = proxyHostDialog(page);
-	await choose(page, dialog.getByRole("combobox", { name: "Scheme", exact: true }), "path:");
+	// The seeded host's custom location has a Scheme box too, further down.
+	await choose(page, dialog.getByRole("combobox", { name: "Scheme", exact: true }).first(), "path:");
 	await dialog.getByRole("textbox", { name: "Forward Hostname / IP / Path" }).fill("/data/files");
-	await openMore(dialog);
+	await openCard(dialog, "Options");
 	await option(dialog, "Enable fancyindex").click();
 	await save(dialog);
 	await expect(dialog).toBeHidden();

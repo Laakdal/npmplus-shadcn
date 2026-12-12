@@ -39,6 +39,7 @@ Built on NPMplus `2026-12-09-r2`.
 - New user popup for adding and editing, with the same fields as before and a Permissions card, saving the same data.
 - Quick search also finds users by name, nickname or email.
 - New Audit Logs page for admins: every change, who made it and when, with search, display options and a popup that shows the saved details.
+- New Settings page for admins: choose what NPMplus shows for addresses it has no host for (the congratulations page, a 404 page, no response, a redirect or your own HTML), saved the same way as before.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes and dropdowns have Cloudflare's faint edges and a thin grey edge when you click into them; switches and tick boxes have edges that are easy to see in both themes. A box with an error shows a stronger ring when you click into it.
 - Dropdown lists look like Cloudflare's: one line per choice, with a short grey note on the right, such as a certificate's expiry date.

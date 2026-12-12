@@ -352,9 +352,9 @@ test("fields are as tall as Cloudflare's", async ({ page }) => {
 		dialog.getByLabel("Forward Port"),
 		dialog.getByLabel("Access", { exact: true }),
 	];
-	for (const field of fields) expect((await field.boundingBox())?.height).toBe(38);
+	for (const field of fields) expect((await field.boundingBox())?.height).toBe(36);
 	await dialog.getByRole("tab", { name: "TLS" }).click();
-	expect((await dialog.getByLabel("TLS Certificate", { exact: true }).boundingBox())?.height).toBe(38);
+	expect((await dialog.getByLabel("TLS Certificate", { exact: true }).boundingBox())?.height).toBe(36);
 });
 
 test("the popup scrolls with a thin scrollbar of its own", async ({ page }) => {

@@ -349,6 +349,6 @@ test("a long certificate name stays inside the phone popup", async ({ page, api 
 	const dialog = await openNew(page);
 	await openCard(dialog, "TLS");
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /service-0/);
-	const panel = dialog.locator("[data-slot=scroll-area-viewport]").filter({ visible: true });
+	const panel = dialog.locator("[data-slot=form-body]").filter({ visible: true });
 	expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
 });

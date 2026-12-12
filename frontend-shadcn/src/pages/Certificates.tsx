@@ -1,5 +1,6 @@
 import { IconChevronDown, IconDownload, IconFlask, IconHelp, IconPlus, IconRefresh } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
+import { cn } from "cn";
 import { isPast } from "date-fns";
 import { useMemo } from "react";
 import { type Certificate, deleteCertificate, downloadCertificate } from "src/api/backend";
@@ -117,19 +118,23 @@ function usageOf(certificates: Certificate[]) {
 }
 
 function InUse({ inUse, usage }: { inUse: boolean; usage: Usage[] }) {
+	const count = usage.reduce((total, { names }) => total + names.length, 0);
 	const label = (
-		<span className={inUse ? "text-foreground" : "text-muted-foreground"}>
-			<T id={inUse ? "certificate.in-use" : "certificate.not-in-use"} />
-		</span>
+		<>
+			<span
+				aria-hidden
+				className={cn("size-2 shrink-0 rounded-full", inUse ? "bg-green-500" : "bg-neutral-500")}
+			/>
+			<span className={inUse ? "text-foreground" : "text-muted-foreground"}>
+				<T id={inUse ? "certificate.in-use" : "certificate.not-in-use"} />
+				{count > 0 && <span className="ml-1 text-muted-foreground">({count})</span>}
+			</span>
+		</>
 	);
-	if (usage.length === 0) return label;
+	if (count === 0) return <span className="inline-flex items-center gap-2">{label}</span>;
 	return (
 		<Tooltip>
-			<TooltipTrigger
-				render={
-					<button type="button" className="cursor-default underline decoration-dotted underline-offset-4" />
-				}
-			>
+			<TooltipTrigger className="inline-flex cursor-default items-center gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
 				{label}
 			</TooltipTrigger>
 			<TooltipContent className="max-w-80 space-y-1 text-left">

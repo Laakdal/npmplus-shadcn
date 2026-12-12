@@ -12,7 +12,6 @@ const popup = (page: Page) => page.getByRole("dialog", { name: "Quick search" })
 
 const widthOf = async (page: Page) => (await container(page).boundingBox())?.width;
 
-/** Waits for the 250ms slide, so positions are read where they end up. */
 const settled = (page: Page) =>
 	page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
 
@@ -244,12 +243,6 @@ const searchButton = (page: Page) => page.getByRole("button", { name: "Quick sea
 const slide = "cubic-bezier(0.77, 0, 0.175, 1)";
 const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
 
-/**
- * Arms a sampler in the page, then runs `act`. When an element matching `watch` starts its `property` transition,
- * every animation is paused and stepped to each of `times`, reading `dimension` of all elements matching `reads`.
- * Waiting for that exact transition, rather than the next frame or a delay, keeps a busy machine from finishing the
- * slide first, and keeps another element's animation from being sampled instead.
- */
 async function sampleTransition(
 	page: Page,
 	{
@@ -303,7 +296,6 @@ const containerSlot = '[data-slot="sidebar-container"]';
 const gapSlot = '[data-slot="sidebar-gap"]';
 const panelSlot = '[data-slot="collapsible-content"]';
 
-/** The rail and the page's column at 0, 50, 125, 200 and 250ms after the button starts the page's slide. */
 const widthsDuringToggle = async (page: Page, button: ReturnType<typeof collapse>) =>
 	(
 		await sampleTransition(
@@ -394,7 +386,6 @@ test("with reduced motion the sidebar and the page change at once", async ({ pag
 	expect((await gap(page).boundingBox())?.width).toBe(56);
 });
 
-/** The Hosts panel's height at 0, 50, 125 and 250ms after the click starts its slide. */
 const heightsDuringGroupToggle = async (page: Page, hosts: Locator) =>
 	(
 		await sampleTransition(
@@ -437,7 +428,6 @@ test("with reduced motion the Hosts group opens at once", async ({ page }) => {
 	await expect(nav(page).locator('[data-slot="collapsible-content"]')).toHaveCSS("transition-property", "none");
 });
 
-/** The rail at 0, 50, 125 and 250ms after the pointer starts its slide, then the page's column at the end. */
 async function widthsDuringPeek(page: Page, x: number, y: number) {
 	const frames = await sampleTransition(
 		page,
@@ -450,28 +440,28 @@ async function widthsDuringPeek(page: Page, x: number, y: number) {
 		},
 		() => page.mouse.move(x, y),
 	);
-	return [...frames.map(([rail]) => rail), frames[frames.length - 1][1]];
+	return { rail: frames.map(([rail]) => rail), gap: frames[frames.length - 1][1] };
 }
 
 test("like Cloudflare, the rail widens and folds over 250ms with the page staying put", async ({ page }) => {
 	await collapsed(page);
 	await page.mouse.move(900, 500);
-	const opening = await widthsDuringPeek(page, 28, 400);
+	const { rail: opening, gap: openingGap } = await widthsDuringPeek(page, 28, 400);
 	expect(opening[0]).toBe(56);
 	expect(opening[1]).toBeLessThan(75);
 	expect(opening[2]).toBeGreaterThan(100);
 	expect(opening[2]).toBeLessThan(220);
 	expect(opening[3]).toBe(260);
-	expect(opening[4]).toBe(56);
+	expect(openingGap).toBe(56);
 	await expect(container(page)).toHaveCSS("transition-property", "width");
 	await expect(container(page)).toHaveCSS("transition-duration", "0.25s");
 	await expect(container(page)).toHaveCSS("transition-timing-function", slide);
 
-	const closing = await widthsDuringPeek(page, 900, 500);
+	const { rail: closing, gap: closingGap } = await widthsDuringPeek(page, 900, 500);
 	expect(closing[0]).toBe(260);
 	expect(closing[1]).toBeGreaterThan(240);
 	expect(closing[3]).toBe(56);
-	expect(closing[4]).toBe(56);
+	expect(closingGap).toBe(56);
 });
 
 test("with reduced motion the rail widens at once", async ({ page }) => {

@@ -33,15 +33,14 @@ export function AppLayout() {
 		return () => window.removeEventListener("keydown", hideShortcutFromSidebar, true);
 	}, []);
 
-	// The button flips the pinned choice, so while the rail peeks it pins it open, as on Cloudflare.
-	const toggle = () => {
+	const togglePinned = () => {
 		reset();
 		setOpen(!open);
 		localStorage.setItem(STORAGE_KEY, open ? "collapsed" : "open");
 	};
 
 	return (
-		<SidebarProvider open={open || peek === "open"} onOpenChange={toggle} style={SIDEBAR_SIZES}>
+		<SidebarProvider open={open || peek === "open"} onOpenChange={togglePinned} style={SIDEBAR_SIZES}>
 			<QuickSearchProvider>
 				<AppSidebar pinned={open} peek={peek} peekHandlers={handlers} />
 				<div className="flex min-w-0 flex-1 flex-col">

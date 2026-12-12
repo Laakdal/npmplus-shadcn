@@ -30,7 +30,6 @@ export async function choose(page: Page, trigger: Locator, name: string | RegExp
 }
 
 export async function openCard(dialog: Locator, name: string | RegExp) {
-	if (name === "Details" || (name instanceof RegExp && name.source.includes("Details"))) return;
 	const title = typeof name === "string" ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) : name;
 	const header = cardHeader(dialog, title);
 	await header.waitFor({ state: "attached" });

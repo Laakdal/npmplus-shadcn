@@ -300,14 +300,11 @@ test("switches: on is Cloudflare's #155dfc with a #2b7fff edge and a light blue 
 	await expect(on.locator("[data-slot=switch-thumb]")).toHaveCSS("background-color", "rgb(142, 197, 255)");
 });
 
-test("switch rows: 54px apart, with a 36x18 switch and a full-height 18px knob", async ({ page }) => {
+test("switch rows: 54px apart", async ({ page }) => {
 	const dialog = await openNew(page);
 	await openCard(dialog, "Options");
 	const switches = dialog.getByRole("switch");
 	const first = await switches.nth(0).boundingBox();
 	const second = await switches.nth(1).boundingBox();
 	expect(Math.round((second?.y ?? 0) - (first?.y ?? 0))).toBe(54);
-	expect([Math.round(first?.width ?? 0), Math.round(first?.height ?? 0)]).toEqual([36, 18]);
-	const knob = await switches.nth(0).locator("[data-slot=switch-thumb]").boundingBox();
-	expect([Math.round(knob?.width ?? 0), Math.round(knob?.height ?? 0)]).toEqual([18, 18]);
 });

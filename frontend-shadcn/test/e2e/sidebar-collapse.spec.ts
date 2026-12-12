@@ -168,7 +168,7 @@ test("the logo shows the mark only and still goes home", async ({ page }) => {
 test("Ctrl+B leaves the sidebar alone and is not cancelled", async ({ page }) => {
 	await page.addInitScript(() => {
 		const seen: KeyboardEvent[] = [];
-		(window as any).__seen = seen;
+		Object.assign(window, { seen });
 		window.addEventListener("keydown", (event) => seen.push(event), true);
 	});
 	await page.goto("/");
@@ -179,9 +179,9 @@ test("Ctrl+B leaves the sidebar alone and is not cancelled", async ({ page }) =>
 	expect(await widthOf(page)).toBe(260);
 	await expect(collapse(page)).toBeVisible();
 	const prevented = await page.evaluate(() =>
-		(window as any).__seen
-			.filter((event: KeyboardEvent) => event.key === "b")
-			.map((e: KeyboardEvent) => e.defaultPrevented),
+		(window as unknown as { seen: KeyboardEvent[] }).seen
+			.filter((event) => event.key === "b")
+			.map((event) => event.defaultPrevented),
 	);
 	expect(prevented).toEqual([false, false]);
 });

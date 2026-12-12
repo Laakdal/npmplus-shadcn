@@ -3,9 +3,8 @@ import type { ReactNode } from "react";
 import type { AccessList, ProxyLocation } from "src/api/backend";
 import { Button } from "src/components/ui/button";
 import { Field, FieldError } from "src/components/ui/field";
-import { useLocaleState } from "src/context";
 import { useAccessLists } from "src/hooks";
-import { formatDateTime, intl, T } from "src/locale";
+import { intl, T } from "src/locale";
 import { OptionSelect } from "./OptionSelect";
 import { SelectField } from "./SelectField";
 import { useControl } from "./useControl";
@@ -34,7 +33,6 @@ interface Props {
 	allowGlobal?: boolean;
 }
 export function AccessField({ name, typeName, label, allowGlobal = false }: Props) {
-	const { locale } = useLocaleState();
 	const { data: lists = [], error } = useAccessLists(["owner", "items", "clients"]);
 	const { value: savedIds, setValue: setIds } = useControl<number[]>(name);
 	const { value: type } = useControl<AccessType>(typeName);
@@ -48,12 +46,8 @@ export function AccessField({ name, typeName, label, allowGlobal = false }: Prop
 		value: list.id as number,
 		label: list.name,
 		description: intl.formatMessage(
-			{ id: "access-list.subtitle" },
-			{
-				users: list.items?.length,
-				rules: list.clients?.length,
-				date: list.createdOn ? formatDateTime(list.createdOn, locale) : "N/A",
-			},
+			{ id: "access-list.counts" },
+			{ users: list.items?.length ?? 0, rules: list.clients?.length ?? 0 },
 		),
 	});
 	const unused = lists.filter(({ id }) => !ids.includes(id as number));

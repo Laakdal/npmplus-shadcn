@@ -68,6 +68,9 @@
 	"access-list.custom": {
 		"defaultMessage": "Custom"
 	},
+	"access-list.counts": {
+		"defaultMessage": "{users} {users, plural, one {user} other {users}}, {rules} {rules, plural, one {rule} other {rules}}"
+	},
 	"access-list.custom.subtitle": {
 		"defaultMessage": "Use a custom access list type"
 	},

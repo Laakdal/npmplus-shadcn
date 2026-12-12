@@ -1,5 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
-import { createCustomCertificate, deleteAllCertificates, expect, test } from "./fixtures";
+import {
+	createAccessList,
+	createCustomCertificate,
+	deleteAllAccessLists,
+	deleteAllCertificates,
+	expect,
+	test,
+} from "./fixtures";
 
 const cf = { list: "rgb(15, 15, 15)", edge: "rgb(51, 51, 51)", picked: "rgb(38, 38, 38)" };
 
@@ -51,4 +58,20 @@ test("certificate choices are one line each, with a short grey note on the right
 		Math.round((row?.x ?? 0) + (row?.width ?? 0) - ((noteBox?.x ?? 0) + (noteBox?.width ?? 0))),
 	).toBeLessThanOrEqual(32);
 	await expect(list.getByRole("option", { name: /Picker test certificate/ }).getByText(/^Expires/)).toBeVisible();
+});
+
+test("access choices are one line too, and access lists note just their users and rules", async ({ page, api }) => {
+	await deleteAllAccessLists(api);
+	await createAccessList(api, "Picker family");
+	const dialog = await openNew(page);
+	const types = await expectCloudflareList(page, dialog.getByLabel("Access", { exact: true }));
+	await expect(
+		types.getByRole("option", { name: /Publicly Accessible/ }).getByText("No basic auth required"),
+	).toBeVisible();
+	await types.getByRole("option", { name: /Custom/ }).click();
+	await dialog.getByRole("button", { name: "Add", exact: true }).click();
+	const lists = await expectCloudflareList(page, dialog.getByLabel("Access List 1", { exact: true }));
+	await expect(
+		lists.getByRole("option", { name: /Picker family/ }).getByText("1 user, 0 rules", { exact: true }),
+	).toBeVisible();
 });

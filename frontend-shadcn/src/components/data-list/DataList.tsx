@@ -123,7 +123,7 @@ export function DataList<T>({ data, columns, groupBy, renderGroupLabel, renderCa
 					{groups.map(([key, rows]) => (
 						<Fragment key={key}>
 							{groupBy && (
-								<TableRow className="bg-muted/50">
+								<TableRow className="hover:bg-transparent">
 									<th
 										scope="rowgroup"
 										colSpan={columns.length}

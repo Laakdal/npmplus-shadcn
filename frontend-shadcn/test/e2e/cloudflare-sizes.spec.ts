@@ -158,3 +158,11 @@ test("primary button: Cloudflare's deeper blue gradient, a light top line and a 
 	expect(shadow).toContain("rgb(84, 145, 246) 0px 1px 0px 0px inset");
 	expect(shadow).toContain("rgb(0, 77, 204) 0px 0px 0px 1px");
 });
+
+test("group rows: no band of their own, only the small grey label", async ({ page, api }) => {
+	await createProxyHost(api, { domain_names: ["b.example.com"], meta: { directory: "Media" } });
+	await page.reload();
+	const label = page.getByRole("rowheader", { name: "Media" });
+	await expect(label).toHaveCSS("color", "rgb(161, 161, 161)");
+	await expect(page.getByRole("row").filter({ has: label })).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});

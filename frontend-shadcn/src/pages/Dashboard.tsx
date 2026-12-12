@@ -12,10 +12,8 @@ interface CountCard {
 	icon: Icon;
 	/** The icon colour the original gives each kind */
 	tint: string;
-	/** Locale key for the kind, such as "proxy-hosts", and the one that takes the count */
 	label: string;
 	countKey: string;
-	/** Field of the hosts report */
 	report: string;
 }
 

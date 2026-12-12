@@ -51,7 +51,6 @@ export function FormAlert({ message }: { message: string }) {
 	);
 }
 
-/** The signed-out page, with a card for its form: sign-in and first-run setup. */
 export function AuthPage({ children }: { children: ReactNode }) {
 	const health = useHealth();
 	return (

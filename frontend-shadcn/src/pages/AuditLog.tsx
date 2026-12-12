@@ -18,7 +18,6 @@ import { useAuditLogs } from "src/hooks";
 import { intl, T } from "src/locale";
 import { ADMIN, VIEW } from "src/modules/Permissions";
 
-/** Read only: events can be looked at, never changed. */
 const events: ObjectType<Event> = {
 	object: "auditlog",
 	countKey: "auditlogs.count",
@@ -36,7 +35,6 @@ const actionColours: Record<string, string> = {
 	deleted: "bg-red-500",
 };
 
-/** Cloudflare's log time: a coloured bar, the time in monospace and the time zone in grey */
 function Timestamp({ event }: { event: Event }) {
 	const date = parseISO(event.createdOn);
 	return (

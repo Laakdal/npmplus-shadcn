@@ -165,7 +165,6 @@ function Expires({ cert }: { cert: Certificate }) {
 	);
 }
 
-/** The domains, as on the host lists. A certificate without any, such as an mTLS CA, shows its name. */
 function Name({ cert }: { cert: Certificate }) {
 	return cert.domainNames.length > 0 ? (
 		<Domains host={cert} />

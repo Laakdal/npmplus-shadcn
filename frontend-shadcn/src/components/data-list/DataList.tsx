@@ -52,9 +52,7 @@ interface Props<T> {
 	actions?: ReactNode;
 	/** Where this browser keeps the hidden columns. Without it there are no display options. */
 	columnsKey?: string;
-	/** Rows open below themselves to show this, with a chevron in front, as Cloudflare's logs do */
 	renderExpanded?: (row: T) => ReactNode;
-	/** "log" draws Cloudflare's log table: one frame, a grey header without sorting, and the count above it */
 	look?: "list" | "log";
 }
 

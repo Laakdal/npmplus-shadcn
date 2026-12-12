@@ -42,7 +42,6 @@ function toLines(value: unknown, depth: number, key: string | undefined, comma: 
 
 const levels = (depth: number) => Array.from({ length: depth }, (_, level) => level);
 
-/** Saved details as Cloudflare's log details show them: coloured values, dotted indent lines and a copy button */
 export function JsonView({ value }: { value: unknown }) {
 	const [copied, setCopied] = useState(false);
 	const lines: Line[] = [];

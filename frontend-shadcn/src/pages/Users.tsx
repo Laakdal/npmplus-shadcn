@@ -120,7 +120,6 @@ function UserList() {
 	const { data = [], isLoading, error } = useUsers(["permissions"]);
 	const { data: me, isLoading: meLoading, error: meError } = useUser("me");
 	const { loginAs } = useAuthState();
-	// Until your own account has loaded, rows can't tell it apart, so nothing is shown.
 	const type = useUsersType(me?.id ?? 0, loginAs);
 	const rows = useMemo(() => data.map((user) => ({ ...user, enabled: !user.isDisabled })), [data]);
 

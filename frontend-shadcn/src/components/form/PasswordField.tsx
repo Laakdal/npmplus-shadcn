@@ -8,9 +8,7 @@ interface Props {
 	label: ReactNode;
 	validate?: FieldValidator;
 	autoComplete: "current-password" | "new-password";
-	/** Shows the password as plain text */
 	shown?: boolean;
-	/** Links beside the label, such as Generate */
 	actions?: ReactNode;
 }
 export function PasswordField({ name, label, validate, autoComplete, shown, actions }: Props) {

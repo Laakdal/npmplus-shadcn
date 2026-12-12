@@ -18,7 +18,6 @@ import { useAccessLists } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { ACCESS_LISTS, MANAGE, VIEW } from "src/modules/Permissions";
 
-/** A saved list, as the API returns it with its users and rules. */
 type Row = AccessList & Required<Pick<AccessList, "id" | "createdOn" | "items" | "clients">>;
 
 const counts = (list: Row) =>

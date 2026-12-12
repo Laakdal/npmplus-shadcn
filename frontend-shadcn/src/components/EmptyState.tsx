@@ -11,7 +11,6 @@ interface Props {
 	objects: string;
 	section: Section;
 	onAdd?: () => void;
-	/** Shown instead of the Add button, such as a menu of ways to add */
 	action?: ReactNode;
 }
 export function EmptyState({ object, objects, section, onAdd, action }: Props) {

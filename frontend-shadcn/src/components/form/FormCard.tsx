@@ -7,7 +7,6 @@ import { T } from "src/locale";
 interface Props {
 	title: ReactNode;
 	summary: ReactNode;
-	/** Shown in place of "Using defaults" when anything differs from a new item. */
 	badge?: ReactNode;
 	hasError?: boolean;
 	open: boolean;

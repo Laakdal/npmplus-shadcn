@@ -78,7 +78,11 @@ function FormBody<Values extends FormikValues>({
 				<div className="shrink-0 overflow-x-auto border-b px-3">
 					<TabsList variant="line" className="h-10! gap-0 sm:gap-2">
 						{tabs.map(({ id, label, fields }) => (
-							<TabsTrigger key={id} value={id} className="px-2 after:bottom-[-3px]! after:bg-primary">
+							<TabsTrigger
+								key={id}
+								value={id}
+								className="px-1.5 after:bottom-[-3px]! after:bg-primary sm:px-2"
+							>
 								{label}
 								{fields.some(
 									(field) => getIn(formik.errors, field) && getIn(formik.touched, field),

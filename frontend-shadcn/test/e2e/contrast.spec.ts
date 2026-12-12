@@ -46,3 +46,12 @@ test("focusing a text box that shows an error makes its ring stronger", async ({
 	await port.focus();
 	await expect.poll(() => port.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe(resting);
 });
+
+test("the popup's tabs fit a 360px phone without scrolling sideways", async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 740 });
+	const dialog = await openNew(page);
+	const tabs = dialog.getByRole("tablist");
+	await expect(tabs).toBeVisible();
+	const row = tabs.locator("xpath=..");
+	expect(await row.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});

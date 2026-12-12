@@ -251,6 +251,7 @@ test("delete ticked hosts after one confirmation", async ({ page, api }) => {
 	await page.getByRole("button", { name: "Delete 2" }).click();
 	const dialog = page.getByRole("alertdialog");
 	await expect(dialog.getByRole("heading")).toHaveText("Delete 2 Proxy Hosts");
+	await expect(dialog).toContainText("Are you sure you want to delete 2 Proxy Hosts?");
 	await expect(dialog).toContainText("a.example.com");
 	await expect(dialog).toContainText("b.example.com");
 	await dialog.getByRole("button", { name: "Delete" }).click();

@@ -705,7 +705,7 @@
 		"defaultMessage": "Delete {object}"
 	},
 	"object.delete-many.content": {
-		"defaultMessage": "Are you sure you want to delete these {objects}?"
+		"defaultMessage": "Are you sure you want to delete {objects}?"
 	},
 	"object.delete.content": {
 		"defaultMessage": "Are you sure you want to delete this {object}?"

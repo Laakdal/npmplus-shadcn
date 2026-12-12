@@ -4,6 +4,7 @@ import {
 	authFile,
 	test as base,
 	expect,
+	listDeadHosts,
 	listProxyHosts,
 	listRedirectionHosts,
 	ORIGINAL,
@@ -63,10 +64,11 @@ export async function normalizedHosts(api: APIRequestContext): Promise<ApiProxyH
 		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
 }
 
-export async function normalizedRedirectionHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
+/** Stored redirection or 404 hosts, compared the same way as proxy hosts. */
+async function normalizedPlainHosts(api: APIRequestContext, hosts: ApiProxyHost[]): Promise<ApiProxyHost[]> {
 	const certificates = await names(api, "/api/nginx/certificates", "nice_name");
 	const certificate = (id: number) => certificates[id] ?? id;
-	return (await listRedirectionHosts(api))
+	return hosts
 		.map(
 			(host): ApiProxyHost => ({
 				...omit(host, "id", "created_on", "modified_on", "owner_user_id", "certificate_id"),
@@ -76,6 +78,12 @@ export async function normalizedRedirectionHosts(api: APIRequestContext): Promis
 		)
 		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
 }
+
+export const normalizedRedirectionHosts = async (api: APIRequestContext) =>
+	normalizedPlainHosts(api, await listRedirectionHosts(api));
+
+export const normalizedDeadHosts = async (api: APIRequestContext) =>
+	normalizedPlainHosts(api, await listDeadHosts(api));
 
 /** Opens the Reference's new-host popup and enters one domain name. */
 export async function openNewOriginal(page: Page, domain: string): Promise<Locator> {

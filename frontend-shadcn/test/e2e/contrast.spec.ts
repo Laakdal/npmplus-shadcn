@@ -36,7 +36,9 @@ for (const [theme, colours] of Object.entries({
 		hover: "79, 142, 245",
 	},
 }) as ["light" | "dark", Record<string, string>][]) {
-	test(`${theme}: blue buttons use Cloudflare's gradient and a 1px edge, and hovering lightens the top`, async ({ page }) => {
+	test(`${theme}: blue buttons use Cloudflare's gradient and a 1px edge, and hovering lightens the top`, async ({
+		page,
+	}) => {
 		await useTheme(page, theme);
 		await page.goto("/nginx/proxy");
 		const add = page.getByRole("button", { name: "Add Proxy Host" }).first();

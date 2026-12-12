@@ -15,8 +15,7 @@ test.beforeEach(async ({ api }) => deleteAllProxyHosts(api));
 
 const rows = (page: Page) => page.getByRole("row", { name: /example\.com/ });
 
-/** a and b enabled, c disabled */
-async function threeHosts(api: APIRequestContext) {
+async function twoOnOneOff(api: APIRequestContext) {
 	const hosts: ApiProxyHost[] = [];
 	for (const name of ["a", "b", "c"])
 		hosts.push(await createProxyHost(api, { domain_names: [`${name}.example.com`] }));
@@ -24,7 +23,6 @@ async function threeHosts(api: APIRequestContext) {
 	return hosts;
 }
 
-/** Method and path of every change the page sends for proxy hosts */
 function watchChanges(page: Page) {
 	const calls: string[] = [];
 	page.on("request", (request) => {
@@ -213,7 +211,7 @@ test("tick hosts, then disable or enable them together, one call per host as in 
 	page,
 	api,
 }) => {
-	const [a, b, c] = await threeHosts(api);
+	const [a, b, c] = await twoOnOneOff(api);
 	await page.goto("/nginx/proxy");
 	await expect(page.getByText(/selected$/)).toBeHidden();
 	const calls = watchChanges(page);
@@ -244,7 +242,7 @@ test("tick hosts, then disable or enable them together, one call per host as in 
 });
 
 test("delete ticked hosts after one confirmation", async ({ page, api }) => {
-	const [a, b] = await threeHosts(api);
+	const [a, b] = await twoOnOneOff(api);
 	await page.goto("/nginx/proxy");
 	const calls = watchChanges(page);
 	await tick(page, "a.example.com");
@@ -265,7 +263,7 @@ test("delete ticked hosts after one confirmation", async ({ page, api }) => {
 });
 
 test("select all, clear, and acting only on ticked hosts the search still shows", async ({ page, api }) => {
-	await threeHosts(api);
+	await twoOnOneOff(api);
 	await page.goto("/nginx/proxy");
 	const all = page.getByRole("checkbox", { name: "Select all 3 Proxy Hosts" });
 	await all.click();

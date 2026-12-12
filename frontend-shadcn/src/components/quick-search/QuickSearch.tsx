@@ -23,6 +23,8 @@ const keyClass =
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
+const otherPopup = '[data-slot="dialog-content"]:not([data-quick-search]), [data-slot="alert-dialog-content"]';
+
 const OpenQuickSearch = createContext<() => void>(() => {});
 
 const matches = (item: QuickSearchItem, query: string) =>
@@ -145,9 +147,9 @@ export function QuickSearchProvider({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey)) return;
+			if (!(event.ctrlKey || event.metaKey) || event.key?.toLowerCase() !== "k") return;
 			event.preventDefault();
-			setOpen(true);
+			if (!document.querySelector(otherPopup)) setOpen(true);
 		};
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
@@ -166,7 +168,7 @@ export function QuickSearchProvider({ children }: { children: ReactNode }) {
 					item?.select();
 				}}
 			>
-				<DialogContent showCloseButton={false} className={popupClass}>
+				<DialogContent data-quick-search showCloseButton={false} className={popupClass}>
 					<DialogTitle className="sr-only">
 						<T id="quick-search" />
 					</DialogTitle>

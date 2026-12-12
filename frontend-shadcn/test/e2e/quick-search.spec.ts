@@ -236,3 +236,15 @@ test.describe("Cloudflare's sizes in the dark theme", () => {
 		await expect(popup(page).getByText("to select")).toBeVisible();
 	});
 });
+
+test("Ctrl+K does nothing while a popup is open, so unsaved edits stay", async ({ page, api }) => {
+	await createProxyHost(api, { domain_names: ["a.example.com"] });
+	await page.goto("/nginx/proxy");
+	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();
+	const dialog = proxyHostDialog(page);
+	await dialog.getByLabel("Forward Hostname / IP").fill("10.0.0.5");
+	await page.keyboard.press("Control+k");
+	await page.waitForTimeout(300);
+	await expect(popup(page)).toBeHidden();
+	await expect(dialog.getByLabel("Forward Hostname / IP")).toHaveValue("10.0.0.5");
+});

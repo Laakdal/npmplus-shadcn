@@ -14,7 +14,7 @@ interface CountCard {
 	tint: string;
 	label: string;
 	countKey: string;
-	report: string;
+	report: "proxy" | "redirection" | "stream" | "dead";
 }
 
 const countCards: CountCard[] = [

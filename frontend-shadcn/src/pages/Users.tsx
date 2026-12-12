@@ -56,7 +56,7 @@ const columns: ColumnDef<Row, any>[] = [
  * Users as the shared list sees them. As in the original, your own row can only be edited:
  * it has no Enable, Disable, Delete, Set Password or Sign in as, so you can't lock yourself out.
  */
-function useUsersType(meId: number, loginAs: (id: number) => Promise<void>): ObjectType<Row> {
+function useUsersType(meId: number | undefined, loginAs: (id: number) => Promise<void>): ObjectType<Row> {
 	return useMemo(() => {
 		const signInAs = async (user: Row) => {
 			try {
@@ -120,7 +120,7 @@ function UserList() {
 	const { data = [], isLoading, error } = useUsers(["permissions"]);
 	const { data: me, isLoading: meLoading, error: meError } = useUser("me");
 	const { loginAs } = useAuthState();
-	const type = useUsersType(me?.id ?? 0, loginAs);
+	const type = useUsersType(me?.id, loginAs);
 	const rows = useMemo(() => data.map((user) => ({ ...user, enabled: !user.isDisabled })), [data]);
 
 	if (isLoading || meLoading || !me) {

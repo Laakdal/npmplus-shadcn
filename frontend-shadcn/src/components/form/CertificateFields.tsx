@@ -102,9 +102,9 @@ export function CertificateFields() {
 					onValueChange={(checked) =>
 						change({
 							sslForced: checked,
-							...(checked
-								? {}
-								: { hstsEnabled: false, hstsSubdomains: false, trustForwardedProto: false }),
+							...(checked ? {} : { hstsEnabled: false, hstsSubdomains: false }),
+							// Only proxy hosts have it, and NPMplus refuses a field a host doesn't have.
+							...(!checked && "trustForwardedProto" in values ? { trustForwardedProto: false } : {}),
 						})
 					}
 				/>

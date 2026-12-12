@@ -29,6 +29,9 @@ Built on NPMplus `2026-12-09-r2`.
 - New 404 Hosts page, built like Redirection Hosts: search, groups, status with the nginx error, tick boxes, display options, enable, disable, delete and help.
 - New 404 host popup for adding and editing, with the same fields as before and the same saved data.
 - Quick search also finds 404 hosts by their domain.
+- New Access Lists page: search, tick boxes, display options, delete and help, with each list's users, rules, satisfy setting and how many proxy hosts use it.
+- New access list popup for adding and editing, with folding cards for users, rules and options, the same fields as before and the same saved data.
+- Quick search also finds access lists by their name.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes, dropdowns, switches and tick boxes have edges that are easy to see in both themes, and a box with an error shows a stronger ring when you click into it.
 - Dropdown lists look like Cloudflare's: one line per choice, with a short grey note on the right, such as a certificate's expiry date.

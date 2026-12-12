@@ -34,20 +34,24 @@ export async function openCard(dialog: Locator, name: string | RegExp) {
 	if (name === "Details" || (name instanceof RegExp && name.source.includes("Details"))) return;
 	const title = typeof name === "string" ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) : name;
 	const header = cardHeader(dialog, title);
-	const additional = cardHeader(dialog, /^Additional settings/);
-	// Popups with folded cards hide them all until this line opens, unless one of them is customized.
-	if ((await additional.count()) && (await additional.getAttribute("aria-expanded")) !== "true")
-		await additional.click();
+	await openAdditionalSettings(dialog);
 	if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
 }
+
+/** Popups with folded cards hide them all under this line until it opens, unless one of them is customized. */
+export async function openAdditionalSettings(dialog: Locator) {
+	const additional = cardHeader(dialog, /^Additional settings/);
+	if ((await additional.count()) && (await additional.getAttribute("aria-expanded")) !== "true")
+		await additional.click();
+}
+
+/** The headers of the cards themselves, without the Additional settings line or folding boxes inside a card. */
+export const cardHeaders = (dialog: Locator) =>
+	dialog.locator("[data-slot=collapsible-trigger]").filter({ hasText: /Using defaults|customized/ });
 
 export const cardHeader = (dialog: Locator, title: RegExp) =>
 	dialog.locator("[data-slot=collapsible-trigger]").filter({ hasText: title }).first();
 
 /** The folding part of a card, found by its header's title. */
 export const cardPanel = (dialog: Locator, title: RegExp) =>
-	dialog
-		.locator("[data-slot=collapsible]")
-		.filter({ has: cardHeader(dialog, title) })
-		.locator("[data-slot=collapsible-content]")
-		.first();
+	cardHeader(dialog, title).locator("xpath=following-sibling::*[@data-slot='collapsible-content'][1]");

@@ -1,5 +1,5 @@
 import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
-import { cardHeader, cardPanel, openEdit, openNew } from "./proxy-host-dialog";
+import { cardHeader, cardHeaders, cardPanel, openAdditionalSettings, openEdit, openNew } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => deleteAllProxyHosts(api));
 
@@ -10,7 +10,8 @@ test("a new host shows its main fields, then four folded cards that use the defa
 	await expect(dialog.getByRole("tab")).toHaveCount(0);
 	for (const label of ["Domain Names", "Scheme", "Forward Hostname / IP / Path", "Forward Port", "Group"])
 		await expect(dialog.getByLabel(label, { exact: true })).toBeVisible();
-	const headers = dialog.locator("[data-slot=collapsible-trigger]");
+	await expect(cardHeader(dialog, /^Additional settings/)).toHaveAttribute("aria-expanded", "false");
+	const headers = cardHeaders(dialog);
 	await expect(headers).toHaveCount(4);
 	for (const [index, title] of titles.entries()) {
 		await expect(headers.nth(index)).toContainText(title);
@@ -30,7 +31,7 @@ test("a host with changes opens those cards and counts them", async ({ page, api
 	for (const title of ["TLS", "Custom Locations"])
 		await expect(cardHeader(dialog, new RegExp(`^${title}`))).toHaveAttribute("aria-expanded", "false");
 	await cardPanel(dialog, /^Options/)
-		.getByRole("switch", { name: "Disable Request Buffering" })
+		.getByRole("switch", { name: "Disable Response Buffering" })
 		.click();
 	await expect(cardHeader(dialog, /^Options/)).toContainText("2 customized");
 });
@@ -43,7 +44,8 @@ test("the popup and its cards are sized like Cloudflare's", async ({ page }) => 
 	await expect(popup).toHaveCSS("background-color", "rgb(6, 6, 6)");
 	await expect(popup).toHaveCSS("border-radius", "12px");
 
-	const group = dialog.locator("[data-slot=collapsible]").first().locator("xpath=..");
+	await openAdditionalSettings(dialog);
+	const group = cardHeader(dialog, /^Options/).locator("xpath=../..");
 	await expect(group).toHaveCSS("border-top-color", "rgb(38, 38, 38)");
 	await expect(group).toHaveCSS("border-radius", "8px");
 
@@ -53,18 +55,28 @@ test("the popup and its cards are sized like Cloudflare's", async ({ page }) => 
 	await expect(header).toHaveCSS("background-color", "rgb(15, 15, 15)");
 	await expect(header.getByText("TLS", { exact: true })).toHaveCSS("font-weight", "500");
 	await expect(header.getByText("Certificate, Force HTTPS, HSTS, HTTP/3")).toHaveCSS("color", "rgb(161, 161, 161)");
-	await expect(header.getByText("Using defaults")).toHaveCSS("border-top-color", "rgb(38, 38, 38)");
+	await expect(header.getByText("Using defaults").locator("xpath=..")).toHaveCSS(
+		"border-top-color",
+		"rgb(38, 38, 38)",
+	);
 	await expect(header.locator("svg")).toHaveCSS("transition-duration", "0.2s");
 	await expect(cardPanel(dialog, /^TLS/)).toHaveCSS("transition", /height 0\.3s cubic-bezier\(0, 0, 0\.2, 1\)/);
 
-	const cancel = await dialog.getByRole("button", { name: "Cancel" }).boundingBox();
-	const save = await dialog.getByRole("button", { name: "Save" }).boundingBox();
-	expect(cancel?.x ?? 0).toBeLessThan(save?.x ?? 0);
-	expect(cancel?.y).toBe(save?.y);
+	// Both in one frame, since the popup may still be sliding in.
+	const [cancel, save] = await page.evaluate(() =>
+		["Cancel", "Save changes"].map((name) => {
+			const button = [...document.querySelectorAll("[role=dialog] button")].find((b) => b.textContent === name);
+			const { x, y } = button?.getBoundingClientRect() ?? { x: 0, y: 0 };
+			return { x, y };
+		}),
+	);
+	expect(cancel.x).toBeLessThan(save.x);
+	expect(cancel.y).toBe(save.y);
 });
 
 test("a card opens and folds with its arrow turning", async ({ page }) => {
 	const dialog = await openNew(page);
+	await openAdditionalSettings(dialog);
 	const header = cardHeader(dialog, /^Advanced/);
 	const arrow = header.locator("svg");
 	await header.click();

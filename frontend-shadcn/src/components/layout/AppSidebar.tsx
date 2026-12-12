@@ -73,7 +73,7 @@ function GroupItem({ item }: { item: NavItem }) {
 				</span>
 				<IconChevronRight className="ml-auto size-3! text-sidebar-foreground/40 transition-transform duration-200 group-hover/trigger:text-sidebar-foreground group-data-[panel-open]/trigger:rotate-90" />
 			</CollapsibleTrigger>
-			<CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-250 ease-[cubic-bezier(0.77,0,0.175,1)] data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+			<CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-250 ease-fold data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
 				<SidebarMenuSub className="mt-px mr-0 ml-4.5 gap-px py-0 pr-0 pl-2.25">
 					{item.items?.map((child) => (
 						<HasPermission key={child.label} section={child.section} permission={VIEW} hideError>

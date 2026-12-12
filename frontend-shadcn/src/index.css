@@ -152,6 +152,7 @@
 }
 
 @theme inline {
+	--ease-fold: cubic-bezier(0.77, 0, 0.175, 1);
 	--font-sans: "Inter Variable", system-ui, sans-serif;
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);

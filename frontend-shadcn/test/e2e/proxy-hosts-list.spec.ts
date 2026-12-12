@@ -272,6 +272,38 @@ test("delete ticked hosts after one confirmation", async ({ page, api }) => {
 	expect(await listProxyHosts(api)).toHaveLength(1);
 });
 
+test("when a ticked host fails to delete, the popup says why and trying again deletes only that host", async ({
+	page,
+	api,
+}) => {
+	const [a, b] = await twoOnOneOff(api);
+	let failures = 1;
+	await page.route(`**/api/nginx/proxy-hosts/${b.id}`, (route) =>
+		route.request().method() === "DELETE" && failures-- > 0
+			? route.fulfill({ status: 500, json: { error: { code: 500, message: "Host is busy" } } })
+			: route.fallback(),
+	);
+	await page.goto("/nginx/proxy");
+	const calls = watchChanges(page);
+	await tick(page, "a.example.com");
+	await tick(page, "b.example.com");
+	await page.getByRole("button", { name: "Delete 2" }).click();
+	const dialog = page.getByRole("alertdialog");
+	await dialog.getByRole("button", { name: "Delete" }).click();
+	await expect(dialog).toContainText("Host is busy");
+	await expect(page.getByText("1 Proxy Host has been deleted")).toBeVisible();
+	await expect(page.getByText("1 of 2 selected")).toBeVisible();
+	await dialog.getByRole("button", { name: "Delete" }).click();
+	await expect(dialog).toBeHidden();
+	await expect(rows(page)).toHaveCount(1);
+	expect(calls).toEqual([
+		`DELETE /api/nginx/proxy-hosts/${a.id}`,
+		`DELETE /api/nginx/proxy-hosts/${b.id}`,
+		`DELETE /api/nginx/proxy-hosts/${b.id}`,
+	]);
+	expect((await listProxyHosts(api)).map((host) => host.domain_names[0])).toEqual(["c.example.com"]);
+});
+
 test("select all, clear, and acting only on ticked hosts the search still shows", async ({ page, api }) => {
 	await twoOnOneOff(api);
 	await page.goto("/nginx/proxy");

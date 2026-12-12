@@ -1031,8 +1031,14 @@
 	"streams.count": {
 		"defaultMessage": "{count} {count, plural, one {Stream} other {Streams}}"
 	},
+	"streams.description": {
+		"defaultMessage": "Forward TCP and UDP ports to another server."
+	},
 	"streams.pp": {
 		"defaultMessage": "Proxy Protocol v1"
+	},
+	"streams.summary": {
+		"defaultMessage": "You have <b>{count}</b> {count, plural, one {Stream} other {Streams}}"
 	},
 	"streams.tcp": {
 		"defaultMessage": "TCP"
@@ -1069,6 +1075,9 @@
 	},
 	"section.rules.summary": {
 		"defaultMessage": "Allow or deny addresses"
+	},
+	"section.stream-tls.summary": {
+		"defaultMessage": "Certificate and mTLS"
 	},
 	"section.tls.summary": {
 		"defaultMessage": "Certificate, Force HTTPS, HSTS, HTTP/3"

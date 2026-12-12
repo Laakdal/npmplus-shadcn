@@ -35,6 +35,9 @@ Built on NPMplus `2026-12-09-r2`.
 - New Streams page, built like the host pages: search by port, host, description or group, groups, protocols, status with the nginx error, tick boxes, display options, enable, disable, delete and help.
 - New stream popup for adding and editing, with the same fields and saved data as before. A stream can also be saved without a forwarding port, which the original refused until one was typed and cleared.
 - Quick search also finds streams by their port, description or destination.
+- New Users page: search, tick boxes, display options, enable, disable, delete, set password and sign in as. Your own row can only be edited, so you can't lock yourself out.
+- New user popup for adding and editing, with the same fields as before and a Permissions card, saving the same data.
+- Quick search also finds users by name, nickname or email.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes, dropdowns, switches and tick boxes have edges that are easy to see in both themes, and a box with an error shows a stronger ring when you click into it.
 - Dropdown lists look like Cloudflare's: one line per choice, with a short grey note on the right, such as a certificate's expiry date.

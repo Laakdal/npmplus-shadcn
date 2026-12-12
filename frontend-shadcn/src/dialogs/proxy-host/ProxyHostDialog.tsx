@@ -2,7 +2,7 @@ import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { CertificateFields } from "src/components/form/CertificateFields";
 import { CodeField } from "src/components/form/CodeField";
 import { advancedChanges, tlsChanges } from "src/components/form/cardChanges";
-import { customized, type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
+import { type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
 import { useProxyHost, useSetProxyHost } from "src/hooks";
 import { showObjectSuccess } from "src/lib/notify";
 import { T } from "src/locale";
@@ -19,7 +19,7 @@ const cards: FormCardDef<ProxyHostValues>[] = [
 		title: <T id="column.ssl" />,
 		summary: <T id="section.tls.summary" />,
 		fields: ["meta.propagationSeconds"],
-		badge: (values) => customized(tlsChanges(values)),
+		changes: tlsChanges,
 		content: <CertificateFields />,
 	},
 	{
@@ -27,7 +27,7 @@ const cards: FormCardDef<ProxyHostValues>[] = [
 		title: <T id="section.options" />,
 		summary: <T id="section.options.summary" />,
 		fields: ["npmplusAuthRequestUpstream"],
-		badge: (values) => customized(optionChanges(values)),
+		changes: optionChanges,
 		content: (
 			<>
 				<OptionFields />
@@ -40,8 +40,8 @@ const cards: FormCardDef<ProxyHostValues>[] = [
 		title: <T id="column.custom-locations" />,
 		summary: <T id="section.locations.summary" />,
 		fields: ["locations"],
-		badge: ({ locations }) =>
-			locations.length > 0 && <T id="section.locations" data={{ count: locations.length }} />,
+		changes: ({ locations }) => locations.length,
+		badge: (count) => <T id="section.locations" data={{ count }} />,
 		content: <LocationsTab />,
 	},
 	{
@@ -49,7 +49,7 @@ const cards: FormCardDef<ProxyHostValues>[] = [
 		title: <T id="domains.advanced" />,
 		summary: <T id="section.advanced.summary" />,
 		fields: [],
-		badge: (values) => customized(advancedChanges(values)),
+		changes: advancedChanges,
 		content: <AdvancedTab />,
 	},
 ];
@@ -77,6 +77,7 @@ const ProxyHostDialog = EasyModal.create(({ hostId, clone, remove }: ShowProps &
 			section={PROXY_HOSTS}
 			main={<DetailsTab />}
 			cards={cards}
+			foldCards
 			initialValues={data && toFormValues(data)}
 			loadError={error}
 			onSubmit={save}

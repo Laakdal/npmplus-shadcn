@@ -22,7 +22,7 @@ export function FormCards({ children }: { children: ReactNode }) {
 export function FormCard({ title, summary, badge, hasError, open, onOpenChange, children }: Props) {
 	return (
 		<Collapsible open={open} onOpenChange={onOpenChange}>
-			<CollapsibleTrigger className="group flex h-11.5 w-full cursor-pointer items-center gap-3 bg-background py-3 pr-3 pl-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset dark:bg-card">
+			<CollapsibleTrigger className="group flex h-11.5 w-full cursor-pointer items-center gap-3 bg-card py-3 pr-3 pl-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
 				<span className="flex min-w-22 shrink-0 items-center gap-1.5 text-sm/[21px] font-medium whitespace-nowrap">
 					{title}
 					{hasError && (
@@ -50,7 +50,7 @@ export function FormCard({ title, summary, badge, hasError, open, onOpenChange, 
 				keepMounted
 				className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-out data-ending-style:h-0 data-starting-style:h-0"
 			>
-				<div className="space-y-4 p-4">{children}</div>
+				<div className="space-y-4 bg-fold p-4">{children}</div>
 			</CollapsibleContent>
 		</Collapsible>
 	);

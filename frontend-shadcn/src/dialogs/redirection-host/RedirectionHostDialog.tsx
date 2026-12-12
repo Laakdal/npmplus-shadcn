@@ -1,7 +1,7 @@
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { CertificateFields } from "src/components/form/CertificateFields";
 import { advancedChanges, tlsChanges } from "src/components/form/cardChanges";
-import { customized, type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
+import { type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
 import { AdvancedTab } from "src/dialogs/proxy-host/AdvancedTab";
 import { useRedirectionHost, useSetRedirectionHost } from "src/hooks";
 import { showObjectSuccess } from "src/lib/notify";
@@ -16,7 +16,7 @@ const cards: FormCardDef<RedirectionHostValues>[] = [
 		title: <T id="column.ssl" />,
 		summary: <T id="section.tls.summary" />,
 		fields: ["meta.propagationSeconds"],
-		badge: (values) => customized(tlsChanges(values)),
+		changes: tlsChanges,
 		content: <CertificateFields />,
 	},
 	{
@@ -24,7 +24,7 @@ const cards: FormCardDef<RedirectionHostValues>[] = [
 		title: <T id="domains.advanced" />,
 		summary: <T id="section.advanced.summary" />,
 		fields: [],
-		badge: (values) => customized(advancedChanges(values)),
+		changes: advancedChanges,
 		content: <AdvancedTab />,
 	},
 ];
@@ -45,6 +45,7 @@ const RedirectionHostDialog = EasyModal.create(({ hostId, remove }: { hostId: nu
 			section={REDIRECTION_HOSTS}
 			main={<DetailsTab />}
 			cards={cards}
+			foldCards
 			initialValues={data && toFormValues(data)}
 			loadError={error}
 			onSubmit={save}

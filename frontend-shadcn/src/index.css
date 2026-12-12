@@ -84,6 +84,7 @@
 	--card-foreground: #171717;
 	--popover: #ffffff;
 	--dialog: #ffffff;
+	--fold: #fafafa;
 	--popover-foreground: #171717;
 	--primary: #0a5cf5;
 	--primary-foreground: #ffffff;
@@ -102,7 +103,7 @@
 	--border: #e5e5e5;
 	--divider: var(--border);
 	--input: #8a8a8a;
-	--field: transparent;
+	--field: #ffffff;
 	--menu: var(--popover);
 	--menu-highlight: var(--accent);
 	--scrollbar: color-mix(in oklab, var(--foreground) 25%, transparent);
@@ -125,6 +126,7 @@
 	--card-foreground: #f5f5f5;
 	--popover: #0f0f0f;
 	--dialog: #060606;
+	--fold: #060606;
 	--popover-foreground: #f5f5f5;
 	--secondary: #171717;
 	--secondary-foreground: #f5f5f5;
@@ -166,6 +168,7 @@
 	--color-card-foreground: var(--card-foreground);
 	--color-popover: var(--popover);
 	--color-dialog: var(--dialog);
+	--color-fold: var(--fold);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
 	--color-primary-foreground: var(--primary-foreground);

@@ -1,4 +1,4 @@
-import { IconX } from "@tabler/icons-react";
+import { IconChevronDown, IconX } from "@tabler/icons-react";
 import { Formik, type FormikProps, type FormikValues, getIn } from "formik";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { FormCard, FormCards } from "src/components/form/FormCard";
@@ -15,12 +15,11 @@ import {
 	AlertDialogTitle,
 } from "src/components/ui/alert-dialog";
 import { Button } from "src/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "src/components/ui/collapsible";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "src/components/ui/dialog";
 import { Spinner } from "src/components/ui/spinner";
 import { intl, T } from "src/locale";
 import { MANAGE, type Section } from "src/modules/Permissions";
-
-export const customized = (count: number) => count > 0 && <T id="section.customized" data={{ count }} />;
 
 export interface FormCardDef<Values> {
 	id: string;
@@ -28,10 +27,16 @@ export interface FormCardDef<Values> {
 	summary: ReactNode;
 	/** Formik names in this card, so that it can open on and point out their errors. */
 	fields: string[];
-	/** What differs from a new item, or nothing while it uses the defaults. */
-	badge: (values: Values) => ReactNode;
+	/** How many settings differ from a new item. The badge says "N customized" unless `badge` says otherwise. */
+	changes: (values: Values) => number;
+	badge?: (count: number) => ReactNode;
 	content: ReactNode;
 }
+
+const badgeOf = <Values,>(card: FormCardDef<Values>, values: Values) => {
+	const count = card.changes(values);
+	return count > 0 && (card.badge ? card.badge(count) : <T id="section.customized" data={{ count }} />);
+};
 
 interface Props<Values> {
 	title: ReactNode;
@@ -39,6 +44,8 @@ interface Props<Values> {
 	/** Always shown, above the cards. */
 	main: ReactNode;
 	cards?: FormCardDef<Values>[];
+	/** Puts the cards under one "Additional settings" line that folds, as Cloudflare does for optional settings */
+	foldCards?: boolean;
 	/** More buttons beside Save, such as a test */
 	extraActions?: (formik: FormikProps<Values>) => ReactNode;
 	/** Leave undefined while loading. Later changes are ignored, so a refresh can't overwrite input. */
@@ -61,17 +68,58 @@ function ErrorMessage({ error }: { error: any }) {
 	);
 }
 
+function AdditionalSettings({
+	fold,
+	open,
+	onOpenChange,
+	total,
+	children,
+}: {
+	fold?: boolean;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	total: number;
+	children: ReactNode;
+}) {
+	if (!fold) return children;
+	return (
+		<Collapsible open={open} onOpenChange={onOpenChange} className="-mx-4.5 border-t px-4.5 pt-4">
+			<CollapsibleTrigger className="group flex cursor-pointer items-center gap-1 rounded-sm text-sm/[21px] font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+				<T id="section.additional" />
+				{total > 0 && (
+					<span>
+						(<T id="section.customized" data={{ count: total }} />)
+					</span>
+				)}
+				<IconChevronDown className="size-3 transition-[rotate] duration-200 ease-out group-data-panel-open:rotate-180" />
+			</CollapsibleTrigger>
+			<CollapsibleContent
+				keepMounted
+				className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-out data-ending-style:h-0 data-starting-style:h-0"
+			>
+				<p className="pt-1.5 pb-3 text-sm text-muted-foreground">
+					<T id="section.additional.description" />
+				</p>
+				{children}
+			</CollapsibleContent>
+		</Collapsible>
+	);
+}
+
 function FormBody<Values extends FormikValues>({
 	formik,
 	main,
 	cards,
 	section,
 	extraActions,
+	foldCards,
 }: Required<Pick<Props<Values>, "cards">> &
-	Pick<Props<Values>, "main" | "section" | "extraActions"> & { formik: FormikProps<Values> }) {
+	Pick<Props<Values>, "main" | "section" | "extraActions" | "foldCards"> & { formik: FormikProps<Values> }) {
 	const [open, setOpen] = useState(() =>
-		cards.filter((card) => card.badge(formik.initialValues)).map(({ id }) => id),
+		cards.filter((card) => card.changes(formik.initialValues) > 0).map(({ id }) => id),
 	);
+	const [cardsShown, setCardsShown] = useState(!foldCards || open.length > 0);
+	const total = cards.reduce((sum, card) => sum + card.changes(formik.values), 0);
 	const formRef = useRef<HTMLFormElement>(null);
 	const hasError = (fields: string[], errors: object, touched?: object) =>
 		fields.some((field) => getIn(errors, field) && (!touched || getIn(touched, field)));
@@ -84,7 +132,10 @@ function FormBody<Values extends FormikValues>({
 		await new Promise((resolve) => setTimeout(resolve));
 		const errors = await formik.validateForm();
 		const withErrors = cards.filter(({ fields }) => hasError(fields, errors)).map(({ id }) => id);
-		if (withErrors.length) setOpen((current) => [...new Set([...current, ...withErrors])]);
+		if (withErrors.length) {
+			setOpen((current) => [...new Set([...current, ...withErrors])]);
+			setCardsShown(true);
+		}
 		await formik.submitForm();
 		requestAnimationFrame(() =>
 			formRef.current?.querySelector("[aria-invalid=true]")?.scrollIntoView({ block: "center" }),
@@ -101,25 +152,34 @@ function FormBody<Values extends FormikValues>({
 				<div className="space-y-6 px-4.5 pt-1 pb-4.5">
 					<div className="space-y-5">{main}</div>
 					{cards.length > 0 && (
-						<FormCards>
-							{cards.map(({ id, title, summary, fields, badge, content }) => (
-								<FormCard
-									key={id}
-									title={title}
-									summary={summary}
-									badge={badge(formik.values)}
-									hasError={hasError(fields, formik.errors, formik.touched)}
-									open={open.includes(id)}
-									onOpenChange={(isOpen) =>
-										setOpen((current) =>
-											isOpen ? [...current, id] : current.filter((other) => other !== id),
-										)
-									}
-								>
-									{content}
-								</FormCard>
-							))}
-						</FormCards>
+						<AdditionalSettings
+							fold={foldCards}
+							open={cardsShown}
+							onOpenChange={setCardsShown}
+							total={total}
+						>
+							<FormCards>
+								{cards.map((card) => (
+									<FormCard
+										key={card.id}
+										title={card.title}
+										summary={card.summary}
+										badge={badgeOf(card, formik.values)}
+										hasError={hasError(card.fields, formik.errors, formik.touched)}
+										open={open.includes(card.id)}
+										onOpenChange={(isOpen) =>
+											setOpen((current) =>
+												isOpen
+													? [...current, card.id]
+													: current.filter((other) => other !== card.id),
+											)
+										}
+									>
+										{card.content}
+									</FormCard>
+								))}
+							</FormCards>
+						</AdditionalSettings>
 					)}
 				</div>
 			</div>
@@ -146,6 +206,7 @@ export function FormDialog<Values extends FormikValues>({
 	section,
 	main,
 	cards = [],
+	foldCards,
 	extraActions,
 	initialValues,
 	loadError,
@@ -206,6 +267,7 @@ export function FormDialog<Values extends FormikValues>({
 								cards={cards}
 								section={section}
 								extraActions={extraActions}
+								foldCards={foldCards}
 							/>
 						)}
 					</Formik>

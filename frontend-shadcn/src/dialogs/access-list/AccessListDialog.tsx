@@ -1,7 +1,7 @@
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { SwitchField } from "src/components/form/SwitchField";
 import { TextField } from "src/components/form/TextField";
-import { customized, type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
+import { type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
 import { useAccessList, useSetAccessList } from "src/hooks";
 import { showObjectSuccess } from "src/lib/notify";
 import { T } from "src/locale";
@@ -17,7 +17,8 @@ const cards: FormCardDef<AccessListValues>[] = [
 		title: <T id="column.authorizations" />,
 		summary: <T id="section.users.summary" />,
 		fields: ["items"],
-		badge: ({ items }) => items.length > 0 && <T id="access-list.auth-count" data={{ count: items.length }} />,
+		changes: ({ items }) => items.length,
+		badge: (count) => <T id="access-list.auth-count" data={{ count }} />,
 		content: <UsersFields />,
 	},
 	{
@@ -25,8 +26,8 @@ const cards: FormCardDef<AccessListValues>[] = [
 		title: <T id="column.rules" />,
 		summary: <T id="section.rules.summary" />,
 		fields: ["clients"],
-		badge: ({ clients }) =>
-			clients.length > 0 && <T id="access-list.access-count" data={{ count: clients.length }} />,
+		changes: ({ clients }) => clients.length,
+		badge: (count) => <T id="access-list.access-count" data={{ count }} />,
 		content: <RulesFields />,
 	},
 	{
@@ -34,7 +35,7 @@ const cards: FormCardDef<AccessListValues>[] = [
 		title: <T id="section.options" />,
 		summary: <T id="section.access-options.summary" />,
 		fields: [],
-		badge: ({ satisfyAny, passAuth }) => customized(Number(satisfyAny) + Number(passAuth)),
+		changes: ({ satisfyAny, passAuth }) => Number(satisfyAny) + Number(passAuth),
 		content: (
 			<div className="divide-y">
 				<SwitchField name="satisfyAny" label={<T id="access-list.satisfy-any" />} />

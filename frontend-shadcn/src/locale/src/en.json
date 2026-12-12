@@ -1040,6 +1040,12 @@
 	"streams.udp": {
 		"defaultMessage": "UDP"
 	},
+	"section.additional": {
+		"defaultMessage": "Additional settings"
+	},
+	"section.additional.description": {
+		"defaultMessage": "Change how NPMplus serves this host. The defaults work for most hosts."
+	},
 	"section.advanced.summary": {
 		"defaultMessage": "Custom nginx configuration"
 	},

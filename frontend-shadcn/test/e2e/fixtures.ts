@@ -158,17 +158,12 @@ export async function deleteAllStreams(api: APIRequestContext): Promise<void> {
 export async function createUser(api: APIRequestContext, permissions: Record<string, PermissionLevel>) {
 	const email = `user-${Date.now()}@example.com`;
 	const password = "test-password-456";
+	// The password is set after creating the user: NPMplus gives a user created with one the
+	// permissions row of its password's ID, which drifts once users are added without passwords.
 	const { id } = await json(
-		await api.post("/api/users", {
-			data: {
-				name: "Test User",
-				nickname: "Tester",
-				email,
-				roles: [],
-				auth: { type: "password", secret: password },
-			},
-		}),
+		await api.post("/api/users", { data: { name: "Test User", nickname: "Tester", email, roles: [] } }),
 	);
+	await json(await api.put(`/api/users/${id}/auth`, { data: { type: "password", secret: password } }));
 	await json(await api.put(`/api/users/${id}/permissions`, { data: { visibility: "all", ...permissions } }));
 	return { id: id as number, email, password };
 }

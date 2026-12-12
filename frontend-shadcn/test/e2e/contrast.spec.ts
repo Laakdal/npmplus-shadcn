@@ -1,0 +1,37 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+const edge = { light: "rgb(138, 138, 138)", dark: "rgb(107, 107, 107)" };
+
+async function useTheme(page: Page, theme: "light" | "dark") {
+	await page.addInitScript((value) => localStorage.setItem("npmplus-theme", value), theme);
+}
+
+async function openNew(page: Page) {
+	await page.goto("/nginx/proxy");
+	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();
+	return page.getByRole("dialog");
+}
+
+test("light mode uses Cloudflare's greys", async ({ page }) => {
+	await useTheme(page, "light");
+	await page.goto("/nginx/proxy");
+	await expect(page.locator("body")).toHaveCSS("background-color", "rgb(251, 251, 251)");
+	await expect(page.locator("body")).toHaveCSS("color", "rgb(23, 23, 23)");
+	await expect(page.getByRole("button", { name: "Add Proxy Host" }).first()).toHaveCSS(
+		"background-image",
+		/rgb\(42, 118, 240\) 0%, rgb\(0, 90, 235\) 100%/,
+	);
+});
+
+for (const theme of ["light", "dark"] as const) {
+	test(`${theme}: text box edges and off switches stand out at 3:1`, async ({ page }) => {
+		await useTheme(page, theme);
+		const dialog = await openNew(page);
+		await expect(dialog.getByLabel("Forward Port")).toHaveCSS("border-top-color", edge[theme]);
+		await expect(dialog.getByLabel("Scheme")).toHaveCSS("border-top-color", edge[theme]);
+		await dialog.getByRole("button", { name: "More options" }).click();
+		const off = dialog.locator('[role=switch][aria-checked="false"]').first();
+		await expect(off).toHaveCSS("background-color", edge[theme]);
+	});
+}

@@ -1,10 +1,10 @@
-import { IconCopy, IconDots, IconHelp, IconPlus, IconPower, IconTrash } from "@tabler/icons-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { IconHelp, IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { cn } from "cn";
-import { useState } from "react";
 import { deleteProxyHost, type ProxyHost, toggleProxyHost } from "src/api/backend";
 import { DataList } from "src/components/data-list/DataList";
+import { RowActions } from "src/components/data-list/ObjectActions";
+import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Loading } from "src/components/Loading";
@@ -12,22 +12,13 @@ import { PageHeader } from "src/components/layout/PageHeader";
 import { StatusDot } from "src/components/StatusDot";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "src/components/ui/dropdown-menu";
 import { useLocaleState } from "src/context";
-import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
-import { getDirectory, useProxyHosts, useUser } from "src/hooks";
-import { showError, showObjectSuccess, showObjectsSuccess } from "src/lib/notify";
+import { getDirectory, useProxyHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { domainParts } from "src/modules/DomainParts";
-import { hasPermission, MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
+import { MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
 
 const linkClass = "hover:underline underline-offset-4";
@@ -105,168 +96,18 @@ function Access({ host }: { host: ProxyHost }) {
 	return <span className={cn("whitespace-normal", hasLocationAccess && "font-semibold")}>{accessLabel(host)}</span>;
 }
 
-function RowActions({ host }: { host: ProxyHost }) {
-	const queryClient = useQueryClient();
-
-	const refresh = () => {
-		queryClient.invalidateQueries({ queryKey: ["proxy-hosts"] });
-		queryClient.invalidateQueries({ queryKey: ["proxy-host", host.id] });
-	};
-
-	const toggle = async () => {
-		try {
-			await toggleProxyHost(host.id, !host.enabled);
-			showObjectSuccess("proxy-host", host.enabled ? "disabled" : "enabled");
-		} catch (err) {
-			showError(intl.formatMessage({ id: err instanceof Error ? err.message : String(err) }));
-		}
-		refresh();
-	};
-
-	const confirmDelete = () =>
-		showConfirmDialog({
-			title: <T id="object.delete" tData={{ object: "proxy-host" }} />,
-			children: (
-				<>
-					<T id="object.delete.content" tData={{ object: "proxy-host" }} />
-					<p className="mt-2 font-medium text-foreground">{host.domainNames.join(", ")}</p>
-					<p>{destination(host)}</p>
-				</>
-			),
-			confirmLabel: <T id="action.delete" />,
-			onConfirm: async () => {
-				await deleteProxyHost(host.id);
-				showObjectSuccess("proxy-host", "deleted");
-				refresh();
-			},
-		});
-
-	return (
-		<div className="flex items-center justify-end gap-1">
-			<Button variant="ghost" onClick={() => showProxyHostDialog(host.id)}>
-				<T id="action.edit" />
-			</Button>
-			<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
-				<DropdownMenu>
-					<DropdownMenuTrigger
-						render={
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={intl.formatMessage({ id: "action.more" })}
-							/>
-						}
-					>
-						<IconDots />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" className="w-40">
-						<DropdownMenuItem onClick={() => showProxyHostDialog(host.id, true)}>
-							<IconCopy />
-							<T id="action.clone" />
-						</DropdownMenuItem>
-						<DropdownMenuItem onClick={toggle}>
-							<IconPower />
-							<T id={host.enabled ? "action.disable" : "action.enable"} />
-						</DropdownMenuItem>
-						<DropdownMenuSeparator />
-						<DropdownMenuItem variant="destructive" onClick={confirmDelete}>
-							<IconTrash />
-							<T id="action.delete" />
-						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
-			</HasPermission>
-		</div>
-	);
-}
-
-const countLabel = (count: number) => intl.formatMessage({ id: "proxy-hosts.count" }, { count });
-
-const errorText = (err: unknown) => intl.formatMessage({ id: err instanceof Error ? err.message : String(err) });
-
-type Action = "enabled" | "disabled" | "deleted";
-
-function BulkActions({ hosts, keep }: { hosts: ProxyHost[]; keep: (hosts: ProxyHost[]) => void }) {
-	const queryClient = useQueryClient();
-	const [busy, setBusy] = useState(false);
-	const toEnable = hosts.filter((host) => !host.enabled);
-	const toDisable = hosts.filter((host) => host.enabled);
-
-	/** One host at a time, because NPMplus reloads nginx after each change. */
-	const run = async (targets: ProxyHost[], call: (host: ProxyHost) => Promise<unknown>, action: Action) => {
-		const failed: ProxyHost[] = [];
-		let error: unknown;
-		for (const host of targets) {
-			try {
-				await call(host);
-			} catch (err) {
-				failed.push(host);
-				error ??= err;
-			}
-		}
-		const done = targets.length - failed.length;
-		if (done > 0) showObjectsSuccess("proxy-hosts.count", done, action);
-		keep(failed);
-		queryClient.invalidateQueries({ queryKey: ["proxy-hosts"] });
-		queryClient.invalidateQueries({ queryKey: ["proxy-host"] });
-		return { failed, error };
-	};
-
-	const toggle = async (targets: ProxyHost[], enabled: boolean) => {
-		setBusy(true);
-		const { error } = await run(
-			targets,
-			(host) => toggleProxyHost(host.id, enabled),
-			enabled ? "enabled" : "disabled",
-		);
-		if (error) showError(errorText(error));
-		setBusy(false);
-	};
-
-	const confirmDelete = () => {
-		let remaining = hosts;
-		showConfirmDialog({
-			title: <T id="object.delete" data={{ object: countLabel(hosts.length) }} />,
-			children: (
-				<>
-					<T id="object.delete-many.content" data={{ objects: countLabel(hosts.length) }} />
-					<ul className="mt-2 font-medium text-foreground">
-						{hosts.map((host) => (
-							<li key={host.id}>{host.domainNames.join(", ")}</li>
-						))}
-					</ul>
-				</>
-			),
-			confirmLabel: <T id="action.delete" />,
-			onConfirm: async () => {
-				const { failed, error } = await run(remaining, (host) => deleteProxyHost(host.id), "deleted");
-				remaining = failed;
-				if (error) throw error;
-			},
-		});
-	};
-
-	return (
-		<>
-			{toEnable.length > 0 && (
-				<Button variant="outline" disabled={busy} onClick={() => toggle(toEnable, true)}>
-					<IconPower data-icon="inline-start" />
-					<T id="action.enable-count" data={{ count: toEnable.length }} />
-				</Button>
-			)}
-			{toDisable.length > 0 && (
-				<Button variant="outline" disabled={busy} onClick={() => toggle(toDisable, false)}>
-					<IconPower data-icon="inline-start" />
-					<T id="action.disable-count" data={{ count: toDisable.length }} />
-				</Button>
-			)}
-			<Button variant="destructive" disabled={busy} onClick={confirmDelete}>
-				<IconTrash data-icon="inline-start" />
-				<T id="action.delete-count" data={{ count: hosts.length }} />
-			</Button>
-		</>
-	);
-}
+const proxyHosts: ObjectType<ProxyHost> = {
+	object: "proxy-host",
+	countKey: "proxy-hosts.count",
+	queryKeys: ["proxy-hosts", "proxy-host"],
+	section: PROXY_HOSTS,
+	name: (host) => host.domainNames.join(", "),
+	detail: destination,
+	toggle: (host, enabled) => toggleProxyHost(host.id, enabled),
+	remove: (host) => deleteProxyHost(host.id),
+	edit: (host) => showProxyHostDialog(host.id),
+	clone: (host) => showProxyHostDialog(host.id, true),
+};
 
 const column = createColumnHelper<ProxyHost>();
 const columns: ColumnDef<ProxyHost, any>[] = [
@@ -301,16 +142,6 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	column.accessor("createdOn", {
 		meta: { label: "column.created" },
 		cell: ({ row }) => <Created host={row.original} />,
-	}),
-	column.display({
-		id: "actions",
-		enableHiding: false,
-		header: () => (
-			<span className="sr-only">
-				<T id="column.actions" />
-			</span>
-		),
-		cell: ({ row }) => <RowActions host={row.original} />,
 	}),
 ];
 
@@ -350,7 +181,7 @@ function HostCard({ host }: { host: ProxyHost }) {
 						<Access host={host} />
 					</span>
 				</div>
-				<RowActions host={host} />
+				<RowActions type={proxyHosts} row={host} />
 			</div>
 		</div>
 	);
@@ -365,8 +196,6 @@ const searchValues = (host: ProxyHost) => [
 
 function ProxyHostList() {
 	const { data = [], isLoading, error } = useProxyHosts(["owner", "access_lists", "certificate"]);
-	const { data: user } = useUser("me");
-	const canManage = hasPermission(PROXY_HOSTS, MANAGE, user?.permissions, user?.roles);
 
 	if (isLoading) {
 		return <Loading />;
@@ -384,6 +213,7 @@ function ProxyHostList() {
 
 	return (
 		<DataList
+			type={proxyHosts}
 			data={data}
 			columns={columns}
 			groupBy={getDirectory}
@@ -403,16 +233,6 @@ function ProxyHostList() {
 						<T id="object.add" tData={{ object: "proxy-host" }} />
 					</Button>
 				</HasPermission>
-			}
-			selection={
-				canManage
-					? {
-							rowId: (host) => String(host.id),
-							rowLabel: (host) => host.domainNames.join(", "),
-							countLabel,
-							actions: (ticked, keep) => <BulkActions hosts={ticked} keep={keep} />,
-						}
-					: undefined
 			}
 			empty={
 				<EmptyState

@@ -1,0 +1,165 @@
+import { IconCopy, IconDots, IconPower, IconTrash } from "@tabler/icons-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { countLabel, type ListRow, type ObjectType, type Outcome, runner } from "src/components/data-list/objectType";
+import { HasPermission } from "src/components/HasPermission";
+import { Button } from "src/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "src/components/ui/dropdown-menu";
+import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
+import { showError, showObjectSuccess, showObjectsSuccess } from "src/lib/notify";
+import { intl, T } from "src/locale";
+import { MANAGE } from "src/modules/Permissions";
+
+type Action = "enabled" | "disabled" | "deleted";
+
+const errorText = (err: unknown) => intl.formatMessage({ id: err instanceof Error ? err.message : String(err) });
+
+/**
+ * Enable, disable and delete, for one row from its menu or for the ticked rows.
+ * With `ticked`, messages count the rows ("2 Proxy Hosts have been deleted") and rows that failed stay ticked.
+ */
+function useObjectActions<R extends ListRow>(type: ObjectType<R>, ticked?: { keep: (rows: R[]) => void }) {
+	const queryClient = useQueryClient();
+
+	const finish = (action: Action, { done, failed }: Outcome<R>) => {
+		if (done > 0) {
+			if (ticked) showObjectsSuccess(type.countKey, done, action);
+			else showObjectSuccess(type.object, action);
+		}
+		ticked?.keep(failed);
+		for (const key of type.queryKeys) queryClient.invalidateQueries({ queryKey: [key] });
+	};
+
+	const toggle = async (rows: R[], enabled: boolean) => {
+		const outcome = await runner(rows, (row) => type.toggle(row, enabled))();
+		finish(enabled ? "enabled" : "disabled", outcome);
+		if (outcome.error) showError(errorText(outcome.error));
+	};
+
+	const confirmDelete = (rows: R[]) => {
+		const run = runner(rows, type.remove);
+		const [row] = rows;
+		showConfirmDialog({
+			title: ticked ? (
+				<T id="object.delete" data={{ object: countLabel(type, rows.length) }} />
+			) : (
+				<T id="object.delete" tData={{ object: type.object }} />
+			),
+			children: ticked ? (
+				<>
+					<T id="object.delete-many.content" data={{ objects: countLabel(type, rows.length) }} />
+					<ul className="mt-2 font-medium text-foreground">
+						{rows.map((row) => (
+							<li key={row.id}>{type.name(row)}</li>
+						))}
+					</ul>
+				</>
+			) : (
+				<>
+					<T id="object.delete.content" tData={{ object: type.object }} />
+					<p className="mt-2 font-medium text-foreground">{type.name(row)}</p>
+					{type.detail && <p>{type.detail(row)}</p>}
+				</>
+			),
+			confirmLabel: <T id="action.delete" />,
+			onConfirm: async () => {
+				const outcome = await run();
+				finish("deleted", outcome);
+				if (outcome.error) throw outcome.error;
+			},
+		});
+	};
+
+	return { toggle, confirmDelete };
+}
+
+export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<R>; row: R }) {
+	const { toggle, confirmDelete } = useObjectActions(type);
+	return (
+		<div className="flex items-center justify-end gap-1">
+			<Button variant="ghost" onClick={() => type.edit(row)}>
+				<T id="action.edit" />
+			</Button>
+			<HasPermission section={type.section} permission={MANAGE} hideError>
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						render={
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={intl.formatMessage({ id: "action.more" })}
+							/>
+						}
+					>
+						<IconDots />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="w-40">
+						{type.clone && (
+							<DropdownMenuItem onClick={() => type.clone?.(row)}>
+								<IconCopy />
+								<T id="action.clone" />
+							</DropdownMenuItem>
+						)}
+						<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
+							<IconPower />
+							<T id={row.enabled ? "action.disable" : "action.enable"} />
+						</DropdownMenuItem>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
+							<IconTrash />
+							<T id="action.delete" />
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</HasPermission>
+		</div>
+	);
+}
+
+export function BulkActions<R extends ListRow>({
+	type,
+	rows,
+	keep,
+}: {
+	type: ObjectType<R>;
+	rows: R[];
+	keep: (rows: R[]) => void;
+}) {
+	const { toggle, confirmDelete } = useObjectActions(type, { keep });
+	const [busy, setBusy] = useState(false);
+	const toEnable = rows.filter((row) => !row.enabled);
+	const toDisable = rows.filter((row) => row.enabled);
+
+	const toggleAll = async (targets: R[], enabled: boolean) => {
+		setBusy(true);
+		await toggle(targets, enabled);
+		setBusy(false);
+	};
+
+	return (
+		<>
+			{toEnable.length > 0 && (
+				<Button variant="outline" disabled={busy} onClick={() => toggleAll(toEnable, true)}>
+					<IconPower data-icon="inline-start" />
+					<T id="action.enable-count" data={{ count: toEnable.length }} />
+				</Button>
+			)}
+			{toDisable.length > 0 && (
+				<Button variant="outline" disabled={busy} onClick={() => toggleAll(toDisable, false)}>
+					<IconPower data-icon="inline-start" />
+					<T id="action.disable-count" data={{ count: toDisable.length }} />
+				</Button>
+			)}
+			<Button variant="destructive" disabled={busy} onClick={() => confirmDelete(rows)}>
+				<IconTrash data-icon="inline-start" />
+				<T id="action.delete-count" data={{ count: rows.length }} />
+			</Button>
+		</>
+	);
+}

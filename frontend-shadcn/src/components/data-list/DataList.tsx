@@ -2,6 +2,7 @@ import { IconChevronDown, IconChevronUp, IconSearch, IconSelector } from "@table
 import {
 	type CellContext,
 	type ColumnDef,
+	type DisplayColumnDef,
 	type FilterFn,
 	flexRender,
 	getCoreRowModel,
@@ -20,27 +21,21 @@ import { cn } from "cn";
 import { Fragment, type ReactNode, useState } from "react";
 import { DisplayOptions } from "src/components/data-list/DisplayOptions";
 import { readHiddenColumns } from "src/components/data-list/hiddenColumns";
+import { BulkActions, RowActions } from "src/components/data-list/ObjectActions";
+import { countLabel, type ListRow, type ObjectType } from "src/components/data-list/objectType";
 import { Button } from "src/components/ui/button";
 import { Checkbox } from "src/components/ui/checkbox";
 import { Empty, EmptyTitle } from "src/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "src/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "src/components/ui/table";
+import { useUser } from "src/hooks";
 import { useIsMobile } from "src/hooks/use-mobile";
 import { intl, T } from "src/locale";
-
-/** Tick boxes for acting on several rows at once. Desktop only: phone cards have none. */
-export interface Selection<T> {
-	/** Stays the same when the list reloads, so a tick stays on its row */
-	rowId: (row: T) => string;
-	/** Names a row's tick box for screen readers */
-	rowLabel: (row: T) => string;
-	/** Names a number of rows, such as "9 Proxy Hosts" */
-	countLabel: (count: number) => string;
-	/** Buttons for the ticked rows. `keep` leaves only the given rows ticked, so `keep([])` clears. */
-	actions: (rows: T[], keep: (rows: T[]) => void) => ReactNode;
-}
+import { hasPermission, MANAGE } from "src/modules/Permissions";
 
 interface Props<T> {
+	/** Drives the row menu and, for users who may manage it, tick boxes and bulk actions on the desktop table */
+	type: ObjectType<T>;
 	data: T[];
 	columns: ColumnDef<T, any>[];
 	groupBy?: (row: T) => string;
@@ -52,7 +47,6 @@ interface Props<T> {
 	summary?: ReactNode;
 	/** Names the list for screen readers */
 	caption: string;
-	selection?: Selection<T>;
 	/** The texts the search box looks in. Without it there is no search box. */
 	searchValues?: (row: T) => string[];
 	actions?: ReactNode;
@@ -66,7 +60,10 @@ declare module "@tanstack/react-table" {
 		label?: string;
 		/** Classes for the column's heading and cells */
 		className?: string;
-		selection?: Selection<TData>;
+	}
+
+	interface TableMeta<TData extends RowData> {
+		type?: ObjectType<TData>;
 	}
 }
 
@@ -79,15 +76,13 @@ const defaultColumn = { header: ColumnLabel };
 const labelled = <TData,>(column: ColumnDef<TData, any>): ColumnDef<TData, any> =>
 	column.meta?.label ? column : { ...column, enableHiding: false };
 
-function SelectAllBox<T>({ table, column }: HeaderContext<T, unknown>) {
+function SelectAllBox<T>({ table }: HeaderContext<T, unknown>) {
 	const count = table.getFilteredRowModel().rows.length;
 	const all = table.getIsAllRowsSelected();
+	const type = table.options.meta?.type;
 	return (
 		<Checkbox
-			aria-label={intl.formatMessage(
-				{ id: "list.select-all" },
-				{ objects: column.columnDef.meta?.selection?.countLabel(count) },
-			)}
+			aria-label={intl.formatMessage({ id: "list.select-all" }, { objects: type && countLabel(type, count) })}
 			checked={all}
 			indeterminate={!all && table.getFilteredSelectedRowModel().rows.length > 0}
 			onCheckedChange={(checked) => table.toggleAllRowsSelected(checked)}
@@ -95,12 +90,12 @@ function SelectAllBox<T>({ table, column }: HeaderContext<T, unknown>) {
 	);
 }
 
-function SelectRowBox<T>({ row, column }: CellContext<T, unknown>) {
+function SelectRowBox<T>({ row, table }: CellContext<T, unknown>) {
 	return (
 		<Checkbox
 			aria-label={intl.formatMessage(
 				{ id: "list.select-row" },
-				{ name: column.columnDef.meta?.selection?.rowLabel(row.original) },
+				{ name: table.options.meta?.type?.name(row.original) },
 			)}
 			checked={row.getIsSelected()}
 			onCheckedChange={(checked) => row.toggleSelected(checked)}
@@ -108,14 +103,34 @@ function SelectRowBox<T>({ row, column }: CellContext<T, unknown>) {
 	);
 }
 
-const selectColumn = <T,>(selection: Selection<T>): ColumnDef<T, any> => ({
+const selectColumn: DisplayColumnDef<any, any> = {
 	id: "select",
 	enableSorting: false,
 	enableHiding: false,
-	meta: { selection, className: "w-11 px-3.5 after:hidden" },
+	meta: { className: "w-11 px-3.5 after:hidden" },
 	header: SelectAllBox,
 	cell: SelectRowBox,
-});
+};
+
+function ActionsLabel() {
+	return (
+		<span className="sr-only">
+			<T id="column.actions" />
+		</span>
+	);
+}
+
+function RowActionsCell<T extends ListRow>({ row, table }: CellContext<T, unknown>) {
+	const type = table.options.meta?.type;
+	return type && <RowActions type={type} row={row.original} />;
+}
+
+const actionsColumn: DisplayColumnDef<any, any> = {
+	id: "actions",
+	enableHiding: false,
+	header: ActionsLabel,
+	cell: RowActionsCell,
+};
 
 const matchesSearch =
 	<T,>(searchValues?: (row: T) => string[]): FilterFn<T> =>
@@ -162,7 +177,8 @@ function ColumnHeader<T>({ header }: { header: Header<T, unknown> }) {
 	);
 }
 
-export function DataList<T>({
+export function DataList<T extends ListRow>({
+	type,
 	data,
 	columns,
 	groupBy,
@@ -171,13 +187,13 @@ export function DataList<T>({
 	empty,
 	summary,
 	caption,
-	selection: selectionProp,
 	searchValues,
 	actions,
 	columnsKey,
 }: Props<T>) {
 	const isMobile = useIsMobile();
-	const selection = isMobile ? undefined : selectionProp;
+	const { data: user } = useUser("me");
+	const selectable = !isMobile && hasPermission(type.section, MANAGE, user?.permissions, user?.roles);
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 	const [search, setSearch] = useState("");
@@ -187,8 +203,9 @@ export function DataList<T>({
 	);
 	const table = useReactTable<T>({
 		data,
-		columns: selection ? [selectColumn(selection), ...listColumns] : listColumns,
+		columns: [...(selectable ? [selectColumn] : []), ...listColumns, actionsColumn],
 		defaultColumn,
+		meta: { type },
 		state: { sorting, rowSelection, columnVisibility, globalFilter: search },
 		onSortingChange: setSorting,
 		onColumnVisibilityChange: (updater) => {
@@ -199,9 +216,9 @@ export function DataList<T>({
 				localStorage.setItem(columnsKey, JSON.stringify(hidden));
 			}
 		},
-		enableRowSelection: !!selection,
+		enableRowSelection: selectable,
 		onRowSelectionChange: setRowSelection,
-		getRowId: selection && ((row) => selection.rowId(row)),
+		getRowId: (row) => String(row.id),
 		globalFilterFn: matchesSearch(searchValues),
 		getColumnCanGlobalFilter: () => true,
 		getCoreRowModel: getCoreRowModel(),
@@ -259,9 +276,9 @@ export function DataList<T>({
 			{summary}
 		</p>
 	);
-	const ticked = selection ? table.getFilteredSelectedRowModel().rows.map((row) => row.original) : [];
-	const keep = (rows: T[]) => setRowSelection(Object.fromEntries(rows.map((row) => [selection?.rowId(row), true])));
-	const selectionBar = selection && ticked.length > 0 && (
+	const ticked = selectable ? table.getFilteredSelectedRowModel().rows.map((row) => row.original) : [];
+	const keep = (kept: T[]) => setRowSelection(Object.fromEntries(kept.map((row) => [String(row.id), true])));
+	const selectionBar = ticked.length > 0 && (
 		<div className="flex flex-wrap items-center justify-between gap-3 px-1">
 			<div className="flex items-center gap-3">
 				<p className="text-sm/[21px]">
@@ -272,11 +289,13 @@ export function DataList<T>({
 				</Button>
 				{ticked.length < rows.length && (
 					<Button variant="ghost" onClick={() => table.toggleAllRowsSelected(true)}>
-						<T id="list.select-all" data={{ objects: selection.countLabel(rows.length) }} />
+						<T id="list.select-all" data={{ objects: countLabel(type, rows.length) }} />
 					</Button>
 				)}
 			</div>
-			<div className="flex items-center gap-2">{selection.actions(ticked, keep)}</div>
+			<div className="flex items-center gap-2">
+				<BulkActions type={type} rows={ticked} keep={keep} />
+			</div>
 		</div>
 	);
 	const footer = (

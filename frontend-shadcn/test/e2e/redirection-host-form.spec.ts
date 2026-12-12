@@ -104,6 +104,17 @@ test("the forward domain is required, and its tab is marked", async ({ page, api
 	expect(await listRedirectionHosts(api)).toHaveLength(0);
 });
 
+test("a refused new host keeps the popup, the input and the reason", async ({ page, api }) => {
+	await createRedirectionHost(api);
+	const dialog = await openNew(page);
+	await dialog.getByLabel("Domain Names").fill("app.old.example.com");
+	await dialog.getByLabel("Forward Domain").fill("target.example.com");
+	await save(dialog);
+	await expect(dialog.getByRole("alert")).toContainText("app.old.example.com is already in use");
+	await expect(dialog.getByLabel("Forward Domain")).toHaveValue("target.example.com");
+	await expect(dialog.getByRole("button", { name: "Save" })).toBeEnabled();
+});
+
 test("edit shows what was saved", async ({ page, api }) => {
 	await createRedirectionHost(api, { forward_http_code: 302, preserve_path: true, meta: { directory: "Media" } });
 	const dialog = await openEdit(page);

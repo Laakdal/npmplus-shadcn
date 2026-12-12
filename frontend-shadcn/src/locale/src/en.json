@@ -392,6 +392,12 @@
 	"dead-hosts.count": {
 		"defaultMessage": "{count} {count, plural, one {404 Host} other {404 Hosts}}"
 	},
+	"dead-hosts.description": {
+		"defaultMessage": "Answer requests for your domains with a Not Found page."
+	},
+	"dead-hosts.summary": {
+		"defaultMessage": "You have <b>{count}</b> {count, plural, one {404 Host} other {404 Hosts}}"
+	},
 	"disabled": {
 		"defaultMessage": "Disabled"
 	},

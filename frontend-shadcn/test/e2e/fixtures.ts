@@ -103,6 +103,25 @@ export async function deleteAllRedirectionHosts(api: APIRequestContext): Promise
 	}
 }
 
+/** 404 host specs use domains under gone.example.com, which no other host spec uses, so they never clash. */
+export async function createDeadHost(
+	api: APIRequestContext,
+	overrides: Partial<ApiProxyHost> = {},
+): Promise<ApiProxyHost> {
+	const data = { domain_names: ["app.gone.example.com"], ...overrides };
+	return json(await api.post("/api/nginx/dead-hosts", { data }));
+}
+
+export async function listDeadHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
+	return json(await api.get("/api/nginx/dead-hosts"));
+}
+
+export async function deleteAllDeadHosts(api: APIRequestContext): Promise<void> {
+	for (const host of await listDeadHosts(api)) {
+		await json(await api.delete(`/api/nginx/dead-hosts/${host.id}`));
+	}
+}
+
 export async function createUser(api: APIRequestContext, permissions: Record<string, PermissionLevel>) {
 	const email = `user-${Date.now()}@example.com`;
 	const password = "test-password-456";

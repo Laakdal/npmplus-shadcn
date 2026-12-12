@@ -106,10 +106,14 @@ test("an mTLS certificate named by a host's client check counts as in use", asyn
 	});
 	await page.goto("/certificates");
 	await expect(row(page, mtls.id)).toContainText(/In Use\s*\(1\)/);
-	await expect(row(page, mtls.id).getByRole("button", { name: "More actions" })).toHaveAttribute(
-		"aria-disabled",
-		"true",
+	const locked = row(page, mtls.id).getByRole("button", { name: "More actions" });
+	await expect(locked).toHaveAttribute("aria-disabled", "true");
+	await locked.hover();
+	await expect(page.locator("[data-slot=tooltip-content]")).toHaveText(
+		"Can't be deleted while in use. Give the hosts that use it another certificate first.",
 	);
+	await locked.click({ force: true });
+	await expect(page.getByRole("menu")).toHaveCount(0);
 });
 
 test("Let's Encrypt rows: HTTP can be tested, renewed, downloaded and deleted; DNS can't be tested; neither edited", async ({

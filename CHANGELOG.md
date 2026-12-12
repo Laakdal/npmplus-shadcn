@@ -25,6 +25,7 @@ Built on NPMplus `2026-12-09-r2`.
 - New Redirection Hosts page, built like Proxy Hosts: search, groups, status with the nginx error, tick boxes, display options, enable, disable, delete and help.
 - New redirection host popup for adding and editing, with the same fields as before and the same saved data, except one fix: a new host left on "keep" really keeps the visitor's scheme. The original saves "auto", which sends visitors to an `auto://` address, and opening and saving such a host here repairs it.
 - Quick search also finds redirection hosts by their domain or destination.
+- New Certificates page: search, the provider, the expiry date in red once it has passed, and which hosts use each certificate. Add one from Let's Encrypt by HTTP (with a reachability test) or DNS, or upload your own or an mTLS CA. Let's Encrypt certificates can be tested, renewed and downloaded; uploaded ones can get new files; a certificate can be deleted once nothing uses it.
 - New 404 Hosts page, built like Redirection Hosts: search, groups, status with the nginx error, tick boxes, display options, enable, disable, delete and help.
 - New 404 host popup for adding and editing, with the same fields as before and the same saved data.
 - Quick search also finds 404 hosts by their domain.

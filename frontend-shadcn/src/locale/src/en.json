@@ -218,14 +218,26 @@
 	"certificate.renew": {
 		"defaultMessage": "Renew Certificate"
 	},
+	"certificate.renewing": {
+		"defaultMessage": "Renewing the certificate. This can take a minute…"
+	},
 	"certificates": {
 		"defaultMessage": "Certificates"
+	},
+	"certificates.count": {
+		"defaultMessage": "{count} {count, plural, one {Certificate} other {Certificates}}"
 	},
 	"certificates.custom": {
 		"defaultMessage": "Custom Certificate"
 	},
 	"certificates.custom.warning": {
 		"defaultMessage": "Key files protected with a passphrase are not supported."
+	},
+	"certificates.summary": {
+		"defaultMessage": "You have <b>{count}</b> {count, plural, one {certificate} other {certificates}}"
+	},
+	"certificates.description": {
+		"defaultMessage": "Certificates that let your hosts answer over HTTPS: free ones from Let's Encrypt, or your own."
 	},
 	"certificates.dns.credentials": {
 		"defaultMessage": "Credentials File Content"

@@ -7,6 +7,7 @@ import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
+import { Created, certificateLabel, Domains, linkClass, NginxError } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
 import { PageHeader } from "src/components/layout/PageHeader";
 import { StatusDot } from "src/components/StatusDot";
@@ -17,65 +18,13 @@ import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { getDirectory, useProxyHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
-import { domainParts } from "src/modules/DomainParts";
 import { MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
-
-const linkClass = "hover:underline underline-offset-4";
-
-const certificateLabel = ({ certificate }: ProxyHost) => {
-	if (!certificate) return "no-tls";
-	const labels: Record<string, string> = { letsencrypt: "lets-encrypt", other: "certificates.custom" };
-	return labels[certificate.provider] ?? certificate.provider;
-};
 
 const accessLabel = ({ accessLists, npmplusAccessListType }: ProxyHost) =>
 	accessLists?.length === 1
 		? accessLists[0].name
 		: intl.formatMessage({ id: npmplusAccessListType === "custom" ? "access-list.custom" : "access-list.public" });
-
-function DomainName({ domain }: { domain: string }) {
-	const [subdomain, mainDomain] = domainParts(domain);
-	return (
-		<>
-			<span>{subdomain}</span>
-			{mainDomain && <span className="text-muted-foreground">{mainDomain}</span>}
-		</>
-	);
-}
-
-function Domains({ host }: { host: ProxyHost }) {
-	return (
-		<div className="flex flex-wrap gap-x-3 whitespace-normal">
-			{host.domainNames.map((domain) =>
-				domain.includes("*") ? (
-					<span key={domain} className="break-all">
-						<DomainName domain={domain} />
-					</span>
-				) : (
-					<a
-						key={domain}
-						href={`http://${domain}`}
-						target="_blank"
-						rel="noopener"
-						className={cn(linkClass, "break-all")}
-					>
-						<DomainName domain={domain} />
-					</a>
-				),
-			)}
-		</div>
-	);
-}
-
-function Created({ host }: { host: ProxyHost }) {
-	const { locale } = useLocaleState();
-	return (
-		<span className="whitespace-normal text-muted-foreground xl:whitespace-nowrap">
-			{formatDateTime(host.createdOn, locale)}
-		</span>
-	);
-}
 
 function Destination({ host }: { host: ProxyHost }) {
 	const url = destination(host);
@@ -144,18 +93,6 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 		cell: ({ row }) => <Created host={row.original} />,
 	}),
 ];
-
-function NginxError({ error }: { error: string }) {
-	const [first, ...rest] = error.trim().split("\n");
-	return (
-		<details className="group font-mono text-xs text-destructive">
-			<summary className="cursor-pointer list-none truncate rounded-sm outline-none group-open:wrap-anywhere group-open:whitespace-normal focus-visible:ring-3 focus-visible:ring-ring/50">
-				{first}
-			</summary>
-			<p className="wrap-anywhere whitespace-pre-wrap">{rest.join("\n")}</p>
-		</details>
-	);
-}
 
 function HostCard({ host }: { host: ProxyHost }) {
 	const { locale } = useLocaleState();

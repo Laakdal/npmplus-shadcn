@@ -192,3 +192,34 @@ test("table card: the count in a page-coloured band on top, the table in #0f0f0f
 	await expect(footer).toHaveCSS("border-top-color", cf.edge);
 	await expect(footer.getByText("Showing 1-1 of 1")).toHaveCSS("font-size", "13px");
 });
+
+test("tick boxes: 16px, #0f0f0f with a #262626 ring; ticked: light fill, 12px dark tick, #262626 row", async ({
+	page,
+}) => {
+	const tick = page.getByRole("checkbox", { name: "Select app.example.com" });
+	const table = await box(page.locator("[data-slot=data-list-table]"));
+	const off = await box(tick);
+	expect(off?.height).toBe(16);
+	expect((off?.x ?? 0) - (table?.x ?? 0)).toBe(14);
+	await expect(tick).toHaveCSS("border-radius", "4px");
+	await expect(tick).toHaveCSS("background-color", cf.card);
+	await expect(tick).toHaveCSS("box-shadow", /rgb\(38, 38, 38\) 0px 0px 0px 1px/);
+	await tick.click();
+	await expect(tick).toHaveCSS("background-color", cf.text);
+	await expect(tick).toHaveCSS("box-shadow", /rgb\(245, 245, 245\) 0px 0px 0px 1px/);
+	const icon = tick.locator("svg:visible");
+	expect(await icon.boundingBox()).toMatchObject({ width: 12, height: 12 });
+	await expect(icon).toHaveCSS("color", cf.page);
+	await expect(page.getByRole("row", { name: /app\.example\.com/ })).toHaveCSS("background-color", cf.line);
+});
+
+test("tick boxes: the select-all box shows a dash while only some rows are ticked", async ({ page, api }) => {
+	await createProxyHost(api, { domain_names: ["b.example.com"] });
+	await page.reload();
+	await page.getByRole("checkbox", { name: "Select app.example.com" }).click();
+	const all = page.getByRole("checkbox", { name: "Select all 2 Proxy Hosts" });
+	await expect(all).toHaveCSS("background-color", cf.text);
+	await expect(all.locator("svg:visible")).toHaveAttribute("class", /tabler-icon-minus/);
+	await all.click();
+	await expect(all.locator("svg:visible")).toHaveAttribute("class", /tabler-icon-check/);
+});

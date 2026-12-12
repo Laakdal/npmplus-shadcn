@@ -38,6 +38,8 @@ Built on NPMplus `2026-12-09-r2`.
 - New Users page: search, tick boxes, display options, enable, disable, delete, set password and sign in as. Your own row can only be edited, so you can't lock yourself out.
 - New user popup for adding and editing, with the same fields as before and a Permissions card, saving the same data.
 - Quick search also finds users by name, nickname or email.
+- The account menu edits your profile, changes your password and sets up two-factor sign-in with a QR code, backup codes and a way to turn it off.
+- First-run setup: a new install asks for the admin's name, email and password, then signs in.
 - New Audit Logs page for admins: every change, who made it and when, with search, display options and a popup that shows the saved details.
 - New Settings page for admins: choose what NPMplus shows for addresses it has no host for (the congratulations page, a 404 page, no response, a redirect or your own HTML), saved the same way as before.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.

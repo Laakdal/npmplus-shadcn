@@ -932,6 +932,12 @@
 	"setup.title": {
 		"defaultMessage": "Welcome!"
 	},
+	"sidebar.collapse": {
+		"defaultMessage": "Collapse sidebar"
+	},
+	"sidebar.expand": {
+		"defaultMessage": "Expand sidebar"
+	},
 	"sign-in": {
 		"defaultMessage": "Sign in"
 	},

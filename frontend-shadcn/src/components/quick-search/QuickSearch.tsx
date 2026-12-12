@@ -3,11 +3,12 @@ import { IconArrowRight, IconSearch } from "@tabler/icons-react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "src/components/ui/dialog";
 import { useSidebar } from "src/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "src/components/ui/tooltip";
 import { intl, T } from "src/locale";
 import { groupItems, type QuickSearchItem, useQuickSearchItems } from "./useQuickSearchItems";
 
 const triggerClass =
-	"flex h-8 w-full items-center gap-2 rounded-lg bg-card px-3 text-[13px] tracking-[-0.01em] text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+	"flex h-8 w-full items-center gap-2 rounded-lg bg-card px-3 text-[13px] tracking-[-0.01em] text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:size-8.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0";
 const popupClass =
 	"top-[10vh] w-full max-w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden rounded-lg p-0 ring-border sm:max-w-168";
 const inputRowClass = "flex h-[47px] items-center gap-3 border-b border-divider px-4";
@@ -28,9 +29,9 @@ const matches = (item: QuickSearchItem, query: string) => item.text.includes(que
 
 export function QuickSearchTrigger() {
 	const open = useContext(OpenQuickSearch);
-	const { setOpenMobile } = useSidebar();
+	const { setOpenMobile, state, isMobile } = useSidebar();
 	const label = intl.formatMessage({ id: "quick-search" });
-	return (
+	const button = (
 		<button
 			type="button"
 			aria-label={label}
@@ -41,11 +42,22 @@ export function QuickSearchTrigger() {
 			}}
 		>
 			<IconSearch className="size-4 shrink-0 text-muted-foreground" />
-			<span className="truncate">{label}</span>
-			<kbd aria-hidden className="ml-auto font-sans text-xs text-muted-foreground">
+			<span className="truncate group-data-[collapsible=icon]:hidden">{label}</span>
+			<kbd
+				aria-hidden
+				className="ml-auto font-sans text-xs text-muted-foreground group-data-[collapsible=icon]:hidden"
+			>
 				{isMac ? "⌘K" : "Ctrl K"}
 			</kbd>
 		</button>
+	);
+	return (
+		<Tooltip>
+			<TooltipTrigger render={button} />
+			<TooltipContent side="right" hidden={state !== "collapsed" || isMobile}>
+				{label}
+			</TooltipContent>
+		</Tooltip>
 	);
 }
 

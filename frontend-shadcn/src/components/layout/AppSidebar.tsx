@@ -1,11 +1,18 @@
 import { IconChevronRight } from "@tabler/icons-react";
-import { NavLink, useMatch } from "react-router-dom";
+import { NavLink, useLocation, useMatch } from "react-router-dom";
 import { HasPermission } from "src/components/HasPermission";
 import { QuickSearchTrigger } from "src/components/quick-search/QuickSearch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "src/components/ui/collapsible";
 import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "src/components/ui/dropdown-menu";
+import {
 	Sidebar,
 	SidebarContent,
+	SidebarFooter,
 	SidebarHeader,
 	SidebarMenu,
 	SidebarMenuButton,
@@ -13,6 +20,7 @@ import {
 	SidebarMenuSub,
 	SidebarMenuSubButton,
 	SidebarMenuSubItem,
+	SidebarTrigger,
 	useSidebar,
 } from "src/components/ui/sidebar";
 import { intl, T } from "src/locale";
@@ -22,8 +30,9 @@ import { type NavItem, navigation } from "./navigation";
 
 // Names too long for one line, as in some languages, wrap instead of being cut off.
 const row =
-	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-tight [&>span:last-child]:whitespace-normal";
+	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-tight group-data-[collapsible=icon]:size-8.5! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! [&>span:last-child]:whitespace-normal";
 const icon = "text-sidebar-foreground/50";
+const label = "group-data-[collapsible=icon]:sr-only";
 
 function useNavLink(to = "/") {
 	const { setOpenMobile } = useSidebar();
@@ -38,9 +47,11 @@ function PageItem({ item }: { item: NavItem }) {
 	const link = useNavLink(item.to);
 	return (
 		<SidebarMenuItem>
-			<SidebarMenuButton {...link} className={row}>
+			<SidebarMenuButton {...link} className={row} tooltip={intl.formatMessage({ id: item.label })}>
 				{item.icon && <item.icon className={icon} />}
-				<T id={item.label} />
+				<span className={label}>
+					<T id={item.label} />
+				</span>
 			</SidebarMenuButton>
 		</SidebarMenuItem>
 	);
@@ -57,7 +68,35 @@ function SubPageItem({ item }: { item: NavItem }) {
 	);
 }
 
+function CollapsedGroupItem({ item }: { item: NavItem }) {
+	const { pathname } = useLocation();
+	const isActive = item.items?.some((child) => child.to === pathname);
+	return (
+		<SidebarMenuItem>
+			<DropdownMenu>
+				<DropdownMenuTrigger render={<SidebarMenuButton isActive={isActive} />} className={row}>
+					{item.icon && <item.icon className={icon} />}
+					<span className={label}>
+						<T id={item.label} />
+					</span>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent side="right" align="start" sideOffset={12} className="w-auto min-w-44">
+					{item.items?.map((child) => (
+						<HasPermission key={child.label} section={child.section} permission={VIEW} hideError>
+							<DropdownMenuItem render={<NavLink to={child.to ?? "/"} />}>
+								<T id={child.label} />
+							</DropdownMenuItem>
+						</HasPermission>
+					))}
+				</DropdownMenuContent>
+			</DropdownMenu>
+		</SidebarMenuItem>
+	);
+}
+
 function GroupItem({ item }: { item: NavItem }) {
+	const { state, isMobile } = useSidebar();
+	if (state === "collapsed" && !isMobile) return <CollapsedGroupItem item={item} />;
 	return (
 		<Collapsible defaultOpen render={<SidebarMenuItem />}>
 			<CollapsibleTrigger render={<SidebarMenuButton />} className={`group/trigger ${row}`}>
@@ -78,18 +117,32 @@ function GroupItem({ item }: { item: NavItem }) {
 	);
 }
 
-export function AppSidebar() {
-	const { setOpenMobile } = useSidebar();
+function CollapseButton() {
+	const { state } = useSidebar();
+	const name = intl.formatMessage({ id: state === "collapsed" ? "sidebar.expand" : "sidebar.collapse" });
 	return (
-		<Sidebar>
-			<SidebarHeader className="h-(--header-height) justify-center border-b px-4">
+		<SidebarTrigger
+			aria-label={name}
+			className="size-8.5 rounded-lg text-muted-foreground hover:bg-sidebar-accent [&_svg]:size-4.5"
+		/>
+	);
+}
+
+export function AppSidebar() {
+	const { setOpenMobile, isMobile } = useSidebar();
+	return (
+		<Sidebar collapsible="icon">
+			<SidebarHeader className="h-(--header-height) justify-center border-b px-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
 				<Brand onClick={() => setOpenMobile(false)} />
 			</SidebarHeader>
 			<SidebarContent>
-				<div className="px-4 pt-[13px]">
+				<div className="px-4 pt-[13px] group-data-[collapsible=icon]:px-[11px]">
 					<QuickSearchTrigger />
 				</div>
-				<nav aria-label={intl.formatMessage({ id: "menu" })} className="px-3.5 pt-3 pb-2">
+				<nav
+					aria-label={intl.formatMessage({ id: "menu" })}
+					className="px-3.5 pt-3 pb-2 group-data-[collapsible=icon]:px-[11px]"
+				>
 					<SidebarMenu className="gap-px">
 						{navigation.map((item) => (
 							<HasPermission key={item.label} section={item.section} permission={VIEW} hideError>
@@ -99,6 +152,11 @@ export function AppSidebar() {
 					</SidebarMenu>
 				</nav>
 			</SidebarContent>
+			{!isMobile && (
+				<SidebarFooter className="h-12 flex-row items-center gap-0 border-t border-sidebar-border p-0 px-4 group-data-[collapsible=icon]:px-[11px]">
+					<CollapseButton />
+				</SidebarFooter>
+			)}
 		</Sidebar>
 	);
 }

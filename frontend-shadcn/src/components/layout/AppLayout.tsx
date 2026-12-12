@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { QuickSearchProvider } from "src/components/quick-search/QuickSearch";
 import { SidebarProvider, SidebarTrigger } from "src/components/ui/sidebar";
@@ -10,12 +10,32 @@ import { LanguageMenu } from "./LanguageMenu";
 import { ThemeButton } from "./ThemeButton";
 import { UserMenu } from "./UserMenu";
 
-// Desktop has no button to bring the sidebar back, so shadcn's Ctrl+B must not hide it.
-const keepOpen = () => {};
+const STORAGE_KEY = "npmplus-sidebar";
+
+const readOpen = () => localStorage.getItem(STORAGE_KEY) !== "collapsed";
+
+const SIDEBAR_SIZES = { "--sidebar-width": "260px", "--sidebar-width-icon": "56px" } as CSSProperties;
+
+// Ctrl+B is Firefox's bookmarks sidebar and moves the cursor back on a Mac, so shadcn's shortcut must not see it.
+const hideShortcutFromSidebar = (event: KeyboardEvent) => {
+	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "b") event.stopImmediatePropagation();
+};
 
 export function AppLayout() {
+	const [open, setOpen] = useState(readOpen);
+
+	useEffect(() => {
+		window.addEventListener("keydown", hideShortcutFromSidebar, true);
+		return () => window.removeEventListener("keydown", hideShortcutFromSidebar, true);
+	}, []);
+
+	const remember = (next: boolean) => {
+		setOpen(next);
+		localStorage.setItem(STORAGE_KEY, next ? "open" : "collapsed");
+	};
+
 	return (
-		<SidebarProvider open onOpenChange={keepOpen} style={{ "--sidebar-width": "260px" } as CSSProperties}>
+		<SidebarProvider open={open} onOpenChange={remember} style={SIDEBAR_SIZES}>
 			<QuickSearchProvider>
 				<AppSidebar />
 				<div className="flex min-w-0 flex-1 flex-col">

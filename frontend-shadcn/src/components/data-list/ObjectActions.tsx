@@ -85,6 +85,7 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 	const { toggle, confirmDelete } = useObjectActions(type);
 	const canEdit = type.edit && (type.canEdit?.(row) ?? true);
 	const canDelete = type.canDelete?.(row) ?? true;
+	const canToggle = type.toggle && (type.canToggle?.(row) ?? true);
 	const extra = type.menuItems?.(row);
 	return (
 		<div className="flex items-center justify-end gap-1">
@@ -114,7 +115,7 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 								<T id="action.clone" />
 							</DropdownMenuItem>
 						)}
-						{type.toggle && (
+						{canToggle && (
 							<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
 								<IconPower />
 								<T id={row.enabled ? "action.disable" : "action.enable"} />
@@ -122,7 +123,7 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 						)}
 						{canDelete && (
 							<>
-								{(extra || type.clone || type.toggle) && <DropdownMenuSeparator />}
+								{(extra || type.clone || canToggle) && <DropdownMenuSeparator />}
 								<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
 									<IconTrash />
 									<T id="action.delete" />
@@ -147,8 +148,9 @@ export function BulkActions<R extends ListRow>({
 }) {
 	const { toggle, confirmDelete } = useObjectActions(type, { keep });
 	const [busy, setBusy] = useState(false);
-	const toEnable = type.toggle ? rows.filter((row) => !row.enabled) : [];
-	const toDisable = type.toggle ? rows.filter((row) => row.enabled) : [];
+	const toggleable = type.toggle ? rows.filter((row) => type.canToggle?.(row) ?? true) : [];
+	const toEnable = toggleable.filter((row) => !row.enabled);
+	const toDisable = toggleable.filter((row) => row.enabled);
 	const toDelete = rows.filter((row) => type.canDelete?.(row) ?? true);
 
 	const toggleAll = async (targets: R[], enabled: boolean) => {

@@ -23,6 +23,8 @@ export interface ObjectType<T> {
 	detail?: (row: T) => string;
 	/** Without it, rows have no Enable or Disable */
 	toggle?: (row: T, enabled: boolean) => Promise<unknown>;
+	/** Rows without Enable or Disable, such as the signed-in user */
+	canToggle?: (row: T) => boolean;
 	remove: (row: T) => Promise<unknown>;
 	edit?: (row: T) => void;
 	/** Rows without Edit, such as certificates from Let's Encrypt */

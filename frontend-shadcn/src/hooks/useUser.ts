@@ -45,6 +45,7 @@ const useSetUser = () => {
 		onError: (_, __, rollback: any) => rollback?.(),
 		onSuccess: async ({ id }: User) => {
 			queryClient.invalidateQueries({ queryKey: ["user", id] });
+			queryClient.invalidateQueries({ queryKey: ["user", "me"] });
 			queryClient.invalidateQueries({ queryKey: ["users"] });
 			queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
 		},

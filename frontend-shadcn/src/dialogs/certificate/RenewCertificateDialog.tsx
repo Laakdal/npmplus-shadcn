@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { useEffect, useState } from "react";
 import { renewCertificate } from "src/api/backend";
-import { Alert, AlertDescription } from "src/components/ui/alert";
+import { ApiErrorAlert } from "src/components/ApiErrorAlert";
 import { Button } from "src/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "src/components/ui/dialog";
 import { Spinner } from "src/components/ui/spinner";
@@ -21,8 +21,6 @@ const RenewCertificateDialog = EasyModal.create(({ id, remove }: { id: number } 
 		onSettled: () => queryClient.invalidateQueries({ queryKey: ["certificates"] }),
 	});
 	useEffect(() => mutate(), [mutate]);
-	const stack: string[] | undefined = (error as { payload?: { debug?: { stack?: string[] } } })?.payload?.debug
-		?.stack;
 
 	return (
 		<Dialog
@@ -42,14 +40,7 @@ const RenewCertificateDialog = EasyModal.create(({ id, remove }: { id: number } 
 						<T id="certificate.renewing" />
 					</p>
 				)}
-				{error && (
-					<Alert variant="destructive">
-						<AlertDescription className="wrap-anywhere">
-							<T id={error.message} />
-							{stack && <pre className="mt-2 text-xs whitespace-pre-wrap">{stack.join("\n")}</pre>}
-						</AlertDescription>
-					</Alert>
-				)}
+				{error && <ApiErrorAlert error={error} />}
 				<DialogFooter>
 					<DialogClose render={<Button variant="outline" />} disabled={isPending}>
 						<T id="action.close" />

@@ -1,10 +1,10 @@
 import { IconChevronDown } from "@tabler/icons-react";
 import { Formik, type FormikProps, type FormikValues, getIn } from "formik";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
+import { ApiErrorAlert } from "src/components/ApiErrorAlert";
 import { FormCard, FormCards } from "src/components/form/FormCard";
 import { HasPermission } from "src/components/HasPermission";
 import { Loading } from "src/components/Loading";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import {
 	AlertDialog,
 	AlertDialogCancel,
@@ -50,17 +50,7 @@ interface Props<Values> {
 	remove: () => void;
 }
 
-function ErrorMessage({ error }: { error: { message: string; payload?: { debug?: { stack?: string[] } } } }) {
-	const stack: string[] | undefined = error.payload?.debug?.stack;
-	return (
-		<Alert variant="destructive" className="max-h-40 shrink-0 overflow-y-auto rounded-none border-x-0 border-t-0">
-			<AlertDescription className="wrap-anywhere">
-				<T id={error.message} />
-				{stack && <pre className="mt-2 text-xs whitespace-pre-wrap">{stack.join("\n")}</pre>}
-			</AlertDescription>
-		</Alert>
-	);
-}
+const errorClass = "max-h-40 shrink-0 overflow-y-auto rounded-none border-x-0 border-t-0";
 
 function AdditionalSettings({
 	fold,
@@ -155,7 +145,7 @@ function FormBody<Values extends FormikValues>({
 		<form ref={formRef} noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
 			<DialogPanel
 				title={title}
-				alert={formik.status?.error && <ErrorMessage error={formik.status.error} />}
+				alert={formik.status?.error && <ApiErrorAlert error={formik.status.error} className={errorClass} />}
 				footer={{
 					start: (
 						<DialogClose render={<Button variant="ghost" />} disabled={formik.isSubmitting}>
@@ -270,7 +260,10 @@ export function FormDialog<Values extends FormikValues>({
 					)}
 				</Formik>
 			) : (
-				<DialogPanel title={title} alert={loadError && <ErrorMessage error={loadError} />}>
+				<DialogPanel
+					title={title}
+					alert={loadError && <ApiErrorAlert error={loadError} className={errorClass} />}
+				>
 					{!loadError && <Loading />}
 				</DialogPanel>
 			)}

@@ -1,8 +1,6 @@
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
-import { CertificateFields } from "src/components/form/CertificateFields";
-import { advancedChanges, tlsChanges } from "src/components/form/cardChanges";
 import { type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
-import { AdvancedTab } from "src/dialogs/proxy-host/AdvancedTab";
+import { advancedCard, tlsCard } from "src/dialogs/host/cards";
 import { useDeadHost, useSetDeadHost } from "src/hooks";
 import { showObjectSuccess } from "src/lib/notify";
 import { T } from "src/locale";
@@ -10,24 +8,7 @@ import { DEAD_HOSTS } from "src/modules/Permissions";
 import { DetailsFields } from "./DetailsFields";
 import { type DeadHostValues, toFormValues, toPayload } from "./values";
 
-const cards: FormCardDef<DeadHostValues>[] = [
-	{
-		id: "tls",
-		title: <T id="column.ssl" />,
-		summary: <T id="section.tls.summary" />,
-		fields: ["meta.propagationSeconds"],
-		changes: tlsChanges,
-		content: <CertificateFields />,
-	},
-	{
-		id: "advanced",
-		title: <T id="domains.advanced" />,
-		summary: <T id="section.advanced.summary" />,
-		fields: [],
-		changes: advancedChanges,
-		content: <AdvancedTab />,
-	},
-];
+const cards: FormCardDef<DeadHostValues>[] = [tlsCard, advancedCard];
 
 const DeadHostDialog = EasyModal.create(({ hostId, remove }: { hostId: number | "new" } & InnerModalProps) => {
 	const { data, error } = useDeadHost(hostId, { gcTime: 0 });

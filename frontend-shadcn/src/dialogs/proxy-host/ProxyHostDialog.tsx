@@ -1,13 +1,11 @@
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
-import { CertificateFields } from "src/components/form/CertificateFields";
 import { CodeField } from "src/components/form/CodeField";
-import { advancedChanges, tlsChanges } from "src/components/form/cardChanges";
 import { type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
+import { advancedCard, tlsCard } from "src/dialogs/host/cards";
 import { useProxyHost, useSetProxyHost } from "src/hooks";
 import { showObjectSuccess } from "src/lib/notify";
 import { T } from "src/locale";
 import { PROXY_HOSTS } from "src/modules/Permissions";
-import { AdvancedTab } from "./AdvancedTab";
 import { DetailsTab } from "./DetailsTab";
 import { LocationsTab } from "./LocationsTab";
 import { OptionFields } from "./OptionFields";
@@ -27,14 +25,7 @@ const cards: FormCardDef<ProxyHostValues>[] = [
 			</>
 		),
 	},
-	{
-		id: "tls",
-		title: <T id="column.ssl" />,
-		summary: <T id="section.tls.summary" />,
-		fields: ["meta.propagationSeconds"],
-		changes: tlsChanges,
-		content: <CertificateFields />,
-	},
+	tlsCard,
 	{
 		id: "locations",
 		title: <T id="column.custom-locations" />,
@@ -44,14 +35,7 @@ const cards: FormCardDef<ProxyHostValues>[] = [
 		badge: (count) => <T id="section.locations" data={{ count }} />,
 		content: <LocationsTab />,
 	},
-	{
-		id: "advanced",
-		title: <T id="domains.advanced" />,
-		summary: <T id="section.advanced.summary" />,
-		fields: [],
-		changes: advancedChanges,
-		content: <AdvancedTab />,
-	},
+	advancedCard,
 ];
 
 interface ShowProps {

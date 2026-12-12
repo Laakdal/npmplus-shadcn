@@ -24,6 +24,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes, dropdowns, switches and tick boxes have edges that are easy to see in both themes, and a box with an error shows a stronger ring when you click into it.
 - Dropdown lists look like Cloudflare's: one line per choice, with a short grey note on the right, such as a certificate's expiry date.
 - Switching between light and dark changes the whole page at once, like Cloudflare.
+- Pages open straight in the saved theme: the light theme no longer flashes dark while the page loads.
 - On phones: footer links are easier to tap, the popup's tabs fit without scrolling, Edit buttons line up, and a long nginx error shows one line until tapped.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.
 

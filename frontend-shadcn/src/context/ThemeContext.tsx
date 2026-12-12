@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useLayoutEffect
 import { flushSync } from "react-dom";
 
 // Not the original UI's key, so a theme saved there doesn't override the dark default here.
+// public/theme.js reads it too, to set the theme before the first paint.
 const StorageKey = "npmplus-theme";
 export const Light = "light";
 export const Dark = "dark";

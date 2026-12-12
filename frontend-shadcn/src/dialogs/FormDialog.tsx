@@ -40,7 +40,8 @@ const badgeOf = <Values,>(card: FormCardDef<Values>, values: Values) => {
 
 interface Props<Values> {
 	title: ReactNode;
-	section: Section;
+	/** Who may save. Without it anyone may, as in popups about your own account. */
+	section?: Section;
 	/** Always shown, above the cards. */
 	main: ReactNode;
 	cards?: FormCardDef<Values>[];
@@ -68,7 +69,12 @@ function ErrorMessage({ error }: { error: any }) {
 	);
 }
 
-function Frame({ children }: { children: ReactNode }) {
+/** The popup's look, for popups that aren't one form, such as two-factor setup. */
+export const formDialogClassName =
+	"top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-dialog p-1.5 ring-border sm:max-w-none md:top-1/2 md:left-1/2 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[672px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:shadow-xl data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:bg-black/50";
+
+/** The inner box that holds a popup's title and body, with its buttons below. */
+export function Frame({ children }: { children: ReactNode }) {
 	return (
 		<div
 			data-slot="form-frame"
@@ -114,6 +120,15 @@ function AdditionalSettings({
 				{children}
 			</CollapsibleContent>
 		</Collapsible>
+	);
+}
+
+function SaveButton({ busy }: { busy: boolean }) {
+	return (
+		<Button type="submit" disabled={busy}>
+			{busy && <Spinner />}
+			<T id="save-changes" />
+		</Button>
 	);
 }
 
@@ -204,12 +219,13 @@ function FormBody<Values extends FormikValues>({
 				</DialogClose>
 				<div className="flex gap-2">
 					{extraActions?.(formik)}
-					<HasPermission section={section} permission={MANAGE} hideError>
-						<Button type="submit" disabled={formik.isSubmitting}>
-							{formik.isSubmitting && <Spinner />}
-							<T id="save-changes" />
-						</Button>
-					</HasPermission>
+					{section ? (
+						<HasPermission section={section} permission={MANAGE} hideError>
+							<SaveButton busy={formik.isSubmitting} />
+						</HasPermission>
+					) : (
+						<SaveButton busy={formik.isSubmitting} />
+					)}
 				</div>
 			</div>
 		</form>
@@ -272,10 +288,7 @@ export function FormDialog<Values extends FormikValues>({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={(isOpen) => !isOpen && remove()}>
-			<DialogContent
-				showCloseButton={false}
-				className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-dialog p-1.5 ring-border sm:max-w-none md:top-1/2 md:left-1/2 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[672px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:shadow-xl data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:bg-black/50"
-			>
+			<DialogContent showCloseButton={false} className={formDialogClassName}>
 				{initialValues ? (
 					<Formik innerRef={formikRef} initialValues={initialValues} onSubmit={submit}>
 						{(formik) => (

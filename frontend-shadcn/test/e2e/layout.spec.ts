@@ -1,5 +1,5 @@
 import de from "../../src/locale/src/de.json" with { type: "json" };
-import { createProxyHost, createUser, deleteUser, expect, test } from "./fixtures";
+import { createProxyHost, createUser, deleteAllProxyHosts, deleteUser, expect, test } from "./fixtures";
 
 test("sidebar reaches a nested page and marks it current", async ({ page }) => {
 	await page.goto("/");
@@ -194,6 +194,7 @@ test("switching theme changes the whole page in one frame, with nothing fading b
 	page,
 	api,
 }) => {
+	await deleteAllProxyHosts(api);
 	await createProxyHost(api);
 	await page.goto("/nginx/proxy");
 	await page.getByRole("table").waitFor();

@@ -11,7 +11,7 @@ import { validateString } from "src/modules/Validations";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-export function randomPassword(length = 12): string {
+function randomPassword(length = 12): string {
 	const picks = crypto.getRandomValues(new Uint32Array(length));
 	return Array.from(picks, (pick) => alphabet[pick % alphabet.length]).join("");
 }

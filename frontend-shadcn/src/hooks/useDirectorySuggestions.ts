@@ -1,9 +1,5 @@
 import { useMemo } from "react";
-
-const getDirectory = (item: { meta?: { directory?: unknown } }): string => {
-	const dir = item?.meta?.directory;
-	return typeof dir === "string" ? dir.trim() : "";
-};
+import { getDirectory } from "src/modules/Directory";
 
 const useDirectorySuggestions = (items: { meta?: { directory?: unknown } }[] | undefined): string[] =>
 	useMemo(
@@ -11,9 +7,5 @@ const useDirectorySuggestions = (items: { meta?: { directory?: unknown } }[] | u
 		[items],
 	);
 
-const tidyDirectory = ({ directory, ...meta }: Record<string, any>): Record<string, any> => {
-	const trimmed = getDirectory({ meta: { directory } });
-	return trimmed ? { ...meta, directory: trimmed } : meta;
-};
-
-export { getDirectory, tidyDirectory, useDirectorySuggestions };
+export { tidyDirectory } from "src/modules/Directory";
+export { useDirectorySuggestions };

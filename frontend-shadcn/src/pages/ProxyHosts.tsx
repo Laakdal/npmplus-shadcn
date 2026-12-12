@@ -16,8 +16,9 @@ import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
-import { getDirectory, useProxyHosts } from "src/hooks";
+import { useProxyHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
+import { getDirectory } from "src/modules/Directory";
 import { MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
 

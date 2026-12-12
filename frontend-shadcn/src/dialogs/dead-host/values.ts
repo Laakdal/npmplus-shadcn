@@ -1,5 +1,5 @@
 import type { DeadHost } from "src/api/backend";
-import { tidyDirectory } from "src/hooks";
+import { tidyDirectory } from "src/modules/Directory";
 
 export type DeadHostValues = Pick<
 	DeadHost,

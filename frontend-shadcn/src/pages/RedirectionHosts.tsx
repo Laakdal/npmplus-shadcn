@@ -16,8 +16,9 @@ import { useLocaleState } from "src/context";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
 import { KEEP_SCHEME } from "src/dialogs/redirection-host/values";
-import { getDirectory, useRedirectionHosts } from "src/hooks";
+import { useRedirectionHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
+import { getDirectory } from "src/modules/Directory";
 import { MANAGE, REDIRECTION_HOSTS, VIEW } from "src/modules/Permissions";
 
 const schemeLabel = ({ forwardScheme }: RedirectionHost) =>

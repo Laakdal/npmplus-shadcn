@@ -1,5 +1,5 @@
 import type { RedirectionHost } from "src/api/backend";
-import { tidyDirectory } from "src/hooks";
+import { tidyDirectory } from "src/modules/Directory";
 
 export const KEEP_SCHEME = "$scheme";
 

@@ -15,8 +15,9 @@ import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
-import { getDirectory, useDeadHosts } from "src/hooks";
+import { useDeadHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
+import { getDirectory } from "src/modules/Directory";
 import { DEAD_HOSTS, MANAGE, VIEW } from "src/modules/Permissions";
 
 const deadHosts: ObjectType<DeadHost> = {

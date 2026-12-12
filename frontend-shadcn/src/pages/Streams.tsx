@@ -16,8 +16,9 @@ import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showStreamDialog } from "src/dialogs/stream/StreamDialog";
-import { getDirectory, useStreams } from "src/hooks";
+import { useStreams } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
+import { getDirectory } from "src/modules/Directory";
 import { MANAGE, STREAMS, VIEW } from "src/modules/Permissions";
 import { streamDestination, streamName } from "src/modules/Stream";
 

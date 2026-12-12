@@ -54,6 +54,8 @@ function Choices<V extends string>({
 
 const text = (id: string) => intl.formatMessage({ id });
 
+const sectionLocaleKey = (section: string) => section.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
 export function PermissionsFields(): ReactNode {
 	const { values, setFieldValue } = useFormikContext<UserValues>();
 	const { permissions, isAdmin } = values;
@@ -91,5 +93,3 @@ export function PermissionsFields(): ReactNode {
 		</div>
 	);
 }
-
-const sectionLocaleKey = (section: string) => section.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

@@ -233,6 +233,7 @@ const TwoFactorDialog = EasyModal.create(({ remove }: InnerModalProps) => {
 		buttons = submit("2fa.regenerate");
 	}
 
+	const message = error ?? status.error?.message;
 	const leftButton = ["setup", "disable", "regenerate"].includes(step.name) ? (
 		cancel
 	) : (
@@ -262,10 +263,10 @@ const TwoFactorDialog = EasyModal.create(({ remove }: InnerModalProps) => {
 							<IconX />
 						</DialogClose>
 					</div>
-					{(error ?? status.error?.message) && (
+					{message && (
 						<Alert variant="destructive" className="shrink-0 rounded-none border-x-0 border-t-0">
 							<AlertDescription className="wrap-anywhere">
-								<T id={error ?? status.error?.message ?? ""} />
+								<T id={message} />
 							</AlertDescription>
 						</Alert>
 					)}

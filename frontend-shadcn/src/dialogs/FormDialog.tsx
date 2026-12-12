@@ -49,7 +49,7 @@ interface Props<Values> {
 	remove: () => void;
 }
 
-function ErrorMessage({ error }: { error: any }) {
+function ErrorMessage({ error }: { error: { message: string; payload?: { debug?: { stack?: string[] } } } }) {
 	const stack: string[] | undefined = error.payload?.debug?.stack;
 	return (
 		<Alert variant="destructive" className="max-h-40 shrink-0 overflow-y-auto rounded-none border-x-0 border-t-0">

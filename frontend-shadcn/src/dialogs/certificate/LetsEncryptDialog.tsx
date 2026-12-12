@@ -38,7 +38,7 @@ const LetsEncryptDialog = EasyModal.create(({ dns, remove }: { dns: boolean } & 
 
 	const save = async (values: Values) => {
 		try {
-			await createCertificate(values as unknown as Certificate);
+			await createCertificate(values as Certificate);
 		} finally {
 			queryClient.invalidateQueries({ queryKey: ["certificates"] });
 		}

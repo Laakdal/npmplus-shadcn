@@ -223,3 +223,12 @@ test("tick boxes: the select-all box shows a dash while only some rows are ticke
 	await all.click();
 	await expect(all.locator("svg:visible")).toHaveAttribute("class", /tabler-icon-check/);
 });
+
+test("red buttons: solid red with white text and a dark red edge, as Cloudflare's Delete", async ({ page }) => {
+	await page.getByRole("checkbox", { name: "Select app.example.com" }).click();
+	const remove = page.getByRole("button", { name: "Delete 1" });
+	expect((await box(remove))?.height).toBe(36);
+	await expect(remove).toHaveCSS("background-color", "rgb(248, 113, 113)");
+	await expect(remove).toHaveCSS("color", "rgb(255, 255, 255)");
+	await expect(remove).toHaveCSS("box-shadow", /0px 0px 0px 1px/);
+});

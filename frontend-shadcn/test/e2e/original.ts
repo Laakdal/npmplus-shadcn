@@ -7,6 +7,7 @@ import {
 	listDeadHosts,
 	listProxyHosts,
 	listRedirectionHosts,
+	listStreams,
 	ORIGINAL,
 } from "./fixtures";
 
@@ -64,8 +65,12 @@ export async function normalizedHosts(api: APIRequestContext): Promise<ApiProxyH
 		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
 }
 
-/** Stored redirection or 404 hosts, compared the same way as proxy hosts. */
-async function normalizedPlainHosts(api: APIRequestContext, hosts: ApiProxyHost[]): Promise<ApiProxyHost[]> {
+/** Stored redirection hosts, 404 hosts or streams, compared the same way as proxy hosts. */
+async function normalizedPlainHosts(
+	api: APIRequestContext,
+	hosts: ApiProxyHost[],
+	sortKey = (host: ApiProxyHost): string => host.domain_names.join(),
+): Promise<ApiProxyHost[]> {
 	const certificates = await names(api, "/api/nginx/certificates", "nice_name");
 	const certificate = (id: number) => certificates[id] ?? id;
 	return hosts
@@ -73,10 +78,17 @@ async function normalizedPlainHosts(api: APIRequestContext, hosts: ApiProxyHost[
 			(host): ApiProxyHost => ({
 				...omit(host, "id", "created_on", "modified_on", "owner_user_id", "certificate_id"),
 				certificate: certificate(host.certificate_id),
-				meta: { ...host.meta, npmplus_mtls_certificate_id: certificate(host.meta.npmplus_mtls_certificate_id) },
+				meta: {
+					...host.meta,
+					npmplus_mtls_certificate_id: certificate(host.meta.npmplus_mtls_certificate_id),
+					// nginx names the failing file after the row's id, which differs between the containers.
+					...(host.meta.nginx_err && {
+						nginx_err: host.meta.nginx_err.replace(/\/\d+\.conf/g, "/<id>.conf"),
+					}),
+				},
 			}),
 		)
-		.sort((a, b) => a.domain_names.join().localeCompare(b.domain_names.join()));
+		.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 }
 
 export const normalizedRedirectionHosts = async (api: APIRequestContext) =>
@@ -84,6 +96,9 @@ export const normalizedRedirectionHosts = async (api: APIRequestContext) =>
 
 export const normalizedDeadHosts = async (api: APIRequestContext) =>
 	normalizedPlainHosts(api, await listDeadHosts(api));
+
+export const normalizedStreams = async (api: APIRequestContext) =>
+	normalizedPlainHosts(api, await listStreams(api), (stream) => stream.incoming_port);
 
 /** Opens the Reference's new-host popup and enters one domain name. */
 export async function openNewOriginal(page: Page, domain: string): Promise<Locator> {

@@ -1,7 +1,8 @@
 import CodeEditor from "@uiw/react-textarea-code-editor";
+import type { FieldValidator } from "formik";
 import type { ReactNode } from "react";
 import { Collapsible, CollapsibleContent } from "src/components/ui/collapsible";
-import { Field, FieldDescription, FieldLabel } from "src/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "src/components/ui/field";
 import { useTheme } from "src/hooks";
 import { intl } from "src/locale";
 import { DisclosureTrigger } from "./DisclosureTrigger";
@@ -17,6 +18,7 @@ interface Props {
 	description?: ReactNode;
 	/** Starts closed, unless it already has text. */
 	collapsible?: boolean;
+	validate?: FieldValidator;
 }
 export function CodeField({
 	name,
@@ -26,9 +28,10 @@ export function CodeField({
 	placeholder = intl.formatMessage({ id: "nginx-config.placeholder" }),
 	description,
 	collapsible,
+	validate,
 }: Props) {
 	const { theme } = useTheme();
-	const { id, value, setValue } = useControl<string>(name);
+	const { id, value, error, errorId, setValue, setTouched, aria } = useControl<string>(name, validate);
 	const labelId = `${id}-label`;
 	const editor = (
 		<CodeEditor
@@ -43,6 +46,8 @@ export function CodeField({
 			indentWidth={2}
 			value={value ?? ""}
 			onChange={(event) => setValue(event.target.value)}
+			onBlur={() => setTouched()}
+			{...aria}
 			// False skips the editor's own handling, which turns Tab into spaces and traps the keyboard.
 			onKeyDown={(event) => event.key !== "Tab"}
 		/>
@@ -57,12 +62,13 @@ export function CodeField({
 		);
 	}
 	return (
-		<Field>
+		<Field data-invalid={Boolean(error)}>
 			<FieldLabel id={labelId} htmlFor={id}>
 				{label}
 			</FieldLabel>
 			{editor}
 			{description && <FieldDescription>{description}</FieldDescription>}
+			{error && <FieldError id={errorId}>{error}</FieldError>}
 		</Field>
 	);
 }

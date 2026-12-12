@@ -1,8 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
 import {
+	createDeadHost,
 	createProxyHost,
 	createRedirectionHost,
 	createUser,
+	deleteAllDeadHosts,
 	deleteAllProxyHosts,
 	deleteAllRedirectionHosts,
 	deleteUser,
@@ -290,5 +292,36 @@ test("finds a redirection host by its destination and opens its edit popup, if t
 		}
 	} finally {
 		await deleteAllRedirectionHosts(api);
+	}
+});
+
+test("finds a 404 host by its domain and opens its edit popup, if the user may see them", async ({
+	page,
+	api,
+	signInAs,
+}) => {
+	await deleteAllDeadHosts(api);
+	await createDeadHost(api, { domain_names: ["shop.gone.example.com"] });
+	try {
+		await page.goto("/");
+		await openWithKeys(page);
+		await input(page).fill("shop.gone");
+		await expect(option(page, /shop\.gone\.example\.com/, false)).toBeVisible();
+		await page.keyboard.press("Enter");
+		await expect(page.getByRole("dialog", { name: "Edit 404 Host" })).toContainText("shop.gone.example.com");
+		await expect(page).toHaveURL(/\/nginx\/404$/);
+
+		const user = await createUser(api, { ...allHidden, proxy_hosts: "view" });
+		try {
+			const limited = await (await signInAs(user)).newPage();
+			await limited.goto("/");
+			await openWithKeys(limited);
+			await input(limited).fill("shop.gone");
+			await expect(popup(limited)).toContainText("No results found");
+		} finally {
+			await deleteUser(api, user.id);
+		}
+	} finally {
+		await deleteAllDeadHosts(api);
 	}
 });

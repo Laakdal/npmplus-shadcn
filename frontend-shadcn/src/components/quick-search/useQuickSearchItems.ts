@@ -1,12 +1,21 @@
 import { type Icon, IconPlus, IconServer } from "@tabler/icons-react";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
-import type { ProxyHost, RedirectionHost } from "src/api/backend";
+import type { DeadHost, ProxyHost, RedirectionHost } from "src/api/backend";
 import { type NavItem, navigation } from "src/components/layout/navigation";
+import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
-import { useProxyHosts, useRedirectionHosts, useUser } from "src/hooks";
+import { useDeadHosts, useProxyHosts, useRedirectionHosts, useUser } from "src/hooks";
 import { intl } from "src/locale";
-import { hasPermission, MANAGE, PROXY_HOSTS, REDIRECTION_HOSTS, type Section, VIEW } from "src/modules/Permissions";
+import {
+	DEAD_HOSTS,
+	hasPermission,
+	MANAGE,
+	PROXY_HOSTS,
+	REDIRECTION_HOSTS,
+	type Section,
+	VIEW,
+} from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
 
 export type QuickSearchItem = {
@@ -46,6 +55,18 @@ const redirectionHostItem = (host: RedirectionHost, navigate: NavigateFunction):
 	select: () => {
 		navigate("/nginx/redirection");
 		showRedirectionHostDialog(host.id);
+	},
+});
+
+const deadHostItem = (host: DeadHost, navigate: NavigateFunction): QuickSearchItem => ({
+	key: `dead-host-${host.id}`,
+	groupMessageId: "dead-hosts",
+	label: host.domainNames.join(", "),
+	searchText: host.domainNames.join(" "),
+	icon: IconServer,
+	select: () => {
+		navigate("/nginx/404");
+		showDeadHostDialog(host.id);
 	},
 });
 
@@ -100,11 +121,13 @@ export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 	const { data: redirections = [] } = useRedirectionHosts(undefined, {
 		enabled: open && can(REDIRECTION_HOSTS, VIEW),
 	});
+	const { data: deadHosts = [] } = useDeadHosts(undefined, { enabled: open && can(DEAD_HOSTS, VIEW) });
 	return [
 		...pageItems(can, navigate),
 		...actionItems(can, navigate),
 		...hosts.map((host) => proxyHostItem(host, navigate)),
 		...redirections.map((host) => redirectionHostItem(host, navigate)),
+		...deadHosts.map((host) => deadHostItem(host, navigate)),
 	];
 }
 

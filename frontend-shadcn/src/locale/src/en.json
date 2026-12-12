@@ -860,6 +860,9 @@
 	"redirection-host.forward-http-code": {
 		"defaultMessage": "HTTP Code"
 	},
+	"redirection-host.keep-scheme": {
+		"defaultMessage": "keep"
+	},
 	"redirection-host.no-directory": {
 		"defaultMessage": "No group"
 	},

@@ -10,6 +10,7 @@ import {
 	test,
 } from "./fixtures";
 import {
+	cardHeader,
 	cardPanel,
 	choose,
 	fillDestination,
@@ -205,9 +206,9 @@ test("an unfinished domain counts as a change", async ({ page }) => {
 	await expect(page.getByRole("alertdialog")).toBeVisible();
 });
 
-test("More options starts closed or open", async ({ page, api }) => {
+test("the Options card starts closed, or open when an option is on", async ({ page, api }) => {
 	const dialog = await openNew(page);
-	const more = dialog.getByRole("button", { name: "More options" });
+	const more = cardHeader(dialog, /^Options/);
 	await expect(more).toHaveAttribute("aria-expanded", "false");
 	await expect(option(dialog, "Send noindex header")).toBeHidden();
 
@@ -226,7 +227,7 @@ test("More options starts closed or open", async ({ page, api }) => {
 
 test("option rules", async ({ page }) => {
 	const dialog = await openNew(page);
-	await dialog.getByRole("button", { name: "More options" }).click();
+	await openCard(dialog, "Options");
 	const request = option(dialog, "Disable Request Buffering");
 	const response = option(dialog, "Disable Response Buffering");
 	const appsec = option(dialog, "Disable Crowdsec Appsec");
@@ -248,7 +249,7 @@ test("option rules", async ({ page }) => {
 
 test("hidden switches stay hidden", async ({ page }) => {
 	const dialog = await openNew(page);
-	await dialog.getByRole("button", { name: "More options" }).click();
+	await openCard(dialog, "Options");
 	await expect(option(dialog, "Send noindex header")).toBeVisible();
 	for (const name of ["Cache Assets", "Block Common Exploits", "Websockets Support"]) {
 		await expect(dialog.getByText(name)).toHaveCount(0);
@@ -262,9 +263,9 @@ test("custom access list", async ({ page, api }) => {
 	await page.goto("/nginx/proxy");
 	const dialog = await openEdit(page);
 	await choose(page, dialog.getByLabel("Access", { exact: true }), /^Custom/);
-	await dialog.getByRole("button", { name: "Add" }).click();
+	await dialog.getByRole("button", { name: "Add", exact: true }).click();
 	await choose(page, dialog.getByLabel("Access List 1", { exact: true }), /^Family/);
-	await dialog.getByRole("button", { name: "Add" }).click();
+	await dialog.getByRole("button", { name: "Add", exact: true }).click();
 	await choose(page, dialog.getByLabel("Access List 2", { exact: true }), /^Friends/);
 	await dialog.getByRole("button", { name: "Move up" }).click();
 	await save(dialog);
@@ -372,7 +373,7 @@ test("the popup scrolls with a thin scrollbar", async ({ page }) => {
 	const dialog = await openNew(page);
 	await openCard(dialog, "Options");
 	const scroller = dialog.locator("[data-slot=form-body]");
-	await expect(scroller).toHaveCSS("scrollbar-width", "thin");
+	expect(await scroller.evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar").width)).toBe("10px");
 	expect(await scroller.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 	await scroller.hover();
 	await page.mouse.wheel(0, 2000);
@@ -395,6 +396,6 @@ test("phone popup fills the screen", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	const dialog = await openNew(page);
 	await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
-	await dialog.getByRole("button", { name: "More options" }).click();
+	await openCard(dialog, "Options");
 	expect(await dialog.evaluate((element) => element.scrollWidth)).toBe(390);
 });

@@ -1,8 +1,6 @@
-import type { ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Loading } from "src/components/Loading";
 import { AppLayout } from "src/components/layout/AppLayout";
-import { navigation } from "src/components/layout/navigation";
 import { Unhealthy } from "src/components/Unhealthy";
 import { useAuthState } from "src/context";
 import { useHealth } from "src/hooks";
@@ -12,7 +10,6 @@ import Certificates from "src/pages/Certificates";
 import Dashboard from "src/pages/Dashboard";
 import DeadHosts from "src/pages/DeadHosts";
 import Login from "src/pages/Login";
-import NotBuilt from "src/pages/NotBuilt";
 import NotFound from "src/pages/NotFound";
 import ProxyHosts from "src/pages/ProxyHosts";
 import RedirectionHosts from "src/pages/RedirectionHosts";
@@ -21,7 +18,7 @@ import Setup from "src/pages/Setup";
 import Streams from "src/pages/Streams";
 import Users from "src/pages/Users";
 
-const builtPages: Record<string, ReactNode> = {
+const pages = {
 	"/": <Dashboard />,
 	"/nginx/proxy": <ProxyHosts />,
 	"/nginx/redirection": <RedirectionHosts />,
@@ -33,7 +30,6 @@ const builtPages: Record<string, ReactNode> = {
 	"/audit-log": <AuditLog />,
 	"/settings": <Settings />,
 };
-const unbuiltPages = navigation.flatMap((item) => item.items ?? [item]).filter(({ to }) => !(to && to in builtPages));
 
 function Router() {
 	const health = useHealth();
@@ -59,10 +55,7 @@ function Router() {
 		<BrowserRouter>
 			<Routes>
 				<Route element={<AppLayout />}>
-					{unbuiltPages.map(({ to, label }) => (
-						<Route key={label} path={to} element={<NotBuilt title={label} />} />
-					))}
-					{Object.entries(builtPages).map(([path, page]) => (
+					{Object.entries(pages).map(([path, page]) => (
 						<Route key={path} path={path} element={page} />
 					))}
 					<Route path="*" element={<NotFound />} />

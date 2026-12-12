@@ -3,10 +3,12 @@ import {
 	createDeadHost,
 	createProxyHost,
 	createRedirectionHost,
+	createStream,
 	createUser,
 	deleteAllDeadHosts,
 	deleteAllProxyHosts,
 	deleteAllRedirectionHosts,
+	deleteAllStreams,
 	deleteUser,
 	expect,
 	test,
@@ -323,5 +325,38 @@ test("finds a 404 host by its domain and opens its edit popup, if the user may s
 		}
 	} finally {
 		await deleteAllDeadHosts(api);
+	}
+});
+
+test("finds a stream by its description or destination and opens its edit popup, if the user may see them", async ({
+	page,
+	api,
+	signInAs,
+}) => {
+	await deleteAllStreams(api);
+	await createStream(api, { incoming_port: "9110", forwarding_host: "10.0.0.9", npmplus_description: "Game server" });
+	try {
+		await page.goto("/");
+		await openWithKeys(page);
+		await input(page).fill("game serv");
+		await expect(option(page, /Incoming Port 9110 · Game server/, false)).toContainText("10.0.0.9:9101");
+		await input(page).fill("10.0.0.9");
+		await page.keyboard.press("Enter");
+		const dialog = page.getByRole("dialog", { name: "Edit Stream" });
+		await expect(dialog.getByLabel("Incoming Port")).toHaveValue("9110");
+		await expect(page).toHaveURL(/\/nginx\/stream$/);
+
+		const user = await createUser(api, { ...allHidden, proxy_hosts: "view" });
+		try {
+			const limited = await (await signInAs(user)).newPage();
+			await limited.goto("/");
+			await openWithKeys(limited);
+			await input(limited).fill("game serv");
+			await expect(popup(limited)).toContainText("No results found");
+		} finally {
+			await deleteUser(api, user.id);
+		}
+	} finally {
+		await deleteAllStreams(api);
 	}
 });

@@ -1,12 +1,13 @@
 import { type Icon, IconLock, IconPlus, IconServer } from "@tabler/icons-react";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
-import type { AccessList, DeadHost, ProxyHost, RedirectionHost } from "src/api/backend";
+import type { AccessList, DeadHost, ProxyHost, RedirectionHost, Stream } from "src/api/backend";
 import { type NavItem, navigation } from "src/components/layout/navigation";
 import { showAccessListDialog } from "src/dialogs/access-list/AccessListDialog";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
-import { useAccessLists, useDeadHosts, useProxyHosts, useRedirectionHosts, useUser } from "src/hooks";
+import { showStreamDialog } from "src/dialogs/stream/StreamDialog";
+import { useAccessLists, useDeadHosts, useProxyHosts, useRedirectionHosts, useStreams, useUser } from "src/hooks";
 import { intl } from "src/locale";
 import {
 	ACCESS_LISTS,
@@ -16,9 +17,11 @@ import {
 	PROXY_HOSTS,
 	REDIRECTION_HOSTS,
 	type Section,
+	STREAMS,
 	VIEW,
 } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
+import { streamDestination, streamName } from "src/modules/Stream";
 
 export type QuickSearchItem = {
 	key: string;
@@ -84,6 +87,19 @@ const accessListItem = (list: AccessList, navigate: NavigateFunction): QuickSear
 	},
 });
 
+const streamItem = (stream: Stream, navigate: NavigateFunction): QuickSearchItem => ({
+	key: `stream-${stream.id}`,
+	groupMessageId: "streams",
+	label: streamName(stream),
+	detail: streamDestination(stream),
+	searchText: [streamName(stream), streamDestination(stream)].join(" "),
+	icon: IconServer,
+	select: () => {
+		navigate("/nginx/stream");
+		showStreamDialog(stream.id);
+	},
+});
+
 const pageEntries = (items: NavItem[], icon?: Icon): { item: NavItem; icon?: Icon }[] =>
 	items.flatMap((item) => [
 		...(item.to ? [{ item, icon: item.icon ?? icon }] : []),
@@ -137,6 +153,7 @@ export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 	});
 	const { data: deadHosts = [] } = useDeadHosts(undefined, { enabled: open && can(DEAD_HOSTS, VIEW) });
 	const { data: accessLists = [] } = useAccessLists(undefined, { enabled: open && can(ACCESS_LISTS, VIEW) });
+	const { data: streams = [] } = useStreams(undefined, { enabled: open && can(STREAMS, VIEW) });
 	return [
 		...pageItems(can, navigate),
 		...actionItems(can, navigate),
@@ -144,6 +161,7 @@ export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 		...redirections.map((host) => redirectionHostItem(host, navigate)),
 		...deadHosts.map((host) => deadHostItem(host, navigate)),
 		...accessLists.map((list) => accessListItem(list, navigate)),
+		...streams.map((stream) => streamItem(stream, navigate)),
 	];
 }
 

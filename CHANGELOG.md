@@ -20,6 +20,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Display options above the Proxy Hosts table show or hide the Destination, TLS, Access, Status and Created columns. This browser remembers the choice, and the button turns red while a column is hidden.
 - Quick search: the box at the top of the sidebar, or Ctrl+K (⌘K on a Mac), finds any page, or a proxy host by its domain or destination, and can start adding a proxy host. It only offers what you are allowed to open.
 - On desktop the sidebar folds down to icons with the button at its bottom, like Cloudflare, and remembers the choice. The icons show their names on hover, and Hosts opens a menu of its pages.
+- Folding and unfolding the sidebar moves like Cloudflare's: the sidebar changes at once while the page beside it slides over a quarter of a second, and the search box fades to a plain icon. With reduced motion turned on, nothing slides.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - Light theme in Cloudflare's greys and blue buttons, and blue buttons lighten at the top on hover in both themes. Text boxes, dropdowns, switches and tick boxes have edges that are easy to see in both themes, and a box with an error shows a stronger ring when you click into it.
 - Dropdown lists look like Cloudflare's: one line per choice, with a short grey note on the right, such as a certificate's expiry date.

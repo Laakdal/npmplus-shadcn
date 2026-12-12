@@ -14,11 +14,16 @@ const popup = (page: Page) => page.getByRole("dialog", { name: "Quick search" })
 
 const widthOf = async (page: Page) => (await container(page).boundingBox())?.width;
 
+/** Waits for the 250ms slide, so positions are read where they end up. */
+const settled = (page: Page) =>
+	page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+
 const collapsed = async (page: Page) => {
 	await page.goto("/");
 	await collapse(page).click();
 	await expect(expand(page)).toBeVisible();
 	await expect.poll(() => widthOf(page)).toBe(56);
+	await settled(page);
 };
 
 test("the button collapses the sidebar to a 56px rail of 34px items and expands it again", async ({ page }) => {
@@ -30,6 +35,7 @@ test("the button collapses the sidebar to a 56px rail of 34px items and expands 
 	await expect(expand(page)).toBeVisible();
 	await expect.poll(() => widthOf(page)).toBe(56);
 	await expect.poll(async () => (await page.getByRole("main").boundingBox())?.x).toBeLessThan(before?.x ?? 0);
+	await settled(page);
 
 	for (const name of ["Dashboard", "Hosts", "Access Lists", "Certificates", "Users", "Audit Log", "Settings"]) {
 		const row = nav(page).getByRole(name === "Hosts" ? "button" : "link", { name });
@@ -157,6 +163,7 @@ test("the logo shows the mark only and still goes home", async ({ page }) => {
 	await page.goto("/certificates");
 	await collapse(page).click();
 	await expect.poll(() => widthOf(page)).toBe(56);
+	await settled(page);
 	const logo = container(page).getByRole("link", { name: "NPMplus" });
 	await expect(container(page).getByText("NPMplus", { exact: true })).toBeHidden();
 	const mark = await logo.locator("img").boundingBox();
@@ -203,4 +210,102 @@ test.describe("on a phone", () => {
 		await expect(sheet.getByRole("button", { name: /sidebar/i })).toHaveCount(0);
 		expect((await sheet.getByRole("link", { name: "Certificates" }).boundingBox())?.width).toBeGreaterThan(100);
 	});
+});
+
+const gap = (page: Page) => page.locator('[data-slot="sidebar-gap"]');
+const searchButton = (page: Page) => page.getByRole("button", { name: "Quick search" });
+const slide = "cubic-bezier(0.77, 0, 0.175, 1)";
+const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
+
+/** Pauses the transitions the click started and reads widths at each moment, as Cloudflare's were measured. */
+async function widthsDuringToggle(page: Page, button: ReturnType<typeof collapse>) {
+	await button.click();
+	return page.evaluate(() => {
+		const read = (slot: string) =>
+			document.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect().width ?? 0;
+		const animations = document.getAnimations();
+		for (const animation of animations) animation.pause();
+		const at = (time: number) => {
+			for (const animation of animations) animation.currentTime = time;
+			return { time, sidebar: read("sidebar-container"), gap: read("sidebar-gap") };
+		};
+		const frames = [0, 50, 125, 200, 250].map(at);
+		for (const animation of animations) animation.finish();
+		return frames;
+	});
+}
+
+test("like Cloudflare, the sidebar changes width at once and the page beside it slides over 250ms", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await expect.poll(() => widthOf(page)).toBe(260);
+	await expect(gap(page)).toHaveCSS("transition-property", "width");
+	await expect(gap(page)).toHaveCSS("transition-duration", "0.25s");
+	await expect(gap(page)).toHaveCSS("transition-timing-function", slide);
+	expect(await container(page).evaluate((element) => getComputedStyle(element).transitionProperty)).not.toMatch(
+		/width|all/,
+	);
+
+	const closing = await widthsDuringToggle(page, collapse(page));
+	expect(closing.map((frame) => frame.sidebar)).toEqual([56, 56, 56, 56, 56]);
+	expect(closing[0].gap).toBe(260);
+	expect(closing[1].gap).toBeGreaterThan(245);
+	expect(closing[2].gap).toBeGreaterThan(120);
+	expect(closing[2].gap).toBeLessThan(190);
+	expect(closing[3].gap).toBeLessThan(70);
+	expect(closing[4].gap).toBe(56);
+	await expect(page.getByRole("main")).toHaveJSProperty("offsetLeft", 56);
+
+	const opening = await widthsDuringToggle(page, expand(page));
+	expect(opening.map((frame) => frame.sidebar)).toEqual([260, 260, 260, 260, 260]);
+	expect(opening[0].gap).toBe(56);
+	expect(opening[1].gap).toBeLessThan(70);
+	expect(opening[4].gap).toBe(260);
+	await expect(nav(page).getByRole("link", { name: "Dashboard" })).toContainText("Dashboard");
+});
+
+test("the sidebar sits above the page while the page slides out from under it", async ({ page }) => {
+	await page.goto("/");
+	const sidebarLayer = Number(await container(page).evaluate((element) => getComputedStyle(element).zIndex));
+	const headerLayer = Number(await page.getByRole("banner").evaluate((element) => getComputedStyle(element).zIndex));
+	expect(sidebarLayer).toBeGreaterThan(headerLayer);
+});
+
+test("inside the sidebar, spacing and the search box ease over 250ms as the icons move into the rail", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const header = container(page).locator('[data-slot="sidebar-header"]');
+	const searchRow = searchButton(page).locator("xpath=..");
+	const row = nav(page).getByRole("link", { name: "Dashboard" });
+	for (const [name, element] of Object.entries({ header, searchRow, nav: nav(page), row })) {
+		const style = await element.evaluate((node) => getComputedStyle(node));
+		expect(style.transitionProperty, name).toMatch(/padding/);
+		expect(style.transitionDuration, name).toMatch(/^0\.25s/);
+		expect(style.transitionTimingFunction, name).toMatch(new RegExp(`^${ease.replace(/[().]/g, "\\$&")}`));
+	}
+	await expect(searchButton(page)).toHaveCSS("transition-duration", /^0\.25s/);
+	await expect(searchButton(page)).toHaveCSS("transition-property", /background-color/);
+
+	await collapse(page).click();
+	await expect.poll(() => widthOf(page)).toBe(56);
+	await expect(searchButton(page)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+	await expect(searchButton(page)).toHaveCSS("box-shadow", /^(none|(rgba\(0, 0, 0, 0\)[^,]*(, )?)+)$/);
+});
+
+test("with reduced motion the sidebar and the page change at once", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	await expect.poll(() => widthOf(page)).toBe(260);
+	await collapse(page).click();
+	const moving = await page.evaluate(() =>
+		document
+			.getAnimations()
+			.filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest("[data-slot=sidebar]"))
+			.map((animation) => (animation as CSSTransition).transitionProperty)
+			.filter((property) => /width|padding|margin|left|right|translate|transform|scale/.test(property)),
+	);
+	expect(moving).toEqual([]);
+	expect((await gap(page).boundingBox())?.width).toBe(56);
 });

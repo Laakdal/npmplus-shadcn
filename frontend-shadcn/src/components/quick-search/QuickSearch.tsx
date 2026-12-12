@@ -8,7 +8,7 @@ import { intl, T } from "src/locale";
 import { groupItems, type QuickSearchItem, useQuickSearchItems } from "./useQuickSearchItems";
 
 const triggerClass =
-	"flex h-8 w-full items-center gap-2 rounded-lg bg-card px-3 text-[13px] tracking-[-0.01em] text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:size-8.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0";
+	"flex h-8 w-full items-center gap-2 rounded-lg bg-card px-3 text-[13px] tracking-[-0.01em] text-sidebar-foreground shadow-xs ring-1 ring-sidebar-border outline-none transition-[background-color,box-shadow] duration-250 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none group-data-[collapsible=icon]:size-8.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:shadow-none group-data-[collapsible=icon]:ring-transparent group-data-[collapsible=icon]:hover:bg-sidebar-accent group-data-[collapsible=icon]:focus-visible:ring-sidebar-ring";
 const popupClass =
 	"top-[10vh] w-full max-w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden rounded-lg p-0 ring-border sm:max-w-168";
 const inputRowClass = "flex h-[47px] items-center gap-3 border-b border-divider px-4";

@@ -30,7 +30,7 @@ import { type NavItem, navigation } from "./navigation";
 
 // Names too long for one line, as in some languages, wrap instead of being cut off.
 const row =
-	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-tight group-data-[collapsible=icon]:size-8.5! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! [&>span:last-child]:whitespace-normal";
+	"h-auto min-h-8.5 gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium tracking-tight transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:size-8.5! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:pl-[9px]! [&>span:last-child]:whitespace-normal";
 const icon = "text-sidebar-foreground/50";
 const label = "group-data-[collapsible=icon]:sr-only";
 
@@ -132,16 +132,16 @@ export function AppSidebar() {
 	const { setOpenMobile, isMobile } = useSidebar();
 	return (
 		<Sidebar collapsible="icon">
-			<SidebarHeader className="h-(--header-height) justify-center border-b px-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+			<SidebarHeader className="h-(--header-height) justify-center border-b px-4 transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:px-[13.5px]">
 				<Brand onClick={() => setOpenMobile(false)} />
 			</SidebarHeader>
 			<SidebarContent>
-				<div className="px-4 pt-[13px] group-data-[collapsible=icon]:px-[11px]">
+				<div className="px-4 pt-[13px] transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:px-[11px]">
 					<QuickSearchTrigger />
 				</div>
 				<nav
 					aria-label={intl.formatMessage({ id: "menu" })}
-					className="px-3.5 pt-3 pb-2 group-data-[collapsible=icon]:px-[11px]"
+					className="px-3.5 pt-3 pb-2 transition-[padding] duration-250 motion-reduce:transition-none group-data-[collapsible=icon]:px-[11px]"
 				>
 					<SidebarMenu className="gap-px">
 						{navigation.map((item) => (

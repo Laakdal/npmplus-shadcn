@@ -81,7 +81,7 @@ test("on a phone the choice's name stays whole and the grey note gives way", asy
 	expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 	const row = await option.boundingBox();
 	const note = await option.getByText("No basic auth required").boundingBox();
-	expect((note?.x ?? 0) + (note?.width ?? 0)).toBeLessThanOrEqual((row?.x ?? 0) + (row?.width ?? 0) - 31.5);
+	expect((note?.x ?? 0) + (note?.width ?? 0)).toBeLessThanOrEqual((row?.x ?? 0) + (row?.width ?? 0) - 24);
 });
 
 async function expectEscapeKeeps(

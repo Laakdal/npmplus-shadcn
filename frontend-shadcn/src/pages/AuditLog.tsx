@@ -44,7 +44,7 @@ function Timestamp({ event }: { event: Event }) {
 				className={cn("h-4.75 w-1 shrink-0 rounded-full", actionColours[event.action] ?? "bg-muted-foreground")}
 			/>
 			<span className="flex gap-1">
-				<span>{format(date, "yyyy-MM-dd HH:mm:ss")}</span>
+				<span>{format(date, "yyyy-MM-dd HH:mm:ss")}</span>{" "}
 				<span className="text-neutral-400 dark:text-neutral-600">{format(date, "O")}</span>
 			</span>
 		</span>

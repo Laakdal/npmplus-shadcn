@@ -65,7 +65,9 @@ export function SearchSelect<Value extends string | number>({
 								<span className="flex min-w-0 flex-1 items-center justify-between gap-3">
 									<span className="max-w-full shrink-0 truncate">{option.label}</span>
 									{option.description && (
-										<span className="min-w-0 truncate text-muted-foreground">{option.description}</span>
+										<span className="min-w-0 truncate text-muted-foreground">
+											{option.description}
+										</span>
 									)}
 								</span>
 							</ComboboxItem>

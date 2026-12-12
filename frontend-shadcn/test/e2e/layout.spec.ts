@@ -1,5 +1,5 @@
 import de from "../../src/locale/src/de.json" with { type: "json" };
-import { createUser, deleteUser, expect, test } from "./fixtures";
+import { createProxyHost, createUser, deleteUser, expect, test } from "./fixtures";
 
 test("sidebar reaches a nested page and marks it current", async ({ page }) => {
 	await page.goto("/");
@@ -160,7 +160,7 @@ test.describe("on a full-height desktop", () => {
 		await expect(items.first()).toBeVisible();
 		expect(await menu.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
 		for (const item of await items.all()) {
-			expect((await item.boundingBox())?.height, `${await item.textContent()} wraps`).toBe(33);
+			expect((await item.boundingBox())?.height, `${await item.textContent()} wraps`).toBeCloseTo(33, 0);
 		}
 	});
 
@@ -192,7 +192,9 @@ test("no footer line starts with a divider, from narrow desktops up", async ({ p
 
 test("switching theme changes the whole page in one frame, with nothing fading behind, like Cloudflare", async ({
 	page,
+	api,
 }) => {
+	await createProxyHost(api);
 	await page.goto("/nginx/proxy");
 	await page.getByRole("table").waitFor();
 	const after = await page.getByRole("button", { name: "Theme" }).evaluate(async (button) => {

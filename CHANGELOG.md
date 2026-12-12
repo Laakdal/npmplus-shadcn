@@ -19,7 +19,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Tick boxes in the Proxy Hosts table: tick several hosts, or all of them, then enable, disable or delete them together. Delete asks once. On phones, hosts are still changed one at a time.
 - Display options above the Proxy Hosts table show or hide the Destination, TLS, Access, Status and Created columns. This browser remembers the choice, and the button turns red while a column is hidden.
 - Quick search: the box at the top of the sidebar, or Ctrl+K (⌘K on a Mac), finds any page, or a proxy host by its domain or destination, and can start adding a proxy host. It only offers what you are allowed to open.
-- On desktop the sidebar folds down to icons with the button at its bottom, like Cloudflare, and remembers the choice. The icons show their names on hover, and Hosts opens a menu of its pages.
+- On desktop the sidebar folds down to icons with the button at its bottom, like Cloudflare, and remembers the choice. Pointing at the folded sidebar, or tabbing into it, widens it over the page with names and the Hosts pages, like Cloudflare, and it folds again when you move away. The button pins it open.
 - Folding and unfolding the sidebar moves like Cloudflare's: the sidebar changes at once while the page beside it slides over a quarter of a second, and the search box fades to a plain icon. With reduced motion turned on, nothing slides.
 - The Hosts group in the sidebar slides open and closed, and its arrow turns, like Cloudflare's groups.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.

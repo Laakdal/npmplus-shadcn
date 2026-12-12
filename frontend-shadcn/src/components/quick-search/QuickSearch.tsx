@@ -3,7 +3,6 @@ import { IconArrowRight, IconSearch } from "@tabler/icons-react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "src/components/ui/dialog";
 import { useSidebar } from "src/components/ui/sidebar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "src/components/ui/tooltip";
 import { intl, T } from "src/locale";
 import { groupItems, type QuickSearchItem, useQuickSearchItems } from "./useQuickSearchItems";
 
@@ -32,9 +31,9 @@ const matches = (item: QuickSearchItem, query: string) =>
 
 export function QuickSearchTrigger() {
 	const open = useContext(OpenQuickSearch);
-	const { setOpenMobile, state, isMobile } = useSidebar();
+	const { setOpenMobile } = useSidebar();
 	const label = intl.formatMessage({ id: "quick-search" });
-	const button = (
+	return (
 		<button
 			type="button"
 			aria-label={label}
@@ -53,14 +52,6 @@ export function QuickSearchTrigger() {
 				{isMac ? "⌘K" : "Ctrl K"}
 			</kbd>
 		</button>
-	);
-	return (
-		<Tooltip>
-			<TooltipTrigger render={button} />
-			<TooltipContent side="right" hidden={state !== "collapsed" || isMobile}>
-				{label}
-			</TooltipContent>
-		</Tooltip>
 	);
 }
 

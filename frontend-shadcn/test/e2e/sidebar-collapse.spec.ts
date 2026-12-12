@@ -8,8 +8,6 @@ const sidebarFooter = (page: Page) => page.locator('[data-slot="sidebar-footer"]
 const collapse = (page: Page) => page.getByRole("button", { name: "Collapse sidebar" });
 const expand = (page: Page) => page.getByRole("button", { name: "Expand sidebar" });
 const nav = (page: Page) => page.getByRole("navigation", { name: "Menu" });
-const tip = (page: Page, name?: string) =>
-	page.locator('[data-slot="tooltip-content"]').filter(name ? { hasText: name } : {});
 const popup = (page: Page) => page.getByRole("dialog", { name: "Quick search" });
 
 const widthOf = async (page: Page) => (await container(page).boundingBox())?.width;
@@ -78,6 +76,7 @@ test("the footer row holds the button, lines up with the page footer and centres
 test("the choice survives a reload", async ({ page }) => {
 	await collapsed(page);
 	expect(await page.evaluate(() => localStorage.getItem("npmplus-sidebar"))).toBe("collapsed");
+	await page.mouse.move(900, 500);
 	await page.reload();
 	await expect(expand(page)).toBeVisible();
 	await expect.poll(() => widthOf(page)).toBe(56);
@@ -89,36 +88,37 @@ test("the choice survives a reload", async ({ page }) => {
 	await expect.poll(() => widthOf(page)).toBe(260);
 });
 
-test("an item shows its name on hover and on focus, and a click navigates", async ({ page }) => {
+test("hovering the folded rail widens it over the page with labels, and leaving folds it back", async ({ page }) => {
 	await collapsed(page);
-	const link = nav(page).getByRole("link", { name: "Certificates" });
-	await link.hover();
-	await expect(tip(page, "Certificates")).toBeVisible();
 	await page.mouse.move(900, 500);
-	await expect(tip(page)).toHaveCount(0);
+	await page.mouse.move(28, 400);
+	await expect.poll(() => widthOf(page)).toBe(260);
+	await expect(nav(page).getByRole("link", { name: "Certificates" })).toContainText("Certificates");
+	await expect(gap(page)).toHaveJSProperty("offsetWidth", 56);
+	await expect(page.getByRole("main")).toHaveJSProperty("offsetLeft", 56);
+	await expect(container(page)).toHaveCSS("box-shadow", "none");
+	await expect(expand(page)).toBeVisible();
 
-	await nav(page).getByRole("link", { name: "Users" }).focus();
-	await page.keyboard.press("Shift+Tab");
-	await page.keyboard.press("Tab");
-	await expect(tip(page, "Users")).toBeVisible();
-
-	await link.click();
-	await expect(page).toHaveURL(/\/certificates$/);
+	await page.mouse.move(900, 500);
+	await expect.poll(() => widthOf(page)).toBe(56);
+	await expect(gap(page)).toHaveJSProperty("offsetWidth", 56);
 });
 
-test("the Hosts icon opens a menu of its pages", async ({ page }) => {
+test("in the widened rail Hosts shows its pages, a click navigates, and moving away folds it again", async ({
+	page,
+}) => {
 	await collapsed(page);
-	await nav(page).getByRole("button", { name: "Hosts" }).click();
-	for (const name of ["Proxy Hosts", "Redirection Hosts", "Streams", "404 Hosts"]) {
-		await expect(page.getByRole("menuitem", { name })).toBeVisible();
-	}
-	await page.getByRole("menuitem", { name: "Proxy Hosts" }).click();
+	await page.mouse.move(900, 500);
+	await page.mouse.move(28, 400);
+	await expect.poll(() => widthOf(page)).toBe(260);
+	await nav(page).getByRole("link", { name: "Proxy Hosts" }).click();
 	await expect(page).toHaveURL(/\/nginx\/proxy$/);
-	await expect(page.getByRole("menu")).toHaveCount(0);
-	await expect(nav(page).getByRole("button", { name: "Hosts" })).toHaveAttribute("data-active", "");
+	await page.mouse.move(900, 500);
+	await expect.poll(() => widthOf(page)).toBe(56);
+	await expect(nav(page).getByRole("button", { name: "Hosts" })).toBeVisible();
 });
 
-test("the Hosts menu leaves out pages the user cannot see", async ({ api, signInAs }) => {
+test("the widened rail leaves out Hosts pages the user cannot see", async ({ api, signInAs }) => {
 	const user = await createUser(api, {
 		proxy_hosts: "hidden",
 		redirection_hosts: "view",
@@ -134,14 +134,43 @@ test("the Hosts menu leaves out pages the user cannot see", async ({ api, signIn
 		await limited.goto("/");
 		await collapse(limited).click();
 		await expect(expand(limited)).toBeVisible();
-		await nav(limited).getByRole("button", { name: "Hosts" }).click();
-		await expect(limited.getByRole("menuitem", { name: "Redirection Hosts" })).toBeVisible();
-		await expect(limited.getByRole("menuitem", { name: "404 Hosts" })).toBeVisible();
-		await expect(limited.getByRole("menuitem", { name: "Proxy Hosts" })).toHaveCount(0);
-		await expect(limited.getByRole("menuitem", { name: "Streams" })).toHaveCount(0);
+		await limited.mouse.move(900, 500);
+		await limited.mouse.move(28, 400);
+		await expect(nav(limited).getByRole("link", { name: "Redirection Hosts" })).toBeVisible();
+		await expect(nav(limited).getByRole("link", { name: "404 Hosts" })).toBeVisible();
+		await expect(nav(limited).getByRole("link", { name: "Proxy Hosts" })).toHaveCount(0);
+		await expect(nav(limited).getByRole("link", { name: "Streams" })).toHaveCount(0);
 	} finally {
 		await deleteUser(api, user.id);
 	}
+});
+
+test("keyboard focus in the folded rail widens it, and focus leaving folds it", async ({ page }) => {
+	await collapsed(page);
+	await page.mouse.move(900, 500);
+	await page.getByRole("banner").getByRole("button").first().focus();
+	await page.keyboard.press("Shift+Tab");
+	await expect(expand(page)).toBeFocused();
+	await expect.poll(() => widthOf(page)).toBe(260);
+	await page.keyboard.press("Shift+Tab");
+	await expect(nav(page).getByRole("link", { name: "Settings" })).toBeFocused();
+	expect(await widthOf(page)).toBe(260);
+	await page.getByRole("button", { name: "Theme" }).focus();
+	await expect.poll(() => widthOf(page)).toBe(56);
+});
+
+test("the button pins the widened rail open, and the page slides over", async ({ page }) => {
+	await collapsed(page);
+	await page.mouse.move(900, 500);
+	await page.mouse.move(28, 400);
+	await expect.poll(() => widthOf(page)).toBe(260);
+	await expand(page).click();
+	await expect(collapse(page)).toBeVisible();
+	await expect(gap(page)).toHaveJSProperty("offsetWidth", 260);
+	await page.mouse.move(900, 500);
+	await expect(page.getByRole("main")).toHaveJSProperty("offsetLeft", 260);
+	expect(await widthOf(page)).toBe(260);
+	expect(await page.evaluate(() => localStorage.getItem("npmplus-sidebar"))).toBe("open");
 });
 
 test("the search icon button opens quick search, and Ctrl+K still does", async ({ page }) => {
@@ -149,8 +178,6 @@ test("the search icon button opens quick search, and Ctrl+K still does", async (
 	const button = page.getByRole("button", { name: "Quick search" });
 	expect(await button.boundingBox()).toMatchObject({ x: 11, width: 34, height: 34 });
 	await expect(button.locator("kbd")).toBeHidden();
-	await button.hover();
-	await expect(tip(page, "Quick search")).toBeVisible();
 	await button.click();
 	await expect(popup(page)).toBeVisible();
 	await page.keyboard.press("Escape");
@@ -313,12 +340,17 @@ test("with reduced motion the sidebar and the page change at once", async ({ pag
 /** Pauses the transitions a click started inside `scope` and reads `read` at each moment. */
 async function sampleTransitions(page: Page, times: number[], scope: string, read: string) {
 	return page.evaluate(
-		([times, scope, read]) => {
+		async ([times, scope, read]) => {
 			const root = document.querySelector(scope as string);
 			const target = document.querySelector(read as string);
-			const animations = document
-				.getAnimations()
-				.filter((animation) => root?.contains((animation.effect as KeyframeEffect).target));
+			const started = () =>
+				document
+					.getAnimations()
+					.filter((animation) => root?.contains((animation.effect as KeyframeEffect).target));
+			for (let frame = 0; frame < 30 && started().length === 0; frame++) {
+				await new Promise(requestAnimationFrame);
+			}
+			const animations = started();
 			for (const animation of animations) animation.pause();
 			const heights = (times as number[]).map((time) => {
 				for (const animation of animations) animation.currentTime = time;
@@ -364,4 +396,88 @@ test("with reduced motion the Hosts group opens at once", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect(nav(page).locator('[data-slot="collapsible-content"]')).toHaveCSS("transition-property", "none");
+});
+
+/** Starts sampling when the rail's peek state changes, then moves the pointer to cause it. */
+async function widthsDuringPeek(page: Page, to: "open" | "shut", x: number, y: number) {
+	const sampling = page.evaluate(
+		(to) =>
+			new Promise<number[]>((resolve) => {
+				const panel = document.querySelector('[data-slot="sidebar-container"]') as HTMLElement;
+				const gapElement = document.querySelector('[data-slot="sidebar-gap"]') as HTMLElement;
+				new MutationObserver((_, observer) => {
+					if (panel.dataset.peek !== to) return;
+					observer.disconnect();
+					const animations = document
+						.getAnimations()
+						.filter((a) => (a.effect as KeyframeEffect).target === panel);
+					for (const animation of animations) animation.pause();
+					const widths = [0, 50, 125, 250].map((time) => {
+						for (const animation of animations) animation.currentTime = time;
+						return Math.round(panel.getBoundingClientRect().width);
+					});
+					for (const animation of animations) animation.finish();
+					resolve([...widths, gapElement.offsetWidth]);
+				}).observe(panel, { attributes: true, attributeFilter: ["data-peek"] });
+			}),
+		to,
+	);
+	await page.mouse.move(x, y);
+	return sampling;
+}
+
+test("like Cloudflare, the rail widens and folds over 250ms with the page staying put", async ({ page }) => {
+	await collapsed(page);
+	await page.mouse.move(900, 500);
+	const opening = await widthsDuringPeek(page, "open", 28, 400);
+	expect(opening[0]).toBe(56);
+	expect(opening[1]).toBeLessThan(75);
+	expect(opening[2]).toBeGreaterThan(100);
+	expect(opening[2]).toBeLessThan(220);
+	expect(opening[3]).toBe(260);
+	expect(opening[4]).toBe(56);
+	await expect(container(page)).toHaveCSS("transition-property", "width");
+	await expect(container(page)).toHaveCSS("transition-duration", "0.25s");
+	await expect(container(page)).toHaveCSS("transition-timing-function", slide);
+
+	const closing = await widthsDuringPeek(page, "shut", 900, 500);
+	expect(closing[0]).toBe(260);
+	expect(closing[1]).toBeGreaterThan(240);
+	expect(closing[3]).toBe(56);
+	expect(closing[4]).toBe(56);
+});
+
+test("with reduced motion the rail widens at once", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await collapsed(page);
+	await page.mouse.move(900, 500);
+	await page.mouse.move(28, 400);
+	await expect.poll(() => widthOf(page)).toBe(260);
+	await expect(container(page)).toHaveCSS("transition-property", "none");
+});
+
+test("while the rail widens its labels stay on one line and are clipped, not wrapped", async ({ page }) => {
+	await collapsed(page);
+	await page.mouse.move(900, 500);
+	const heights = page.evaluate(
+		() =>
+			new Promise<number[]>((resolve) => {
+				const panel = document.querySelector('[data-slot="sidebar-container"]') as HTMLElement;
+				new MutationObserver((_, observer) => {
+					if (panel.dataset.peek !== "open") return;
+					observer.disconnect();
+					for (const animation of document.getAnimations()) {
+						animation.pause();
+						animation.currentTime = 110;
+					}
+					const rows = [...panel.querySelectorAll("nav a, nav button")].map((row) =>
+						Math.round(row.getBoundingClientRect().height),
+					);
+					for (const animation of document.getAnimations()) animation.finish();
+					resolve(rows);
+				}).observe(panel, { attributes: true, attributeFilter: ["data-peek"] });
+			}),
+	);
+	await page.mouse.move(28, 400);
+	expect(new Set(await heights)).toEqual(new Set([34]));
 });

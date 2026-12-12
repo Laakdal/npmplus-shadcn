@@ -86,6 +86,9 @@
 	"access-list.help.rules-order": {
 		"defaultMessage": "Note that the allow and deny directives will be applied in the order they are defined."
 	},
+	"access-list.last-rule": {
+		"defaultMessage": "Last rule"
+	},
 	"access-list.pass-auth": {
 		"defaultMessage": "Pass Auth to Upstream"
 	},
@@ -94,6 +97,9 @@
 	},
 	"access-list.public.subtitle": {
 		"defaultMessage": "No basic auth required"
+	},
+	"access-list.rule-source.invalid": {
+		"defaultMessage": "Enter an IP address or range, such as 10.0.0.0/24"
 	},
 	"access-list.rule-source.placeholder": {
 		"defaultMessage": "192.168.1.100 or 192.168.1.0/24 or 2001:0db8::/32"
@@ -106,6 +112,15 @@
 	},
 	"access-lists": {
 		"defaultMessage": "Access Lists"
+	},
+	"access-lists.count": {
+		"defaultMessage": "{count} {count, plural, one {Access List} other {Access Lists}}"
+	},
+	"access-lists.description": {
+		"defaultMessage": "Ask visitors for a password, or let in only some addresses."
+	},
+	"access-lists.summary": {
+		"defaultMessage": "You have <b>{count}</b> {count, plural, one {Access List} other {Access Lists}}"
 	},
 	"account": {
 		"defaultMessage": "Account"
@@ -926,6 +941,9 @@
 	"search": {
 		"defaultMessage": "Search"
 	},
+	"section.access-options.summary": {
+		"defaultMessage": "Satisfy any, pass auth to upstream"
+	},
 	"setting": {
 		"defaultMessage": "Setting"
 	},
@@ -1037,8 +1055,14 @@
 	"section.options.summary": {
 		"defaultMessage": "Headers, buffering, auth request"
 	},
+	"section.rules.summary": {
+		"defaultMessage": "Allow or deny addresses"
+	},
 	"section.tls.summary": {
 		"defaultMessage": "Certificate, Force HTTPS, HSTS, HTTP/3"
+	},
+	"section.users.summary": {
+		"defaultMessage": "Usernames and passwords"
 	},
 	"section.using-defaults": {
 		"defaultMessage": "Using defaults"

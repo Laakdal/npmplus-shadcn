@@ -6,6 +6,7 @@ import { navigation } from "src/components/layout/navigation";
 import { Unhealthy } from "src/components/Unhealthy";
 import { useAuthState } from "src/context";
 import { useHealth } from "src/hooks";
+import AccessLists from "src/pages/AccessLists";
 import Certificates from "src/pages/Certificates";
 import DeadHosts from "src/pages/DeadHosts";
 import Login from "src/pages/Login";
@@ -19,6 +20,7 @@ const builtPages: Record<string, ReactNode> = {
 	"/nginx/redirection": <RedirectionHosts />,
 	"/nginx/404": <DeadHosts />,
 	"/certificates": <Certificates />,
+	"/access": <AccessLists />,
 };
 const unbuiltPages = navigation.flatMap((item) => item.items ?? [item]).filter(({ to }) => !(to && to in builtPages));
 

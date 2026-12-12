@@ -52,7 +52,7 @@ export function Domains({ host }: { host: Host }) {
 	);
 }
 
-export function Created({ host }: { host: Host }) {
+export function Created({ host }: { host: Pick<Host, "createdOn"> }) {
 	const { locale } = useLocaleState();
 	return (
 		<span className="whitespace-normal text-muted-foreground xl:whitespace-nowrap">

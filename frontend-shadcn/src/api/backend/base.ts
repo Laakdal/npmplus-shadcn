@@ -51,7 +51,11 @@ async function processResponse(response: Response, reload = true) {
 			}
 		}
 		const error = new Error(
-			typeof payload.error.messageI18n !== "undefined" ? payload.error.messageI18n : payload.error.message,
+			typeof payload.error === "string"
+				? payload.error
+				: typeof payload.error.messageI18n !== "undefined"
+					? payload.error.messageI18n
+					: payload.error.message,
 		);
 		(error as any).payload = payload;
 		throw error;

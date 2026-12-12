@@ -47,7 +47,7 @@ export function SearchSelect<Value extends string | number>({
 					id={id}
 					className={cn(
 						buttonVariants({ variant: "outline" }),
-						"h-(--field-height) w-full justify-between bg-transparent px-2.5 font-normal dark:bg-field",
+						"h-(--field-height) w-full justify-between border-input bg-transparent px-2.5 font-normal dark:border-input dark:bg-field",
 					)}
 				>
 					<span className="truncate">

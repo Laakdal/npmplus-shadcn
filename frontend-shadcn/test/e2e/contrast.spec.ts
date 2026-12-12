@@ -33,6 +33,8 @@ for (const theme of ["light", "dark"] as const) {
 		await dialog.getByRole("button", { name: "More options" }).click();
 		const off = dialog.locator('[role=switch][aria-checked="false"]').first();
 		await expect(off).toHaveCSS("background-color", edge[theme]);
+		await dialog.getByRole("tab", { name: "TLS" }).click();
+		await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toHaveCSS("border-top-color", edge[theme]);
 	});
 }
 

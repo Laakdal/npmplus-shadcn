@@ -12,11 +12,13 @@ import {
 
 export { expect };
 
-export const OURS = "https://localhost:8181";
-export const ORIGINAL = "https://localhost:8182";
+// Another copy of the test containers can be targeted with E2E_OURS, E2E_ORIGINAL, E2E_COMPOSE_OVERRIDE
+// (a compose file layered over ours) and COMPOSE_PROJECT_NAME.
+export const OURS = process.env.E2E_OURS ?? "https://localhost:8181";
+export const ORIGINAL = process.env.E2E_ORIGINAL ?? "https://localhost:8182";
 export const ADMIN = { email: "admin@example.com", password: "test-password-123" };
 
-const authDir = path.join(import.meta.dirname, "..", ".auth");
+const authDir = path.join(import.meta.dirname, "..", ".auth", process.env.E2E_OURS ? new URL(OURS).port : "");
 const composeFile = path.join(import.meta.dirname, "..", "compose.yaml");
 export const authFile = (name: "ours" | "original") => path.join(authDir, `${name}.json`);
 export const certFile = (name: "cert.pem" | "key.pem") => path.join(authDir, name);
@@ -26,7 +28,9 @@ type Credentials = { email: string; password: string };
 type PermissionLevel = "manage" | "view" | "hidden";
 
 export function compose(...args: string[]): string {
-	return execFileSync("docker", ["compose", "-f", composeFile, ...args], { encoding: "utf8", stdio: "pipe" });
+	const override = process.env.E2E_COMPOSE_OVERRIDE;
+	const files = ["-f", composeFile, ...(override ? ["-f", override] : [])];
+	return execFileSync("docker", ["compose", ...files, ...args], { encoding: "utf8", stdio: "pipe" });
 }
 
 /** Restarts our container, which also resets NPMplus's sign-in limiter. */

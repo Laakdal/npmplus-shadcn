@@ -31,7 +31,13 @@ const formatDate = (value: string, locale = "en-US") => {
 const turnedOff = (values: Record<string, unknown>, fields: string[]) =>
 	Object.fromEntries(fields.filter((field) => field in values).map((field) => [field, false]));
 
-export function CertificateFields() {
+interface Props {
+	/** Streams have no certificate requests and no HTTP options. */
+	http?: boolean;
+	disabled?: boolean;
+}
+
+export function CertificateFields({ http = true, disabled = false }: Props) {
 	const { locale } = useLocaleState();
 	const { data: certificates = [], error } = useCertificates();
 	const { values, setValues } = useFormikContext<any>();
@@ -49,7 +55,7 @@ export function CertificateFields() {
 			...(id === "new" ? {} : noRequest),
 			...(id === "new" || id === 0 ? { [MTLS_ID]: 0, [MTLS_OPTIONAL]: false } : {}),
 			...(id === 0
-				? { sslForced: false, npmplusHttp3Support: false, hstsEnabled: false, hstsSubdomains: false }
+				? turnedOff(values, ["sslForced", "npmplusHttp3Support", "hstsEnabled", "hstsSubdomains"])
 				: {}),
 		});
 
@@ -76,13 +82,18 @@ export function CertificateFields() {
 				name="certificateId"
 				label={<T id="ssl-certificate" />}
 				onValueChange={changeCertificate}
+				disabled={disabled}
 				options={[
 					none,
-					{
-						value: "new",
-						label: intl.formatMessage({ id: "certificates.request.title" }),
-						description: intl.formatMessage({ id: "certificates.request.subtitle" }),
-					},
+					...(http
+						? [
+								{
+									value: "new" as const,
+									label: intl.formatMessage({ id: "certificates.request.title" }),
+									description: intl.formatMessage({ id: "certificates.request.subtitle" }),
+								},
+							]
+						: []),
 					...certificates.filter(({ provider }) => provider !== "mtls").map(toOption),
 				]}
 			/>
@@ -97,44 +108,46 @@ export function CertificateFields() {
 					{meta.dnsChallenge && <DnsProviderFields />}
 				</div>
 			)}
-			<div className="divide-y">
-				<SwitchField
-					name="sslForced"
-					label={<T id="domains.force-ssl" />}
-					disabled={!hasCertificate}
-					onValueChange={(checked) =>
-						change({
-							sslForced: checked,
-							// NPMplus refuses a field a host doesn't have, so only fields this form has are turned off.
-							...(checked
-								? {}
-								: turnedOff(values, ["hstsEnabled", "hstsSubdomains", "trustForwardedProto"])),
-						})
-					}
-				/>
-				<SwitchField
-					name="npmplusHttp3Support"
-					label={<T id="domains.http3-support" />}
-					disabled={!hasCertificate}
-				/>
-				<SwitchField
-					name="hstsEnabled"
-					label={<T id="domains.hsts-enabled" />}
-					disabled={!hasCertificate || !sslForced}
-					onValueChange={(checked) =>
-						change({ hstsEnabled: checked, ...(checked ? {} : { hstsSubdomains: false }) })
-					}
-				/>
-				<SwitchField
-					name="hstsSubdomains"
-					label={<T id="domains.hsts-subdomains" />}
-					disabled={!hasCertificate || !hstsEnabled}
-				/>
-			</div>
+			{http && (
+				<div className="divide-y">
+					<SwitchField
+						name="sslForced"
+						label={<T id="domains.force-ssl" />}
+						disabled={!hasCertificate}
+						onValueChange={(checked) =>
+							change({
+								sslForced: checked,
+								// NPMplus refuses a field a host doesn't have, so only fields this form has are turned off.
+								...(checked
+									? {}
+									: turnedOff(values, ["hstsEnabled", "hstsSubdomains", "trustForwardedProto"])),
+							})
+						}
+					/>
+					<SwitchField
+						name="npmplusHttp3Support"
+						label={<T id="domains.http3-support" />}
+						disabled={!hasCertificate}
+					/>
+					<SwitchField
+						name="hstsEnabled"
+						label={<T id="domains.hsts-enabled" />}
+						disabled={!hasCertificate || !sslForced}
+						onValueChange={(checked) =>
+							change({ hstsEnabled: checked, ...(checked ? {} : { hstsSubdomains: false }) })
+						}
+					/>
+					<SwitchField
+						name="hstsSubdomains"
+						label={<T id="domains.hsts-subdomains" />}
+						disabled={!hasCertificate || !hstsEnabled}
+					/>
+				</div>
+			)}
 			<SearchSelect<number>
 				name={MTLS_ID}
 				label={<T id="mtls-certificate" />}
-				disabled={!isSaved}
+				disabled={disabled || !isSaved}
 				onValueChange={(id) => change({ [MTLS_ID]: id, ...(id > 0 ? {} : { [MTLS_OPTIONAL]: false }) })}
 				options={[none, ...certificates.filter(({ provider }) => provider === "mtls").map(toOption)]}
 				placeholder={intl.formatMessage({ id: "certificate.none.title" })}
@@ -142,7 +155,7 @@ export function CertificateFields() {
 			<SwitchField
 				name={MTLS_OPTIONAL}
 				label={<T id="domains.mtls-verify-client-optional" />}
-				disabled={!isSaved || !(getIn(values, MTLS_ID) > 0)}
+				disabled={disabled || !isSaved || !(getIn(values, MTLS_ID) > 0)}
 			/>
 		</div>
 	);

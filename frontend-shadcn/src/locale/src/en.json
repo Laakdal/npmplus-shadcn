@@ -941,6 +941,9 @@
 	"save": {
 		"defaultMessage": "Save"
 	},
+	"save-changes": {
+		"defaultMessage": "Save changes"
+	},
 	"search": {
 		"defaultMessage": "Search"
 	},

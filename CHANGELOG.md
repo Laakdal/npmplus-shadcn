@@ -11,7 +11,7 @@ Built on NPMplus `2026-12-09-r2`.
 - New sign-in page with a dark theme, including two-factor codes and OIDC.
 - New layout: sidebar menu, language and theme buttons, and a slide-out menu on phones. Pages that are not ready yet say so.
 - New Proxy Hosts list: search, sorting, groups, status with the nginx error, enable, disable, delete and help.
-- New proxy host popup for adding, editing and cloning, with a warning before unsaved changes are lost. Like Cloudflare's, it is one scrolling form: the main fields at the top, then an "Additional settings" line that folds open to cards for TLS, Options, Custom Locations and Advanced. Each card says "Using defaults" or how many settings were changed, opens by itself when it has changes or an error, and Cancel sits on the left.
+- New proxy host popup for adding, editing and cloning, with a warning before unsaved changes are lost. Like Cloudflare's, it is one scrolling form: the main fields at the top, then an "Additional settings" line that folds open to cards for TLS, Options, Custom Locations and Advanced. Each card says "Using defaults" or how many settings were changed, opens by itself when it has changes or an error. As in Cloudflare, the title and form sit in an inner box, with Cancel on the left and "Save changes" on the right below it.
 - Cloudflare-style look in the dark theme: its colours, button and field sizes, table spacing, menus and a footer bar.
 - The Proxy Hosts list shows when each host was created.
 - A short line under the Proxy Hosts title says what the page is for.

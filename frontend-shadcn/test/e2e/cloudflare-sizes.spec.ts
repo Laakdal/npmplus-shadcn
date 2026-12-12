@@ -259,3 +259,24 @@ test("display options: outline button, menu centred under it, bold label, tick o
 	expect((tickBox?.x ?? 0) - ((await box(item))?.x ?? 0)).toBe(9);
 	expect(Math.round((await tick.boundingBox())?.width ?? 0)).toBe(12);
 });
+
+test("popup frame: a #060606 outer frame with 6px padding holds a #0f0f0f inner box with a #262626 ring, and the buttons sit below that box", async ({
+	page,
+}) => {
+	const dialog = await openNew(page);
+	await expect(dialog).toHaveCSS("background-color", "rgb(6, 6, 6)");
+	await expect(dialog).toHaveCSS("padding", "6px");
+	const frame = dialog.locator("[data-slot=form-frame]");
+	await expect(frame).toHaveCSS("background-color", cf.card);
+	await expect(frame).toHaveCSS("border-radius", "8px");
+	await expect(frame).toHaveCSS("box-shadow", new RegExp(`${cf.line.replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`));
+	const outer = await box(dialog);
+	const inner = await box(frame);
+	expect(inner?.x).toBe((outer?.x ?? 0) + 6);
+	expect(inner?.y).toBe((outer?.y ?? 0) + 6);
+	const save = dialog.getByRole("button", { name: "Save changes" });
+	const cancel = dialog.getByRole("button", { name: "Cancel" });
+	expect((await box(cancel))?.x).toBe(inner?.x);
+	expect((await box(save))?.y).toBe((inner?.y ?? 0) + (inner?.height ?? 0) + 7);
+	expect((await box(save))?.y).toBe((outer?.y ?? 0) + (outer?.height ?? 0) - 6 - 36);
+});

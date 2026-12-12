@@ -68,6 +68,17 @@ function ErrorMessage({ error }: { error: any }) {
 	);
 }
 
+function Frame({ children }: { children: ReactNode }) {
+	return (
+		<div
+			data-slot="form-frame"
+			className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-card ring-1 ring-divider"
+		>
+			{children}
+		</div>
+	);
+}
+
 function AdditionalSettings({
 	fold,
 	open,
@@ -83,7 +94,7 @@ function AdditionalSettings({
 }) {
 	if (!fold) return children;
 	return (
-		<Collapsible open={open} onOpenChange={onOpenChange} className="-mx-4.5 border-t px-4.5 pt-4">
+		<Collapsible open={open} onOpenChange={onOpenChange}>
 			<CollapsibleTrigger className="group flex cursor-pointer items-center gap-1 rounded-sm text-sm/[21px] font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
 				<T id="section.additional" />
 				{total > 0 && (
@@ -108,13 +119,17 @@ function AdditionalSettings({
 
 function FormBody<Values extends FormikValues>({
 	formik,
+	header,
 	main,
 	cards,
 	section,
 	extraActions,
 	foldCards,
 }: Required<Pick<Props<Values>, "cards">> &
-	Pick<Props<Values>, "main" | "section" | "extraActions" | "foldCards"> & { formik: FormikProps<Values> }) {
+	Pick<Props<Values>, "main" | "section" | "extraActions" | "foldCards"> & {
+		formik: FormikProps<Values>;
+		header: ReactNode;
+	}) {
 	const [open, setOpen] = useState(() =>
 		cards.filter((card) => card.changes(formik.initialValues) > 0).map(({ id }) => id),
 	);
@@ -144,45 +159,48 @@ function FormBody<Values extends FormikValues>({
 
 	return (
 		<form ref={formRef} noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-			{formik.status?.error && <ErrorMessage error={formik.status.error} />}
-			<div
-				data-slot="form-body"
-				className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
-			>
-				<div className="space-y-6 px-4.5 pt-1 pb-4.5">
-					<div className="space-y-5">{main}</div>
-					{cards.length > 0 && (
-						<AdditionalSettings
-							fold={foldCards}
-							open={cardsShown}
-							onOpenChange={setCardsShown}
-							total={total}
-						>
-							<FormCards>
-								{cards.map((card) => (
-									<FormCard
-										key={card.id}
-										title={card.title}
-										summary={card.summary}
-										badge={badgeOf(card, formik.values)}
-										hasError={hasError(card.fields, formik.errors, formik.touched)}
-										open={open.includes(card.id)}
-										onOpenChange={(isOpen) =>
-											setOpen((current) =>
-												isOpen
-													? [...current, card.id]
-													: current.filter((other) => other !== card.id),
-											)
-										}
-									>
-										{card.content}
-									</FormCard>
-								))}
-							</FormCards>
-						</AdditionalSettings>
-					)}
+			<Frame>
+				{header}
+				{formik.status?.error && <ErrorMessage error={formik.status.error} />}
+				<div
+					data-slot="form-body"
+					className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+				>
+					<div className="space-y-6 px-4.5 pt-0.5 pb-4.5">
+						<div className="space-y-5">{main}</div>
+						{cards.length > 0 && (
+							<AdditionalSettings
+								fold={foldCards}
+								open={cardsShown}
+								onOpenChange={setCardsShown}
+								total={total}
+							>
+								<FormCards>
+									{cards.map((card) => (
+										<FormCard
+											key={card.id}
+											title={card.title}
+											summary={card.summary}
+											badge={badgeOf(card, formik.values)}
+											hasError={hasError(card.fields, formik.errors, formik.touched)}
+											open={open.includes(card.id)}
+											onOpenChange={(isOpen) =>
+												setOpen((current) =>
+													isOpen
+														? [...current, card.id]
+														: current.filter((other) => other !== card.id),
+												)
+											}
+										>
+											{card.content}
+										</FormCard>
+									))}
+								</FormCards>
+							</AdditionalSettings>
+						)}
+					</div>
 				</div>
-			</div>
+			</Frame>
 			<div className="flex shrink-0 justify-between gap-2 pt-1.75">
 				<DialogClose render={<Button variant="ghost" />} disabled={formik.isSubmitting}>
 					<T id="cancel" />
@@ -192,7 +210,7 @@ function FormBody<Values extends FormikValues>({
 					<HasPermission section={section} permission={MANAGE} hideError>
 						<Button type="submit" disabled={formik.isSubmitting}>
 							{formik.isSubmitting && <Spinner />}
-							<T id="save" />
+							<T id="save-changes" />
 						</Button>
 					</HasPermission>
 				</div>
@@ -214,6 +232,23 @@ export function FormDialog<Values extends FormikValues>({
 	remove,
 }: Props<Values>) {
 	const [open, setOpen] = useState(true);
+	const header = (
+		<div className="flex shrink-0 items-center justify-between px-4.5 py-4">
+			<DialogTitle className="text-base/6 font-medium">{title}</DialogTitle>
+			<DialogClose
+				render={
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						className="-my-1"
+						aria-label={intl.formatMessage({ id: "action.close" })}
+					/>
+				}
+			>
+				<IconX />
+			</DialogClose>
+		</div>
+	);
 	const [isWarning, setIsWarning] = useState(false);
 	const formikRef = useRef<FormikProps<Values>>(null);
 
@@ -244,25 +279,12 @@ export function FormDialog<Values extends FormikValues>({
 				showCloseButton={false}
 				className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-dialog p-1.5 ring-border sm:max-w-none md:top-1/2 md:left-1/2 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[672px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:shadow-xl data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:bg-black/50"
 			>
-				<div className="flex shrink-0 items-center justify-between px-4.5 pt-4 pb-4">
-					<DialogTitle className="text-base/6 font-medium">{title}</DialogTitle>
-					<DialogClose
-						render={
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={intl.formatMessage({ id: "action.close" })}
-							/>
-						}
-					>
-						<IconX />
-					</DialogClose>
-				</div>
 				{initialValues ? (
 					<Formik innerRef={formikRef} initialValues={initialValues} onSubmit={submit}>
 						{(formik) => (
 							<FormBody
 								formik={formik}
+								header={header}
 								main={main}
 								cards={cards}
 								section={section}
@@ -271,10 +293,11 @@ export function FormDialog<Values extends FormikValues>({
 							/>
 						)}
 					</Formik>
-				) : loadError ? (
-					<ErrorMessage error={loadError} />
 				) : (
-					<Loading />
+					<Frame>
+						{header}
+						{loadError ? <ErrorMessage error={loadError} /> : <Loading />}
+					</Frame>
 				)}
 				{/* Nested, so that Escape and clicks on the warning don't reach the form's popup. */}
 				<AlertDialog open={isWarning} onOpenChange={setIsWarning}>

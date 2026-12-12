@@ -12,7 +12,7 @@ interface Host {
 
 export const linkClass = "hover:underline underline-offset-4";
 
-export const certificateLabel = ({ certificate }: Host) => {
+export const certificateLabel = ({ certificate }: Pick<Host, "certificate">) => {
 	if (!certificate) return "no-tls";
 	const labels: Record<string, string> = { letsencrypt: "lets-encrypt", other: "certificates.custom" };
 	return labels[certificate.provider] ?? certificate.provider;

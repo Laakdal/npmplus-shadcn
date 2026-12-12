@@ -199,14 +199,16 @@ const optionFields = [
 	"npmplusAuthRequestUpstream",
 ] as const;
 
-const differs = <T>(values: T, defaults: T, fields: readonly (keyof T)[]) =>
-	fields.some((field) => (values[field] ?? defaults[field]) !== defaults[field]);
+const changes = <T>(values: T, defaults: T, fields: readonly (keyof T)[]) =>
+	fields.filter((field) => (values[field] ?? defaults[field]) !== defaults[field]).length;
+
+const differs = <T>(values: T, defaults: T, fields: readonly (keyof T)[]) => changes(values, defaults, fields) > 0;
 
 const defaultHost = toFormValues({});
 const defaultLocation = newLocation();
 
-export const usesMoreOptions = (host: ProxyHostValues): boolean =>
-	differs(host, defaultHost, [...optionFields, "npmplusLocationConfig"]);
+export const optionChanges = (host: ProxyHostValues): number =>
+	changes(host, defaultHost, [...optionFields, "npmplusLocationConfig"]);
 
 export const locationUsesMoreOptions = (location: LocationValues): boolean =>
 	differs(location, defaultLocation, [...optionFields, "npmplusAccessListType", "advancedConfig"]);

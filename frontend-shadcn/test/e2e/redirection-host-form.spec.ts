@@ -9,7 +9,7 @@ import {
 	listRedirectionHosts,
 	test,
 } from "./fixtures";
-import { choose, option, save } from "./proxy-host-dialog";
+import { cardHeader, choose, openCard, option, save } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => {
 	await deleteAllRedirectionHosts(api);
@@ -85,14 +85,12 @@ test("saves the scheme, code, path handling and group", async ({ page, api }) =>
 	expect(saved.meta).not.toHaveProperty("directory");
 });
 
-test("the forward domain is required, and its tab is marked", async ({ page, api }) => {
+test("the forward domain is required, and saving scrolls to it", async ({ page, api }) => {
 	const dialog = await openNew(page);
 	await dialog.getByLabel("Domain Names").fill("new.old.example.com");
-	await dialog.getByRole("tab", { name: "Advanced" }).click();
+	await openCard(dialog, "Advanced");
 	await save(dialog);
-	await expect(dialog.getByRole("tab", { name: /Details/ })).toHaveAttribute("aria-selected", "true");
-	await expect(dialog.getByText("This is required")).toBeVisible();
-	await expect(dialog.getByRole("tab", { name: /Details/ })).toContainText("Has errors");
+	await expect(dialog.getByText("This is required")).toBeInViewport();
 	expect(await listRedirectionHosts(api)).toHaveLength(0);
 });
 
@@ -122,7 +120,7 @@ test("TLS options need a certificate, as on proxy hosts", async ({ page, api }) 
 	const certificate = await createCustomCertificate(api, "Test certificate");
 	await createRedirectionHost(api);
 	const dialog = await openEdit(page);
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	const force = option(dialog, "Force HTTPS");
 	await expect(force).toBeDisabled();
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /Test certificate/);
@@ -135,14 +133,14 @@ test("TLS options need a certificate, as on proxy hosts", async ({ page, api }) 
 	await expect(page.getByRole("row", { name: /app\.old\.example\.com/ })).toContainText("Custom");
 });
 
-test("the Advanced tab is starred while it holds nginx config, which is saved", async ({ page, api }) => {
+test("the Advanced card says customized while it holds nginx config, which is saved", async ({ page, api }) => {
 	await createRedirectionHost(api);
 	const dialog = await openEdit(page);
-	const advanced = dialog.getByRole("tab", { name: /Advanced/ });
-	await expect(advanced).toHaveText("Advanced");
+	const advanced = cardHeader(dialog, /^Advanced/);
+	await expect(advanced).toContainText("Using defaults");
 	await advanced.click();
 	await dialog.getByLabel("Custom Nginx Configuration").fill("add_header X-Test 1;");
-	await expect(advanced).toHaveText("Advanced *");
+	await expect(advanced).toContainText("1 customized");
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 	expect((await listRedirectionHosts(api))[0].advanced_config).toBe("add_header X-Test 1;");

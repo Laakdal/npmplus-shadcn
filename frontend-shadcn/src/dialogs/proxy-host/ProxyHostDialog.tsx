@@ -1,30 +1,57 @@
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { CertificateFields } from "src/components/form/CertificateFields";
-import { FormDialog, type FormTab } from "src/dialogs/FormDialog";
+import { CodeField } from "src/components/form/CodeField";
+import { advancedChanges, tlsChanges } from "src/components/form/cardChanges";
+import { customized, type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
 import { useProxyHost, useSetProxyHost } from "src/hooks";
 import { showObjectSuccess } from "src/lib/notify";
 import { T } from "src/locale";
 import { PROXY_HOSTS } from "src/modules/Permissions";
-import { AdvancedLabel, AdvancedTab } from "./AdvancedTab";
+import { AdvancedTab } from "./AdvancedTab";
 import { DetailsTab } from "./DetailsTab";
-import { LocationsLabel, LocationsTab } from "./LocationsTab";
-import { type ProxyHostValues, toFormValues, toPayload } from "./values";
+import { LocationsTab } from "./LocationsTab";
+import { OptionFields } from "./OptionFields";
+import { optionChanges, type ProxyHostValues, toFormValues, toPayload } from "./values";
 
-const tabs: FormTab[] = [
-	{
-		id: "details",
-		label: <T id="column.details" />,
-		fields: ["domainNames", "forwardHost", "forwardPort", "npmplusAuthRequestUpstream"],
-		content: <DetailsTab />,
-	},
-	{ id: "locations", label: <LocationsLabel />, fields: ["locations"], content: <LocationsTab /> },
+const cards: FormCardDef<ProxyHostValues>[] = [
 	{
 		id: "tls",
-		label: <T id="column.ssl" />,
+		title: <T id="column.ssl" />,
+		summary: <T id="section.tls.summary" />,
 		fields: ["meta.propagationSeconds"],
+		badge: (values) => customized(tlsChanges(values)),
 		content: <CertificateFields />,
 	},
-	{ id: "advanced", label: <AdvancedLabel />, fields: [], content: <AdvancedTab /> },
+	{
+		id: "options",
+		title: <T id="section.options" />,
+		summary: <T id="section.options.summary" />,
+		fields: ["npmplusAuthRequestUpstream"],
+		badge: (values) => customized(optionChanges(values)),
+		content: (
+			<>
+				<OptionFields />
+				<CodeField name="npmplusLocationConfig" label={<T id="host.location-config" />} collapsible />
+			</>
+		),
+	},
+	{
+		id: "locations",
+		title: <T id="column.custom-locations" />,
+		summary: <T id="section.locations.summary" />,
+		fields: ["locations"],
+		badge: ({ locations }) =>
+			locations.length > 0 && <T id="section.locations" data={{ count: locations.length }} />,
+		content: <LocationsTab />,
+	},
+	{
+		id: "advanced",
+		title: <T id="domains.advanced" />,
+		summary: <T id="section.advanced.summary" />,
+		fields: [],
+		badge: (values) => customized(advancedChanges(values)),
+		content: <AdvancedTab />,
+	},
 ];
 
 interface ShowProps {
@@ -48,7 +75,8 @@ const ProxyHostDialog = EasyModal.create(({ hostId, clone, remove }: ShowProps &
 		<FormDialog
 			title={<T id={savedId ? "object.edit" : "object.add"} tData={{ object: "proxy-host" }} />}
 			section={PROXY_HOSTS}
-			tabs={tabs}
+			main={<DetailsTab />}
+			cards={cards}
 			initialValues={data && toFormValues(data)}
 			loadError={error}
 			onSubmit={save}

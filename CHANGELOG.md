@@ -11,7 +11,7 @@ Built on NPMplus `2026-12-09-r2`.
 - New sign-in page with a dark theme, including two-factor codes and OIDC.
 - New layout: sidebar menu, language and theme buttons, and a slide-out menu on phones. Pages that are not ready yet say so.
 - New Proxy Hosts list: search, sorting, groups, status with the nginx error, enable, disable, delete and help.
-- New proxy host popup for adding, editing and cloning, with the same four tabs as before and a warning before unsaved changes are lost.
+- New proxy host popup for adding, editing and cloning, with a warning before unsaved changes are lost. Like Cloudflare's, it is one scrolling form: the main fields at the top, then folding cards for TLS, Options, Custom Locations and Advanced. Each card says "Using defaults" or how many settings were changed, opens by itself when it has changes or an error, and Cancel sits on the left.
 - Cloudflare-style look in the dark theme: its colours, button and field sizes, table spacing, menus and a footer bar.
 - The Proxy Hosts list shows when each host was created.
 - A short line under the Proxy Hosts title says what the page is for.
@@ -30,7 +30,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Dropdown lists look like Cloudflare's: one line per choice, with a short grey note on the right, such as a certificate's expiry date.
 - Switching between light and dark changes the whole page at once, like Cloudflare.
 - Pages open straight in the saved theme: the light theme no longer flashes dark while the page loads.
-- On phones: footer links are easier to tap, the popup's tabs fit without scrolling, Edit buttons line up, and a long nginx error shows one line until tapped.
+- On phones: footer links are easier to tap, Edit buttons line up, and a long nginx error shows one line until tapped.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.
 
 ### Different from the original UI

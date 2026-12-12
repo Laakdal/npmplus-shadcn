@@ -1001,6 +1001,30 @@
 	"streams.udp": {
 		"defaultMessage": "UDP"
 	},
+	"section.advanced.summary": {
+		"defaultMessage": "Custom nginx configuration"
+	},
+	"section.customized": {
+		"defaultMessage": "{count} customized"
+	},
+	"section.locations": {
+		"defaultMessage": "{count, plural, one {# location} other {# locations}}"
+	},
+	"section.locations.summary": {
+		"defaultMessage": "Send some paths to another server"
+	},
+	"section.options": {
+		"defaultMessage": "Options"
+	},
+	"section.options.summary": {
+		"defaultMessage": "Headers, buffering, auth request"
+	},
+	"section.tls.summary": {
+		"defaultMessage": "Certificate, Force HTTPS, HSTS, HTTP/3"
+	},
+	"section.using-defaults": {
+		"defaultMessage": "Using defaults"
+	},
 	"tab-has-errors": {
 		"defaultMessage": "Has errors"
 	},

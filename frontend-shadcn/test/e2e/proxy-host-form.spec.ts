@@ -9,7 +9,17 @@ import {
 	listProxyHosts,
 	test,
 } from "./fixtures";
-import { choose, fillDestination, openEdit, openNew, option, proxyHostDialog, save } from "./proxy-host-dialog";
+import {
+	cardPanel,
+	choose,
+	fillDestination,
+	openCard,
+	openEdit,
+	openNew,
+	option,
+	proxyHostDialog,
+	save,
+} from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => {
 	await deleteAllProxyHosts(api);
@@ -266,13 +276,12 @@ test("custom access list", async ({ page, api }) => {
 	});
 });
 
-test("missing domain marks the field and tab", async ({ page, api }) => {
+test("missing domain marks the field", async ({ page, api }) => {
 	const dialog = await openNew(page);
 	await fillDestination(dialog);
 	await save(dialog);
 	await expect(dialog.getByRole("alert")).toHaveText("This is required");
 	await expect(dialog.getByLabel("Domain Names")).toHaveAttribute("aria-invalid", "true");
-	await expect(dialog.getByRole("tab", { name: "Details" })).toContainText("Has errors");
 	expect(await listProxyHosts(api)).toHaveLength(0);
 });
 
@@ -302,7 +311,7 @@ test("view-only users can't save", async ({ api, signInAs }) => {
 
 test("config boxes stay closed until they are used", async ({ page, api }) => {
 	const boxes = [
-		["Details", "Location Configuration"],
+		["Options", "Location Configuration"],
 		["Custom Locations", "Custom Nginx Configuration"],
 	];
 	const config = "proxy_read_timeout 60s;";
@@ -319,9 +328,10 @@ test("config boxes stay closed until they are used", async ({ page, api }) => {
 	await page.goto("/nginx/proxy");
 	let dialog = await openEdit(page);
 	for (const [tab, name] of boxes) {
-		await dialog.getByRole("tab", { name: tab }).click();
-		const panel = dialog.getByRole("tabpanel", { name: tab });
-		await expect(panel.getByRole("button", { name: "More options" })).toHaveAttribute("aria-expanded", "true");
+		await openCard(dialog, tab);
+		const panel = cardPanel(dialog, new RegExp(`^${tab}`));
+		if (tab === "Custom Locations")
+			await expect(panel.getByRole("button", { name: "More options" })).toHaveAttribute("aria-expanded", "true");
 		await expect(panel.getByRole("textbox", { name })).toBeHidden();
 		await panel.getByRole("button", { name }).click();
 		await panel.getByRole("textbox", { name }).fill(config);
@@ -338,8 +348,8 @@ test("config boxes stay closed until they are used", async ({ page, api }) => {
 	await page.goto("/nginx/proxy");
 	dialog = await openEdit(page);
 	for (const [tab, name] of boxes) {
-		await dialog.getByRole("tab", { name: tab }).click();
-		await expect(dialog.getByRole("tabpanel", { name: tab }).getByRole("textbox", { name })).toHaveValue(config);
+		await openCard(dialog, tab);
+		await expect(cardPanel(dialog, new RegExp(`^${tab}`)).getByRole("textbox", { name })).toHaveValue(config);
 	}
 });
 
@@ -353,22 +363,17 @@ test("fields are as tall as Cloudflare's", async ({ page }) => {
 		dialog.getByLabel("Access", { exact: true }),
 	];
 	for (const field of fields) expect((await field.boundingBox())?.height).toBe(36);
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	expect((await dialog.getByLabel("TLS Certificate", { exact: true }).boundingBox())?.height).toBe(36);
 });
 
-test("the popup scrolls with a thin scrollbar of its own", async ({ page }) => {
+test("the popup scrolls with a thin scrollbar", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 600 });
 	const dialog = await openNew(page);
-	await dialog.getByRole("button", { name: "More options" }).click();
-	const panel = dialog.getByRole("tabpanel", { name: "Details" });
-	const scroller = panel.locator("[data-slot=scroll-area-viewport]");
-	const native = await scroller.evaluate((element: HTMLElement) => ({
-		gutter: element.offsetWidth - element.clientWidth,
-		scrolls: element.scrollHeight > element.clientHeight,
-	}));
-	expect(native).toEqual({ gutter: 0, scrolls: true });
-	await expect(panel.locator("[data-slot=scroll-area-thumb]")).toBeVisible();
+	await openCard(dialog, "Options");
+	const scroller = dialog.locator("[data-slot=form-body]");
+	await expect(scroller).toHaveCSS("scrollbar-width", "thin");
+	expect(await scroller.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 	await scroller.hover();
 	await page.mouse.wheel(0, 2000);
 	await expect(dialog.getByRole("button", { name: "Location Configuration" })).toBeInViewport();
@@ -377,12 +382,12 @@ test("the popup scrolls with a thin scrollbar of its own", async ({ page }) => {
 test("header and buttons stay put", async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 600 });
 	const dialog = await openNew(page);
-	await dialog.getByRole("button", { name: "More options" }).click();
+	await openCard(dialog, "Options");
 	const last = dialog.getByRole("button", { name: "Location Configuration" });
 	await last.scrollIntoViewIfNeeded();
 	await expect(last).toBeInViewport();
 	await expect(dialog.getByLabel("Domain Names")).not.toBeInViewport();
-	await expect(dialog.getByRole("tab", { name: "Details" })).toBeInViewport({ ratio: 1 });
+	await expect(dialog.getByRole("heading", { name: "Add Proxy Host" })).toBeInViewport({ ratio: 1 });
 	await expect(dialog.getByRole("button", { name: "Save" })).toBeInViewport({ ratio: 1 });
 });
 

@@ -28,3 +28,22 @@ export async function choose(page: Page, trigger: Locator, name: string | RegExp
 	await page.getByRole("option", { name }).click();
 	await expect(page.getByRole("listbox")).toBeHidden();
 }
+
+/** Opens a folding card in the popup by its title. Details is the part above the cards, always shown. */
+export async function openCard(dialog: Locator, name: string | RegExp) {
+	if (name === "Details" || (name instanceof RegExp && name.source.includes("Details"))) return;
+	const title = typeof name === "string" ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) : name;
+	const header = cardHeader(dialog, title);
+	if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
+}
+
+export const cardHeader = (dialog: Locator, title: RegExp) =>
+	dialog.locator("[data-slot=collapsible-trigger]").filter({ hasText: title }).first();
+
+/** The folding part of a card, found by its header's title. */
+export const cardPanel = (dialog: Locator, title: RegExp) =>
+	dialog
+		.locator("[data-slot=collapsible]")
+		.filter({ has: cardHeader(dialog, title) })
+		.locator("[data-slot=collapsible-content]")
+		.first();

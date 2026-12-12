@@ -99,15 +99,3 @@ export function LocationsTab() {
 		</div>
 	);
 }
-
-export function LocationsLabel() {
-	const { values } = useFormikContext<ProxyHostValues>();
-	return (
-		<>
-			<T id="column.custom-locations" />
-			{values.locations.length > 0 && (
-				<span className="text-xs text-muted-foreground">{values.locations.length}</span>
-			)}
-		</>
-	);
-}

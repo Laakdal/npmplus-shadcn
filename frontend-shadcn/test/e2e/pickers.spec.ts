@@ -7,7 +7,7 @@ import {
 	expect,
 	test,
 } from "./fixtures";
-import { choose, openNew } from "./proxy-host-dialog";
+import { choose, openCard, openNew } from "./proxy-host-dialog";
 
 const cf = { list: "rgb(15, 15, 15)", edge: "rgb(51, 51, 51)", picked: "rgb(38, 38, 38)" };
 
@@ -41,7 +41,7 @@ test("certificate choices are one line each, with a short grey note on the right
 	await deleteAllCertificates(api);
 	await createCustomCertificate(api, "Picker test certificate");
 	const dialog = await openNew(page);
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	const list = await expectCloudflareList(page, dialog.getByLabel("TLS Certificate", { exact: true }));
 	await expect(list.getByRole("option", { name: "None", exact: true })).toBeVisible();
 	const request = list.getByRole("option", { name: /Request a new Certificate/ });
@@ -119,7 +119,7 @@ test("Escape closes the certificate search and leaves the popup, the choice and 
 	await deleteAllCertificates(api);
 	await createCustomCertificate(api, "Escape test certificate");
 	const dialog = await openNew(page);
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	const certificate = dialog.getByLabel("TLS Certificate", { exact: true });
 	await choose(page, certificate, /Escape test certificate/);
 	await expectEscapeKeeps(page, dialog, certificate, /Escape test certificate/, () => page.keyboard.type("none"));

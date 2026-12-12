@@ -9,7 +9,7 @@ import {
 	expect,
 } from "./fixtures";
 import { normalizedHosts, openEditOriginal, openNewOriginal, saveOriginal, test } from "./original";
-import { choose, openNew, option, proxyHostDialog, save } from "./proxy-host-dialog";
+import { choose, openCard, openNew, option, proxyHostDialog, save } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api, originalApi }) => {
 	for (const target of [api, originalApi]) {
@@ -57,12 +57,12 @@ test("new host with options", async ({ page, api, originalPage, originalApi }) =
 	await option(dialog, "Send noindex header").click();
 	await option(dialog, "Disable Request Buffering").click();
 	await choose(page, dialog.getByLabel("X-Frame-Options"), "DENY");
-	await dialog.getByRole("tab", { name: "Custom Locations" }).click();
+	await openCard(dialog, "Custom Locations");
 	await dialog.getByRole("button", { name: "Add Location" }).click();
 	const card = dialog.getByRole("group", { name: "Location 1", exact: true });
 	await card.getByLabel("Path", { exact: true }).fill("/api");
 	await card.getByLabel("Forward Hostname / IP / Path").fill("10.0.0.6");
-	await dialog.getByRole("tab", { name: "Details" }).click();
+	await openCard(dialog, "Details");
 	await dialog.getByLabel("Group").fill("Media");
 	await save(dialog);
 	await expect(dialog).toBeHidden();

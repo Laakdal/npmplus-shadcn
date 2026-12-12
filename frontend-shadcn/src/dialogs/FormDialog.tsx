@@ -1,6 +1,7 @@
 import { IconX } from "@tabler/icons-react";
 import { Formik, type FormikProps, type FormikValues, getIn } from "formik";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
+import { FormCard, FormCards } from "src/components/form/FormCard";
 import { HasPermission } from "src/components/HasPermission";
 import { Loading } from "src/components/Loading";
 import { Alert, AlertDescription } from "src/components/ui/alert";
@@ -15,24 +16,29 @@ import {
 } from "src/components/ui/alert-dialog";
 import { Button } from "src/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "src/components/ui/dialog";
-import { ScrollArea } from "src/components/ui/scroll-area";
 import { Spinner } from "src/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "src/components/ui/tabs";
 import { intl, T } from "src/locale";
 import { MANAGE, type Section } from "src/modules/Permissions";
 
-export interface FormTab {
+export const customized = (count: number) => count > 0 && <T id="section.customized" data={{ count }} />;
+
+export interface FormCardDef<Values> {
 	id: string;
-	label: ReactNode;
-	/** Formik names in this tab, so that it can point out its errors. */
+	title: ReactNode;
+	summary: ReactNode;
+	/** Formik names in this card, so that it can open on and point out their errors. */
 	fields: string[];
+	/** What differs from a new item, or nothing while it uses the defaults. */
+	badge: (values: Values) => ReactNode;
 	content: ReactNode;
 }
 
 interface Props<Values> {
 	title: ReactNode;
 	section: Section;
-	tabs: FormTab[];
+	/** Always shown, above the cards. */
+	main: ReactNode;
+	cards: FormCardDef<Values>[];
 	/** Leave undefined while loading. Later changes are ignored, so a refresh can't overwrite input. */
 	initialValues: Values | undefined;
 	loadError?: Error | null;
@@ -55,10 +61,16 @@ function ErrorMessage({ error }: { error: any }) {
 
 function FormBody<Values extends FormikValues>({
 	formik,
-	tabs,
+	main,
+	cards,
 	section,
-}: Pick<Props<Values>, "tabs" | "section"> & { formik: FormikProps<Values> }) {
-	const [activeTab, setActiveTab] = useState(tabs[0].id);
+}: Pick<Props<Values>, "main" | "cards" | "section"> & { formik: FormikProps<Values> }) {
+	const [open, setOpen] = useState(() =>
+		cards.filter((card) => card.badge(formik.initialValues)).map(({ id }) => id),
+	);
+	const formRef = useRef<HTMLFormElement>(null);
+	const hasError = (fields: string[], errors: object, touched?: object) =>
+		fields.some((field) => getIn(errors, field) && (!touched || getIn(touched, field)));
 
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
@@ -67,47 +79,46 @@ function FormBody<Values extends FormikValues>({
 		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 		await new Promise((resolve) => setTimeout(resolve));
 		const errors = await formik.validateForm();
-		const tabWithError = tabs.find(({ fields }) => fields.some((field) => getIn(errors, field)));
-		if (tabWithError) setActiveTab(tabWithError.id);
+		const withErrors = cards.filter(({ fields }) => hasError(fields, errors)).map(({ id }) => id);
+		if (withErrors.length) setOpen((current) => [...new Set([...current, ...withErrors])]);
 		await formik.submitForm();
+		requestAnimationFrame(() =>
+			formRef.current?.querySelector("[aria-invalid=true]")?.scrollIntoView({ block: "center" }),
+		);
 	};
 
 	return (
-		<form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-			<Tabs value={activeTab} onValueChange={setActiveTab} className="min-h-0 flex-1 gap-0">
-				<div className="shrink-0 overflow-x-auto border-b px-3">
-					<TabsList variant="line" className="h-10! gap-0 sm:gap-2">
-						{tabs.map(({ id, label, fields }) => (
-							<TabsTrigger
+		<form ref={formRef} noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+			{formik.status?.error && <ErrorMessage error={formik.status.error} />}
+			<div
+				data-slot="form-body"
+				className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+			>
+				<div className="space-y-6 px-4.5 pt-1 pb-4.5">
+					<div className="space-y-5">{main}</div>
+					<FormCards>
+						{cards.map(({ id, title, summary, fields, badge, content }) => (
+							<FormCard
 								key={id}
-								value={id}
-								className="px-1.5 after:bottom-[-3px]! after:bg-primary sm:px-2"
+								title={title}
+								summary={summary}
+								badge={badge(formik.values)}
+								hasError={hasError(fields, formik.errors, formik.touched)}
+								open={open.includes(id)}
+								onOpenChange={(isOpen) =>
+									setOpen((current) =>
+										isOpen ? [...current, id] : current.filter((other) => other !== id),
+									)
+								}
 							>
-								{label}
-								{fields.some(
-									(field) => getIn(formik.errors, field) && getIn(formik.touched, field),
-								) && (
-									<span className="size-1.5 rounded-full bg-destructive">
-										<span className="sr-only">
-											<T id="tab-has-errors" />
-										</span>
-									</span>
-								)}
-							</TabsTrigger>
+								{content}
+							</FormCard>
 						))}
-					</TabsList>
+					</FormCards>
 				</div>
-				{formik.status?.error && <ErrorMessage error={formik.status.error} />}
-				{tabs.map(({ id, content }) => (
-					<TabsContent key={id} value={id} keepMounted tabIndex={-1} className="flex min-h-0 flex-col">
-						<ScrollArea className="min-h-0 flex-1">
-							<div className="p-5">{content}</div>
-						</ScrollArea>
-					</TabsContent>
-				))}
-			</Tabs>
-			<div className="flex shrink-0 justify-end gap-2 border-t px-5 py-3">
-				<DialogClose render={<Button variant="outline" />} disabled={formik.isSubmitting}>
+			</div>
+			<div className="flex shrink-0 justify-between gap-2 pt-1.75">
+				<DialogClose render={<Button variant="ghost" />} disabled={formik.isSubmitting}>
 					<T id="cancel" />
 				</DialogClose>
 				<HasPermission section={section} permission={MANAGE} hideError>
@@ -124,7 +135,8 @@ function FormBody<Values extends FormikValues>({
 export function FormDialog<Values extends FormikValues>({
 	title,
 	section,
-	tabs,
+	main,
+	cards,
 	initialValues,
 	loadError,
 	onSubmit,
@@ -159,10 +171,10 @@ export function FormDialog<Values extends FormikValues>({
 		<Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={(isOpen) => !isOpen && remove()}>
 			<DialogContent
 				showCloseButton={false}
-				className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-none md:top-1/2 md:left-1/2 md:h-[min(720px,85dvh)] md:w-[760px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:bg-black/50"
+				className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-dialog p-1.5 ring-border sm:max-w-none md:top-1/2 md:left-1/2 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[672px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:shadow-xl data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:bg-black/50"
 			>
-				<div className="flex shrink-0 items-center justify-between px-5 pt-4 pb-2">
-					<DialogTitle className="font-semibold">{title}</DialogTitle>
+				<div className="flex shrink-0 items-center justify-between px-4.5 pt-4 pb-4">
+					<DialogTitle className="text-base/6 font-medium">{title}</DialogTitle>
 					<DialogClose
 						render={
 							<Button
@@ -177,7 +189,7 @@ export function FormDialog<Values extends FormikValues>({
 				</div>
 				{initialValues ? (
 					<Formik innerRef={formikRef} initialValues={initialValues} onSubmit={submit}>
-						{(formik) => <FormBody formik={formik} tabs={tabs} section={section} />}
+						{(formik) => <FormBody formik={formik} main={main} cards={cards} section={section} />}
 					</Formik>
 				) : loadError ? (
 					<ErrorMessage error={loadError} />

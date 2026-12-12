@@ -10,7 +10,7 @@ import {
 	expect,
 } from "./fixtures";
 import { chooseOriginal, normalizedHosts, openEditOriginal, openNewOriginal, saveOriginal, test } from "./original";
-import { choose, option, proxyHostDialog, save } from "./proxy-host-dialog";
+import { choose, openCard, option, proxyHostDialog, save } from "./proxy-host-dialog";
 
 async function seed(api: APIRequestContext) {
 	await deleteAllProxyHosts(api);
@@ -108,17 +108,17 @@ test("every option, TLS with mTLS, and a changed location", async ({ page, api, 
 	await choose(page, dialog.getByRole("combobox", { name: "X-Frame-Options", exact: true }), "upstream");
 	await choose(page, dialog.getByRole("combobox", { name: "Auth Request", exact: true }), "authelia (modern)");
 	await dialog.getByRole("textbox", { name: "Auth Request Upstream" }).fill("http://10.0.0.4:9091");
-	await dialog.getByRole("tab", { name: /^Custom Locations/ }).click();
+	await openCard(dialog, /^Custom Locations/);
 	const card = dialog.getByRole("group", { name: "Location 1", exact: true });
 	await choose(page, card.getByRole("combobox", { name: "Match" }), "~*");
 	await openMore(card);
 	await option(card, "Send noindex header and block some user agents").click();
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	await option(dialog, "HTTP/3 Support").click();
 	await option(dialog, "HSTS Subdomains+Preload").click();
 	await choose(page, dialog.getByRole("combobox", { name: "mTLS Certificate", exact: true }), /^Client CA/);
 	await option(dialog, "Make mTLS Optional").click();
-	await dialog.getByRole("tab", { name: /^Advanced/ }).click();
+	await openCard(dialog, /^Advanced/);
 	await dialog.getByRole("textbox", { name: "Custom Nginx Configuration" }).fill("client_max_body_size 2g;");
 	await save(dialog);
 	await expect(dialog).toBeHidden();

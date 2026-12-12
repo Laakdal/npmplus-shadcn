@@ -1,7 +1,8 @@
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { CertificateFields } from "src/components/form/CertificateFields";
-import { FormDialog, type FormTab } from "src/dialogs/FormDialog";
-import { AdvancedLabel, AdvancedTab } from "src/dialogs/proxy-host/AdvancedTab";
+import { advancedChanges, tlsChanges } from "src/components/form/cardChanges";
+import { customized, type FormCardDef, FormDialog } from "src/dialogs/FormDialog";
+import { AdvancedTab } from "src/dialogs/proxy-host/AdvancedTab";
 import { useRedirectionHost, useSetRedirectionHost } from "src/hooks";
 import { showObjectSuccess } from "src/lib/notify";
 import { T } from "src/locale";
@@ -9,20 +10,23 @@ import { REDIRECTION_HOSTS } from "src/modules/Permissions";
 import { DetailsTab } from "./DetailsTab";
 import { type RedirectionHostValues, toFormValues, toPayload } from "./values";
 
-const tabs: FormTab[] = [
-	{
-		id: "details",
-		label: <T id="column.details" />,
-		fields: ["domainNames", "forwardDomainName"],
-		content: <DetailsTab />,
-	},
+const cards: FormCardDef<RedirectionHostValues>[] = [
 	{
 		id: "tls",
-		label: <T id="column.ssl" />,
+		title: <T id="column.ssl" />,
+		summary: <T id="section.tls.summary" />,
 		fields: ["meta.propagationSeconds"],
+		badge: (values) => customized(tlsChanges(values)),
 		content: <CertificateFields />,
 	},
-	{ id: "advanced", label: <AdvancedLabel />, fields: [], content: <AdvancedTab /> },
+	{
+		id: "advanced",
+		title: <T id="domains.advanced" />,
+		summary: <T id="section.advanced.summary" />,
+		fields: [],
+		badge: (values) => customized(advancedChanges(values)),
+		content: <AdvancedTab />,
+	},
 ];
 
 const RedirectionHostDialog = EasyModal.create(({ hostId, remove }: { hostId: number | "new" } & InnerModalProps) => {
@@ -39,7 +43,8 @@ const RedirectionHostDialog = EasyModal.create(({ hostId, remove }: { hostId: nu
 		<FormDialog
 			title={<T id={savedId ? "object.edit" : "object.add"} tData={{ object: "redirection-host" }} />}
 			section={REDIRECTION_HOSTS}
-			tabs={tabs}
+			main={<DetailsTab />}
+			cards={cards}
 			initialValues={data && toFormValues(data)}
 			loadError={error}
 			onSubmit={save}

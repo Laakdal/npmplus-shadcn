@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
-import { openNew } from "./proxy-host-dialog";
+import { openCard, openNew } from "./proxy-host-dialog";
 
 test.use({ viewport: { width: 1920, height: 983 }, colorScheme: "dark" });
 
@@ -100,9 +100,9 @@ test("form fields: domain list, searchable select and code box share the text bo
 	const dialog = await openNew(page);
 	await expect(dialog.getByLabel("Forward Hostname / IP / Path")).toHaveCSS("background-color", cf.fill);
 	await expect(dialog.locator("[data-slot=domain-names]")).toHaveCSS("background-color", cf.fill);
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toHaveCSS("background-color", cf.fill);
-	await dialog.getByRole("tab", { name: "Advanced" }).click();
+	await openCard(dialog, "Advanced");
 	await expect(dialog.locator("[data-color-mode]")).toHaveCSS("background-color", cf.fill);
 });
 

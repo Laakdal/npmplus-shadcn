@@ -17,8 +17,7 @@ async function tabTo(page: Page, target: Locator) {
 			if (!element || element === document.body) return "";
 			await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})));
 			for (let shown: Element | null = element; shown && shown !== document.body; shown = shown.parentElement) {
-				if (shown !== element && shown.matches('[role$="dialog"], [role="tabpanel"], form, main, header, nav'))
-					break;
+				if (shown !== element && shown.matches('[role$="dialog"], form, main, header, nav')) break;
 				const { outlineStyle, boxShadow } = getComputedStyle(shown);
 				if (outlineStyle !== "none" || /\b[1-9]\d*(\.\d+)?px/.test(boxShadow)) return "";
 			}
@@ -63,8 +62,7 @@ test("adds and deletes a host without a mouse", async ({ page, api }) => {
 	await page.keyboard.press("Enter");
 	await type(dialog.getByLabel("Forward Hostname / IP / Path"), "10.0.0.9");
 	await type(dialog.getByLabel("Forward Port"), "8080");
-	await tabTo(page, dialog.getByRole("tab", { name: "Details" }));
-	await page.keyboard.press("ArrowRight");
+	await tabTo(page, dialog.locator("[data-slot=collapsible-trigger]").filter({ hasText: /^Custom Locations/ }));
 	await page.keyboard.press("Enter");
 	await press(dialog.getByRole("button", { name: "Add Location" }));
 	const card = dialog.getByRole("group", { name: "Location 1", exact: true });

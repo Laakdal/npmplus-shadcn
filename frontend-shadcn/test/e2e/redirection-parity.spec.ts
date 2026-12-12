@@ -9,7 +9,7 @@ import {
 	expect,
 } from "./fixtures";
 import { chooseOriginal, normalizedRedirectionHosts, saveOriginal, test } from "./original";
-import { choose, option, save } from "./proxy-host-dialog";
+import { choose, openCard, option, save } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api, originalApi }) => {
 	for (const target of [api, originalApi]) {
@@ -82,13 +82,13 @@ test("new host with every field changed", async ({ page, api, originalPage, orig
 	await choose(page, dialog.getByLabel("HTTP Code"), "302 Moved temporarily");
 	await option(dialog, "Preserve Path").click();
 	await dialog.getByLabel("Group").fill(" Media ");
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /Test certificate/);
 	await option(dialog, "Force HTTPS").click();
 	await option(dialog, "HTTP/3 Support").click();
 	await option(dialog, "HSTS Enabled").click();
 	await option(dialog, "HSTS Subdomains+Preload").click();
-	await dialog.getByRole("tab", { name: /^Advanced/ }).click();
+	await openCard(dialog, /^Advanced/);
 	await dialog.getByRole("textbox", { name: "Custom Nginx Configuration" }).fill("add_header X-Test 1;");
 	await save(dialog);
 	await expect(dialog).toBeHidden();
@@ -119,7 +119,7 @@ test("Force HTTPS switched on and off again", async ({ page, api, originalPage, 
 	for (const target of [api, originalApi]) await createCustomCertificate(target, "Test certificate");
 
 	const dialog = await openNewOurs(page);
-	await dialog.getByRole("tab", { name: "TLS" }).click();
+	await openCard(dialog, "TLS");
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /Test certificate/);
 	await option(dialog, "Force HTTPS").click();
 	await option(dialog, "Force HTTPS").click();

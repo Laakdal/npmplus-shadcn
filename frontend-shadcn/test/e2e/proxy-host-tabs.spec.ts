@@ -8,21 +8,20 @@ import {
 	listProxyHosts,
 	test,
 } from "./fixtures";
-import { choose, fillDestination, openEdit, openNew, option, save } from "./proxy-host-dialog";
+import { cardHeader, choose, fillDestination, openCard, openEdit, openNew, option, save } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => {
 	await deleteAllProxyHosts(api);
 	await deleteAllCertificates(api);
 });
 
-const openTab = (dialog: Locator, name: string) => dialog.getByRole("tab", { name }).click();
 const location = (dialog: Locator, number: number) =>
 	dialog.getByRole("group", { name: `Location ${number}`, exact: true });
 
-async function editTab(page: Page, tab: string) {
+async function editCard(page: Page, tab: string) {
 	await page.goto("/nginx/proxy");
 	const dialog = await openEdit(page);
-	await openTab(dialog, tab);
+	await openCard(dialog, tab);
 	return dialog;
 }
 
@@ -46,19 +45,22 @@ const savedLocation = (path: string, overrides = {}) => ({
 test("blank location path blocks saving", async ({ page, api }) => {
 	await createProxyHost(api);
 	const [before] = await listProxyHosts(api);
-	const dialog = await editTab(page, "Custom Locations");
+	const dialog = await editCard(page, "Custom Locations");
 	await dialog.getByRole("button", { name: "Add Location" }).click();
-	await openTab(dialog, "Details");
+	const header = cardHeader(dialog, /^Custom Locations/);
+	await header.click();
+	await expect(header).toHaveAttribute("aria-expanded", "false");
 	await save(dialog);
+	await expect(header).toHaveAttribute("aria-expanded", "true");
 	await expect(location(dialog, 1).getByText("This is required").first()).toBeVisible();
-	await expect(dialog.getByRole("tab", { name: "Custom Locations" })).toContainText("Has errors");
+	await expect(header).toContainText("Has errors");
 	const [after] = await listProxyHosts(api);
 	expect(after.modified_on).toBe(before.modified_on);
 });
 
 test("adds, edits, disables and removes locations", async ({ page, api }) => {
 	await createProxyHost(api);
-	const dialog = await editTab(page, "Custom Locations");
+	const dialog = await editCard(page, "Custom Locations");
 	await addLocation(dialog, 1, "/api", "10.0.0.6", "3000");
 	await choose(page, location(dialog, 1).getByLabel("Match"), "^~");
 	await addLocation(dialog, 2, "/files", "10.0.0.7", "80");
@@ -71,7 +73,7 @@ test("adds, edits, disables and removes locations", async ({ page, api }) => {
 	]);
 
 	await openEdit(page);
-	await openTab(dialog, "Custom Locations");
+	await openCard(dialog, "Custom Locations");
 	await option(location(dialog, 1), "Enabled").click();
 	await location(dialog, 2).getByRole("button", { name: "Remove Location 2" }).click();
 	await save(dialog);
@@ -84,7 +86,7 @@ test("removing a location keeps its neighbour's access setting", async ({ page, 
 	await createProxyHost(api, {
 		locations: [savedLocation("/one"), savedLocation("/two", { npmplus_access_list_type: "public" })],
 	});
-	const dialog = await editTab(page, "Custom Locations");
+	const dialog = await editCard(page, "Custom Locations");
 	await expect(location(dialog, 1).getByRole("button", { name: "More options" })).toHaveAttribute(
 		"aria-expanded",
 		"false",
@@ -104,7 +106,7 @@ test("a location without newer options still opens and saves", async ({ page, ap
 	await createProxyHost(api, { locations: [old] });
 	const [before] = await listProxyHosts(api);
 	expect(before.locations[0]).not.toHaveProperty("npmplus_enabled");
-	const dialog = await editTab(page, "Custom Locations");
+	const dialog = await editCard(page, "Custom Locations");
 	const card = location(dialog, 1);
 	await expect(option(card, "Enabled")).toBeChecked();
 	await card.getByLabel("Forward Port").fill("81");
@@ -119,7 +121,7 @@ test("a location without newer options still opens and saves", async ({ page, ap
 
 test("location options follow the same rules", async ({ page, api }) => {
 	await createProxyHost(api, { locations: [savedLocation("/api"), savedLocation("/other")] });
-	const dialog = await editTab(page, "Custom Locations");
+	const dialog = await editCard(page, "Custom Locations");
 	const card = location(dialog, 2);
 	await card.getByRole("button", { name: "More options" }).click();
 	await option(card, "Disable Request Buffering").click();
@@ -133,7 +135,7 @@ test("location options follow the same rules", async ({ page, api }) => {
 
 test("an older location without auth request shows no upstream box", async ({ page, api }) => {
 	await createProxyHost(api, { locations: [savedLocation("/old", { npmplus_noindex: true })] });
-	const dialog = await editTab(page, "Custom Locations");
+	const dialog = await editCard(page, "Custom Locations");
 	const card = location(dialog, 1);
 	await expect(card.getByRole("button", { name: "More options" })).toHaveAttribute("aria-expanded", "true");
 	await expect(card.getByLabel("Auth Request", { exact: true })).toContainText("none");
@@ -143,7 +145,7 @@ test("an older location without auth request shows no upstream box", async ({ pa
 test("TLS options need a certificate", async ({ page, api }) => {
 	const certificate = await createCustomCertificate(api, "Test certificate");
 	await createProxyHost(api);
-	const dialog = await editTab(page, "TLS");
+	const dialog = await editCard(page, "TLS");
 	const force = option(dialog, "Force HTTPS");
 	const hsts = option(dialog, "HSTS Enabled");
 	await expect(force).toBeDisabled();
@@ -161,14 +163,14 @@ test("TLS options need a certificate", async ({ page, api }) => {
 	expect(host).toMatchObject({ certificate_id: certificate.id, ssl_forced: true, hsts_enabled: true });
 
 	await openEdit(page);
-	await openTab(dialog, "TLS");
+	await openCard(dialog, "TLS");
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /^None/);
 	await expect(force).not.toBeChecked();
 	await expect(hsts).not.toBeChecked();
 });
 
 async function requestCertificate(page: Page, dialog: Locator) {
-	await openTab(dialog, "TLS");
+	await openCard(dialog, "TLS");
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /Request a new Certificate/);
 	await option(dialog, "Use DNS Challenge").click();
 	await dialog.getByLabel("DNS Provider").click();
@@ -279,7 +281,7 @@ test("reopening a host doesn't request its certificate again", async ({ page, ap
 	const { id } = await createProxyHost(api);
 	await page.goto("/nginx/proxy");
 	const dialog = await openEdit(page);
-	await openTab(dialog, "TLS");
+	await openCard(dialog, "TLS");
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /Request a new Certificate/);
 	await page.route(`**/api/nginx/proxy-hosts/${id}`, (route) =>
 		route.request().method() === "PUT" ? route.fulfill({ status: 200, json: { id } }) : route.fallback(),
@@ -287,18 +289,18 @@ test("reopening a host doesn't request its certificate again", async ({ page, ap
 	await save(dialog);
 	await expect(dialog).toBeHidden();
 	await openEdit(page);
-	await openTab(dialog, "TLS");
+	await openCard(dialog, "TLS");
 	await expect(dialog.getByLabel("TLS Certificate", { exact: true })).toContainText("None");
 });
 
 test("the group is on Details under Access, and it and the custom nginx config are saved", async ({ page, api }) => {
 	await createProxyHost(api);
-	const dialog = await editTab(page, "Details");
+	const dialog = await editCard(page, "Details");
 	const group = dialog.getByLabel("Group");
 	const access = await dialog.getByLabel("Access", { exact: true }).boundingBox();
 	expect((await group.boundingBox())?.y).toBeGreaterThan(access?.y ?? 0);
 	await group.fill("  Media ");
-	await dialog.getByRole("tab", { name: "Advanced" }).click();
+	await openCard(dialog, "Advanced");
 	await expect(dialog.getByLabel("Group")).toBeHidden();
 	await dialog.getByLabel("Custom Nginx Configuration").fill("client_max_body_size 1g;");
 	await save(dialog);
@@ -318,7 +320,7 @@ test("the group is on Details under Access, and it and the custom nginx config a
 // NPMplus saves the host and takes it offline, in the original UI too.
 test("invalid nginx config shows up", async ({ page, api }) => {
 	await createProxyHost(api);
-	const dialog = await editTab(page, "Advanced");
+	const dialog = await editCard(page, "Advanced");
 	await dialog.getByLabel("Custom Nginx Configuration").fill("not_a_directive;");
 	await save(dialog);
 	await expect(dialog).toBeHidden();
@@ -330,7 +332,7 @@ test("invalid nginx config shows up", async ({ page, api }) => {
 
 test("Tab leaves the nginx box", async ({ page }) => {
 	const dialog = await openNew(page);
-	await openTab(dialog, "Advanced");
+	await openCard(dialog, "Advanced");
 	const code = dialog.getByRole("textbox", { name: "Custom Nginx Configuration" });
 	await code.focus();
 	await page.keyboard.press("Tab");
@@ -345,7 +347,7 @@ test("a long certificate name stays inside the phone popup", async ({ page, api 
 	await createCustomCertificate(api, names);
 	await page.setViewportSize({ width: 390, height: 844 });
 	const dialog = await openNew(page);
-	await openTab(dialog, "TLS");
+	await openCard(dialog, "TLS");
 	await choose(page, dialog.getByLabel("TLS Certificate", { exact: true }), /service-0/);
 	const panel = dialog.locator("[data-slot=scroll-area-viewport]").filter({ visible: true });
 	expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);

@@ -77,6 +77,8 @@ test("a certificate in use counts and lists its hosts, and its greyed menu says 
 	await expect(tooltip).toContainText("app.example.com");
 	await expect(tooltip).toContainText("web.example.com");
 
+	await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+	await expect(tooltip).toHaveCount(0);
 	const locked = row(page, used.id).getByRole("button", { name: "More actions" });
 	await expect(locked).toHaveAttribute("aria-disabled", "true");
 	await locked.focus();

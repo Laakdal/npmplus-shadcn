@@ -318,6 +318,18 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	}),
 ];
 
+function NginxError({ error }: { error: string }) {
+	const [first, ...rest] = error.trim().split("\n");
+	return (
+		<details className="group font-mono text-xs text-destructive">
+			<summary className="cursor-pointer list-none truncate rounded-sm outline-none group-open:wrap-anywhere group-open:whitespace-normal focus-visible:ring-3 focus-visible:ring-ring/50">
+				{first}
+			</summary>
+			<p className="wrap-anywhere whitespace-pre-wrap">{rest.join("\n")}</p>
+		</details>
+	);
+}
+
 function HostCard({ host }: { host: ProxyHost }) {
 	const { locale } = useLocaleState();
 	return (
@@ -331,11 +343,7 @@ function HostCard({ host }: { host: ProxyHost }) {
 					<Destination host={host} />
 				</div>
 			</div>
-			{host.meta.nginxErr && (
-				<p className="font-mono text-xs wrap-anywhere whitespace-pre-wrap text-destructive">
-					{host.meta.nginxErr}
-				</p>
-			)}
+			{host.meta.nginxErr && <NginxError error={host.meta.nginxErr} />}
 			<div className="flex items-start justify-between gap-3">
 				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
 					<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} />

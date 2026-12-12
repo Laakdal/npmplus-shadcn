@@ -361,3 +361,19 @@ test("on a phone, Edit sits at the same height in every card, even when the stat
 	}
 	expect(offsets[0]).toBe(offsets[1]);
 });
+
+test("on a phone, an nginx error shows one line until tapped", async ({ page, api }) => {
+	await createProxyHost(api, {
+		domain_names: ["broken.example.com"],
+		forward_host: "10.0.0.99:8080",
+		forward_port: 8080,
+	});
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/nginx/proxy");
+	const error = page.getByText(/nginx: \[emerg\]/).first();
+	await expect(error).toBeVisible();
+	expect((await error.boundingBox())?.height).toBeLessThanOrEqual(20);
+	await expect(page.getByText(/test failed/)).toBeHidden();
+	await error.click();
+	await expect(page.getByText(/test failed/)).toBeVisible();
+});

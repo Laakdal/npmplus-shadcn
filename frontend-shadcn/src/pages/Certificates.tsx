@@ -245,24 +245,28 @@ function CertificateList() {
 	const columns = useMemo(() => {
 		const column = createColumnHelper<Certificate>();
 		return [
+			column.accessor("id", {
+				meta: { label: "column.id", className: "w-16" },
+				cell: ({ getValue }) => <span className="text-muted-foreground tabular-nums">{getValue()}</span>,
+			}),
 			column.accessor(nameOf, {
 				id: "domainNames",
 				enableHiding: false,
-				meta: { label: "domain-names" },
+				meta: { label: "column.name" },
 				cell: ({ row }) => <Name cert={row.original} />,
 			}),
 			column.accessor(providerLabel, {
 				id: "provider",
 				meta: { label: "column.provider" },
 			}),
-			column.accessor("expiresOn", {
-				meta: { label: "column.expires" },
-				cell: ({ row }) => <Expires cert={row.original} />,
-			}),
 			column.accessor((cert) => usage(cert).inUse, {
 				id: "inUse",
 				meta: { label: "column.status" },
 				cell: ({ row }) => <InUse {...usage(row.original)} />,
+			}),
+			column.accessor("expiresOn", {
+				meta: { label: "column.expires" },
+				cell: ({ row }) => <Expires cert={row.original} />,
 			}),
 			column.accessor("createdOn", {
 				meta: { label: "column.created" },

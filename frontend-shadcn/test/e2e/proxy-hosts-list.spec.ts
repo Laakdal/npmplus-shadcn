@@ -74,9 +74,11 @@ test("delete names the host and removes it", async ({ page, api }) => {
 	await page.getByRole("button", { name: "More actions" }).click();
 	await page.getByRole("menuitem", { name: "Delete" }).click();
 	const dialog = page.getByRole("alertdialog");
+	await expect(dialog).toContainText("Are you sure you want to delete this Proxy Host?");
 	await expect(dialog).toContainText("app.example.com");
+	await expect(dialog).toContainText("http://10.0.0.5:5678");
 	await dialog.getByRole("button", { name: "Delete" }).click();
-	await expect(page.getByText("Proxy Host has been deleted")).toBeVisible();
+	await expect(page.getByText("Proxy Host has been deleted", { exact: true })).toBeVisible();
 	await expect(rows(page)).toHaveCount(0);
 	expect(await listProxyHosts(api)).toHaveLength(0);
 });
@@ -109,8 +111,11 @@ test("search matches domain, destination and port", async ({ page, api }) => {
 		await expect(rows(page)).toContainText(match);
 		await expect(page.getByText("You have 2 Proxy Hosts")).toBeVisible();
 	}
+	await page.getByRole("searchbox", { name: "Search" }).fill("   ");
+	await expect(rows(page)).toHaveCount(2);
 	await page.getByRole("searchbox", { name: "Search" }).fill("nothing-like-this");
 	await expect(page.getByText("No results found")).toBeVisible();
+	await expect(page.getByText("You have 2 Proxy Hosts")).toHaveCount(0);
 });
 
 test("sorting by source", async ({ page, api }) => {
@@ -131,18 +136,22 @@ test("groups by directory", async ({ page, api }) => {
 	await page.goto("/nginx/proxy");
 	await expect(page.getByRole("rowheader")).toHaveText(["Media", "No group"]);
 	await expect(rows(page)).toContainText(["b.example.com", "a.example.com"]);
+	await page.getByRole("searchbox", { name: "Search" }).fill("a.example");
+	await expect(rows(page)).toHaveCount(1);
+	await expect(page.getByRole("rowheader")).toHaveCount(0);
 });
 
 test("disable and enable", async ({ page, api }) => {
 	await createProxyHost(api);
 	await page.goto("/nginx/proxy");
-	for (const [action, status, enabled] of [
-		["Disable", "Disabled", false],
-		["Enable", "Online", true],
+	for (const [action, status, enabled, message] of [
+		["Disable", "Disabled", false, "Proxy Host has been disabled"],
+		["Enable", "Online", true, "Proxy Host has been enabled"],
 	] as const) {
 		await page.getByRole("button", { name: "More actions" }).click();
 		await page.getByRole("menuitem", { name: action }).click();
 		await expect(rows(page)).toContainText(status);
+		await expect(page.getByText(message, { exact: true })).toBeVisible();
 		expect((await listProxyHosts(api))[0].enabled).toBe(enabled);
 	}
 });
@@ -150,7 +159,9 @@ test("disable and enable", async ({ page, api }) => {
 test("empty list", async ({ page }) => {
 	await page.goto("/nginx/proxy");
 	await expect(page.getByText("There are no Proxy Hosts")).toBeVisible();
-	await expect(page.getByRole("button", { name: "Add Proxy Host" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Add Proxy Host" })).toHaveCount(1);
+	await expect(page.getByRole("searchbox")).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Display options" })).toHaveCount(0);
 });
 
 test("offline host explains why", async ({ page, api }) => {

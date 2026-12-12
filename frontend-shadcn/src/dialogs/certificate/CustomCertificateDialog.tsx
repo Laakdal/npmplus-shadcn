@@ -14,7 +14,6 @@ interface Values {
 	niceName: string;
 	certificate: File | null;
 	certificateKey: File | null;
-	intermediateCertificate: File | null;
 }
 
 interface Props {
@@ -22,16 +21,18 @@ interface Props {
 	provider: "other" | "mtls";
 }
 
-/** Uploads a certificate made elsewhere, or a CA for mTLS client checks. Editing replaces the files, not the name. */
+/**
+ * Uploads a certificate made elsewhere, or a CA for mTLS client checks. Editing replaces the files, not the name.
+ * No Intermediate Certificate field: NPMplus refuses any upload with one, so a chain goes in the certificate file.
+ */
 const CustomCertificateDialog = EasyModal.create(({ cert, provider, remove }: Props & InnerModalProps) => {
 	const queryClient = useQueryClient();
 	const isMtls = (cert?.provider ?? provider) === "mtls";
 
-	const save = async ({ niceName, certificate, certificateKey, intermediateCertificate }: Values) => {
+	const save = async ({ niceName, certificate, certificateKey }: Values) => {
 		const files = new FormData();
 		files.append("certificate", certificate as File);
 		if (!isMtls) files.append("certificate_key", certificateKey as File);
-		if (intermediateCertificate !== null) files.append("intermediate_certificate", intermediateCertificate);
 		try {
 			await validateCertificate(files);
 			const { id } = cert ?? (await createCertificate({ niceName, provider } as Certificate));
@@ -50,7 +51,6 @@ const CustomCertificateDialog = EasyModal.create(({ cert, provider, remove }: Pr
 				niceName: cert?.niceName ?? "",
 				certificate: null,
 				certificateKey: null,
-				intermediateCertificate: null,
 			}}
 			onSubmit={save}
 			remove={remove}
@@ -74,7 +74,6 @@ const CustomCertificateDialog = EasyModal.create(({ cert, provider, remove }: Pr
 							required
 						/>
 					)}
-					<FileField name="intermediateCertificate" label={<T id="certificate.custom-intermediate" />} />
 				</>
 			}
 		/>

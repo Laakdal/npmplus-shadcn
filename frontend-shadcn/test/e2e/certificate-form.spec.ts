@@ -27,12 +27,15 @@ async function openNew(page: Page, item: string | RegExp, title: string) {
 	return page.getByRole("dialog", { name: title });
 }
 
-test("a custom certificate needs a name, the certificate and its key", async ({ page, api }) => {
+test("a custom certificate needs a name, the certificate and its key, and has no Intermediate Certificate field", async ({
+	page,
+	api,
+}) => {
 	const dialog = await openNew(page, "Custom Certificate", "Add Custom Certificate");
 	await expect(dialog).toContainText("Key files protected with a passphrase are not supported.");
 	await save(dialog);
 	await expect(dialog.getByText("This is required")).toHaveCount(3);
-	await expect(dialog.getByLabel("Intermediate Certificate")).not.toHaveAttribute("aria-invalid", "true");
+	await expect(dialog.getByLabel("Intermediate Certificate"), "NPMplus refuses intermediate files").toHaveCount(0);
 	expect(await listCertificates(api)).toEqual([]);
 });
 
@@ -56,20 +59,6 @@ test("a key given as the certificate shows the server's error and saves nothing"
 	await save(dialog);
 	await expect(dialog.getByRole("alert")).toBeVisible();
 	await expect(dialog).toBeVisible();
-	expect(await listCertificates(api)).toEqual([]);
-});
-
-test("an intermediate certificate shows the server's refusal, as NPMplus takes only the certificate and key", async ({
-	page,
-	api,
-}) => {
-	const dialog = await openNew(page, "Custom Certificate", "Add Custom Certificate");
-	await dialog.getByLabel("Name").fill("Chain");
-	await dialog.getByLabel("Certificate", { exact: true }).setInputFiles(certFile("cert.pem"));
-	await dialog.getByLabel("Certificate Key").setInputFiles(certFile("key.pem"));
-	await dialog.getByLabel("Intermediate Certificate").setInputFiles(certFile("cert.pem"));
-	await save(dialog);
-	await expect(dialog.getByRole("alert")).toContainText("only certificate and certificate_key files are allowed");
 	expect(await listCertificates(api)).toEqual([]);
 });
 

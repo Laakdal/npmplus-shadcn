@@ -194,7 +194,10 @@ export function DataList<T extends ListRow>({
 }: Props<T>) {
 	const isMobile = useIsMobile();
 	const { data: user } = useUser("me");
-	const selectable = !isMobile && hasPermission(type.section, MANAGE, user?.permissions, user?.roles);
+	const selectable =
+		!isMobile &&
+		Boolean(type.toggle || type.remove) &&
+		hasPermission(type.section, MANAGE, user?.permissions, user?.roles);
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 	const [search, setSearch] = useState("");

@@ -45,6 +45,7 @@ function useObjectActions<R extends ListRow>(type: ObjectType<R>, ticked?: { kee
 	};
 
 	const confirmDelete = (rows: R[]) => {
+		if (!type.remove) return;
 		const run = runner(rows, type.remove);
 		const [row] = rows;
 		showConfirmDialog({
@@ -84,18 +85,19 @@ function useObjectActions<R extends ListRow>(type: ObjectType<R>, ticked?: { kee
 export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<R>; row: R }) {
 	const { toggle, confirmDelete } = useObjectActions(type);
 	const canEdit = type.edit && (type.canEdit?.(row) ?? true);
-	const canDelete = type.canDelete?.(row) ?? true;
+	const canDelete = Boolean(type.remove) && (type.canDelete?.(row) ?? true);
 	const canToggle = type.toggle && (type.canToggle?.(row) ?? true);
 	const extra = type.menuItems?.(row);
 	const hasMenu = extra || type.clone || canToggle || canDelete;
+	const someRowsHaveMenu = type.menuItems || type.clone || type.toggle || type.remove;
 	return (
 		<div className="flex items-center justify-end gap-1">
 			{canEdit && (
 				<Button variant="ghost" onClick={() => type.edit?.(row)}>
-					<T id="action.edit" />
+					<T id={type.editLabel ?? "action.edit"} />
 				</Button>
 			)}
-			{!hasMenu && <span aria-hidden className="size-7 shrink-0" />}
+			{!hasMenu && someRowsHaveMenu && <span aria-hidden className="size-7 shrink-0" />}
 			{hasMenu && (
 				<HasPermission section={type.section} permission={MANAGE} hideError>
 					<DropdownMenu>
@@ -155,7 +157,7 @@ export function BulkActions<R extends ListRow>({
 	const toggleable = type.toggle ? rows.filter((row) => type.canToggle?.(row) ?? true) : [];
 	const toEnable = toggleable.filter((row) => !row.enabled);
 	const toDisable = toggleable.filter((row) => row.enabled);
-	const toDelete = rows.filter((row) => type.canDelete?.(row) ?? true);
+	const toDelete = type.remove ? rows.filter((row) => type.canDelete?.(row) ?? true) : [];
 
 	const toggleAll = async (targets: R[], enabled: boolean) => {
 		setBusy(true);

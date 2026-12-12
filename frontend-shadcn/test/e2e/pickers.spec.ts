@@ -70,3 +70,16 @@ test("access choices are one line too, and access lists note just their users an
 		lists.getByRole("option", { name: /Picker family/ }).getByText("1 user, 0 rules", { exact: true }),
 	).toBeVisible();
 });
+
+test("on a phone the choice's name stays whole and the grey note gives way", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	const dialog = await openNew(page);
+	await dialog.getByLabel("Access", { exact: true }).click();
+	const option = page.getByRole("option", { name: /Publicly Accessible/ });
+	const label = option.getByText("Publicly Accessible", { exact: true });
+	await expect(label).toBeVisible();
+	expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+	const row = await option.boundingBox();
+	const note = await option.getByText("No basic auth required").boundingBox();
+	expect((note?.x ?? 0) + (note?.width ?? 0)).toBeLessThanOrEqual((row?.x ?? 0) + (row?.width ?? 0) - 31.5);
+});

@@ -6,6 +6,7 @@ import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { useProxyHosts, useUser } from "src/hooks";
 import { intl } from "src/locale";
 import { hasPermission, MANAGE, PROXY_HOSTS, type Section, VIEW } from "src/modules/Permissions";
+import { destination } from "src/modules/ProxyHost";
 
 export type QuickSearchItem = {
 	key: string;
@@ -20,8 +21,6 @@ export type QuickSearchItem = {
 export type QuickSearchGroup = { value: string; items: QuickSearchItem[] };
 
 type Can = (section: Section | undefined, permission: typeof VIEW | typeof MANAGE) => boolean;
-
-const destination = (host: ProxyHost) => `${host.forwardScheme}://${host.forwardHost}:${host.forwardPort}`;
 
 const proxyHostItem = (host: ProxyHost, navigate: NavigateFunction): QuickSearchItem => ({
 	key: `proxy-host-${host.id}`,

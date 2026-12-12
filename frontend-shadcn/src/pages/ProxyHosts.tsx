@@ -29,11 +29,9 @@ import { showError, showObjectSuccess, showObjectsSuccess } from "src/lib/notify
 import { formatDateTime, intl, T } from "src/locale";
 import { domainParts } from "src/modules/DomainParts";
 import { hasPermission, MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
+import { destination } from "src/modules/ProxyHost";
 
 const linkClass = "hover:underline underline-offset-4";
-
-const destination = (host: ProxyHost) =>
-	`${host.forwardScheme}://${host.forwardHost}${host.forwardPort ? `:${host.forwardPort}` : ""}`;
 
 const certificateLabel = ({ certificate }: ProxyHost) => {
 	if (!certificate) return "no-tls";

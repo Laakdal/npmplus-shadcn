@@ -1,4 +1,4 @@
-import { intlFormat } from "date-fns";
+import { intlFormat, isValid } from "date-fns";
 import { getIn, setIn, useFormikContext } from "formik";
 import type { Certificate } from "src/api/backend";
 import { Field, FieldError } from "src/components/ui/field";
@@ -25,7 +25,7 @@ const setAll = (values: any, changes: Record<string, unknown>) =>
 
 const formatDate = (value: string, locale = "en-US") => {
 	const date = parseDate(value);
-	return date ? intlFormat(date, { dateStyle: "medium" }, { locale }) : value;
+	return date && isValid(date) ? intlFormat(date, { dateStyle: "medium" }, { locale }) : value;
 };
 
 export function CertificateFields() {

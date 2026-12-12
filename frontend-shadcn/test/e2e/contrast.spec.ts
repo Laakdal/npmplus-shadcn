@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
 
 const edge = { light: "rgb(138, 138, 138)", dark: "rgb(107, 107, 107)" };
 
@@ -65,3 +65,18 @@ test("every dropdown in the popup has Cloudflare's up-and-down arrow", async ({ 
 	await expect(panel.locator("svg.tabler-icon-chevron-down")).toHaveCount(0);
 	await expect(panel.locator("svg.tabler-icon-selector").first()).toBeVisible();
 });
+
+for (const theme of ["light", "dark"] as const) {
+	test(`${theme}: an unticked row box has the same clear edge`, async ({ page, api }) => {
+		await deleteAllProxyHosts(api);
+		await createProxyHost(api);
+		await useTheme(page, theme);
+		await page.goto("/nginx/proxy");
+		const box = page.getByRole("checkbox").first();
+		await expect(box).toHaveAttribute("aria-checked", "false");
+		await expect(box).toHaveCSS(
+			"box-shadow",
+			new RegExp(`${edge[theme].replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`),
+		);
+	});
+}

@@ -195,7 +195,7 @@ test("table card: the count in a page-coloured band on top, the table in #0f0f0f
 	await expect(footer.getByText("Showing 1-1 of 1")).toHaveCSS("font-size", "13px");
 });
 
-test("tick boxes: 16px, #0f0f0f with a #262626 ring; ticked: light fill, 12px dark tick, #262626 row", async ({
+test("tick boxes: 16px, #0f0f0f with a clear #6b6b6b ring; ticked: light fill, 12px dark tick, #262626 row", async ({
 	page,
 }) => {
 	const tick = page.getByRole("checkbox", { name: "Select app.example.com" });
@@ -205,7 +205,7 @@ test("tick boxes: 16px, #0f0f0f with a #262626 ring; ticked: light fill, 12px da
 	expect((off?.x ?? 0) - (table?.x ?? 0)).toBe(14);
 	await expect(tick).toHaveCSS("border-radius", "4px");
 	await expect(tick).toHaveCSS("background-color", cf.card);
-	await expect(tick).toHaveCSS("box-shadow", /rgb\(38, 38, 38\) 0px 0px 0px 1px/);
+	await expect(tick).toHaveCSS("box-shadow", /rgb\(107, 107, 107\) 0px 0px 0px 1px/);
 	await tick.click();
 	await expect(tick).toHaveCSS("background-color", cf.text);
 	await expect(tick).toHaveCSS("box-shadow", /rgb\(245, 245, 245\) 0px 0px 0px 1px/);

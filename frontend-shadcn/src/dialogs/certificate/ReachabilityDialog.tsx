@@ -14,6 +14,9 @@ const ReachabilityDialog = EasyModal.create(({ domains, remove }: { domains: str
 		queryKey: ["reachability", domains],
 		queryFn: () => testHttpCertificate(domains),
 		gcTime: 0,
+		staleTime: Number.POSITIVE_INFINITY,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
 		retry: false,
 	});
 

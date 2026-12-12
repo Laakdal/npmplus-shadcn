@@ -48,10 +48,10 @@ test("buttons: 36px, 12px sides, 10px beside an icon, Cloudflare's blue and grey
 	await expect(help).toHaveCSS("border-top-color", cf.edge);
 });
 
-test("search box: filled, with a #333 edge", async ({ page }) => {
+test("search box: filled, with an edge that stands out at 3:1", async ({ page }) => {
 	const search = page.locator("[data-slot=input-group]").first();
 	await expect(search).toHaveCSS("background-color", cf.fill);
-	await expect(search).toHaveCSS("border-top-color", cf.edge);
+	await expect(search).toHaveCSS("border-top-color", "rgb(107, 107, 107)");
 });
 
 test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px below the button", async ({
@@ -64,7 +64,7 @@ test("dropdown menus: 6px padding, 33px rows, #171717 fill with a #333 edge, 8px
 	await expect(menu).toHaveCSS("padding-top", "6px");
 	await expect(menu).toHaveCSS("box-shadow", new RegExp(`${cf.edge.replace(/[()]/g, "\\$&")} 0px 0px 0px 1px`));
 	const buttonBottom = await account.evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
-	expect((await box(menu))?.y).toBe(buttonBottom + 8);
+	await expect.poll(async () => (await box(menu))?.y).toBe(buttonBottom + 8);
 	const item = menu.getByRole("menuitem").first();
 	await item.hover();
 	expect((await box(item))?.height).toBe(33);

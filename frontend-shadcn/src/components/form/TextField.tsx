@@ -1,4 +1,5 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { IconSelector } from "@tabler/icons-react";
 import type { FieldValidator } from "formik";
 import type { ComponentProps, ReactNode } from "react";
 import { ComboboxContent, ComboboxList } from "src/components/ui/combobox";
@@ -35,7 +36,18 @@ export function TextField({
 					onValueChange={(next) => (onValueChange ?? setValue)(next)}
 					openOnInputClick
 				>
-					<Autocomplete.Input render={<Input id={id} onBlur={() => setTouched()} {...aria} {...props} />} />
+					<div className="relative">
+						<Autocomplete.Input
+							render={<Input id={id} onBlur={() => setTouched()} {...aria} {...props} className="pr-8" />}
+						/>
+						<Autocomplete.Trigger
+							tabIndex={-1}
+							aria-hidden
+							className="absolute inset-y-0 right-0 flex w-8 cursor-default items-center justify-center text-muted-foreground"
+						>
+							<IconSelector className="size-4" />
+						</Autocomplete.Trigger>
+					</div>
 					<ComboboxContent className="min-w-(--anchor-width) data-empty:hidden">
 						<ComboboxList>
 							{(suggestion: string) => (

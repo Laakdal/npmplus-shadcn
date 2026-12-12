@@ -1,6 +1,7 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import { NavLink, useMatch } from "react-router-dom";
 import { HasPermission } from "src/components/HasPermission";
+import { QuickSearchTrigger } from "src/components/quick-search/QuickSearch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "src/components/ui/collapsible";
 import {
 	Sidebar,
@@ -85,7 +86,10 @@ export function AppSidebar() {
 				<Brand onClick={() => setOpenMobile(false)} />
 			</SidebarHeader>
 			<SidebarContent>
-				<nav aria-label={intl.formatMessage({ id: "menu" })} className="px-3.5 py-2">
+				<div className="px-4 pt-[13px]">
+					<QuickSearchTrigger />
+				</div>
+				<nav aria-label={intl.formatMessage({ id: "menu" })} className="px-3.5 pt-3 pb-2">
 					<SidebarMenu className="gap-px">
 						{navigation.map((item) => (
 							<HasPermission key={item.label} section={item.section} permission={VIEW} hideError>

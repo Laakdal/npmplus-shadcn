@@ -785,6 +785,21 @@
 	"public": {
 		"defaultMessage": "Public"
 	},
+	"quick-search": {
+		"defaultMessage": "Quick search"
+	},
+	"quick-search.actions": {
+		"defaultMessage": "Actions"
+	},
+	"quick-search.navigate": {
+		"defaultMessage": "to navigate"
+	},
+	"quick-search.pages": {
+		"defaultMessage": "Pages"
+	},
+	"quick-search.select": {
+		"defaultMessage": "to select"
+	},
 	"redirection-host": {
 		"defaultMessage": "Redirection Host"
 	},

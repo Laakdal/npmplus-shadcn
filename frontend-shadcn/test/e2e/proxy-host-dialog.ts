@@ -5,7 +5,7 @@ export const proxyHostDialog = (page: Page) => page.getByRole("dialog", { name: 
 
 export async function openNew(page: Page) {
 	await page.goto("/nginx/proxy");
-	await page.getByRole("button", { name: "Add Proxy Host" }).click();
+	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();
 	return proxyHostDialog(page);
 }
 

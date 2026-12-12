@@ -1,16 +1,11 @@
 import type { Page } from "@playwright/test";
 import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
+import { openNew } from "./proxy-host-dialog";
 
 const edge = { light: "rgb(138, 138, 138)", dark: "rgb(107, 107, 107)" };
 
 async function useTheme(page: Page, theme: "light" | "dark") {
 	await page.addInitScript((value) => localStorage.setItem("npmplus-theme", value), theme);
-}
-
-async function openNew(page: Page) {
-	await page.goto("/nginx/proxy");
-	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();
-	return page.getByRole("dialog");
 }
 
 test("light mode uses Cloudflare's greys", async ({ page }) => {

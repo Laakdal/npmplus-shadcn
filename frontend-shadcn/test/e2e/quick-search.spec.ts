@@ -31,9 +31,10 @@ test("the sidebar box, Ctrl+K and Meta+K each open it", async ({ page }) => {
 	await expect(popup(page)).toBeHidden();
 
 	await page.evaluate(() => {
-		(window as any).__prevented = [];
+		const prevented: boolean[] = [];
+		Object.assign(window, { prevented });
 		window.addEventListener("keydown", (event) => {
-			if (event.key === "k") (window as any).__prevented.push(event.defaultPrevented);
+			if (event.key === "k") prevented.push(event.defaultPrevented);
 		});
 	});
 	await page.keyboard.press("Control+k");
@@ -41,7 +42,7 @@ test("the sidebar box, Ctrl+K and Meta+K each open it", async ({ page }) => {
 	await page.keyboard.press("Control+k");
 	await expect(popup(page)).toHaveCount(1);
 	await expect(input(page)).toBeFocused();
-	expect(await page.evaluate(() => (window as any).__prevented)).toEqual([true, true]);
+	expect(await page.evaluate(() => (window as unknown as { prevented: boolean[] }).prevented)).toEqual([true, true]);
 	await page.keyboard.press("Escape");
 	await expect(popup(page)).toBeHidden();
 

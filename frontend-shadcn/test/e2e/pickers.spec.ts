@@ -7,14 +7,9 @@ import {
 	expect,
 	test,
 } from "./fixtures";
+import { openNew } from "./proxy-host-dialog";
 
 const cf = { list: "rgb(15, 15, 15)", edge: "rgb(51, 51, 51)", picked: "rgb(38, 38, 38)" };
-
-async function openNew(page: Page) {
-	await page.goto("/nginx/proxy");
-	await page.getByRole("button", { name: "Add Proxy Host" }).first().click();
-	return page.getByRole("dialog");
-}
 
 async function expectCloudflareList(page: Page, trigger: Locator) {
 	await trigger.click();

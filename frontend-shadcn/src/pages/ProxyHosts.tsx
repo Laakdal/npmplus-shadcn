@@ -189,14 +189,13 @@ const errorText = (err: unknown) => intl.formatMessage({ id: err instanceof Erro
 
 type Action = "enabled" | "disabled" | "deleted";
 
-/** The same calls as the row menu, for several hosts at once. */
 function BulkActions({ hosts, keep }: { hosts: ProxyHost[]; keep: (hosts: ProxyHost[]) => void }) {
 	const queryClient = useQueryClient();
 	const [busy, setBusy] = useState(false);
 	const toEnable = hosts.filter((host) => !host.enabled);
 	const toDisable = hosts.filter((host) => host.enabled);
 
-	/** One host at a time, because NPMplus reloads nginx after each change. Hosts that fail stay ticked. */
+	/** One host at a time, because NPMplus reloads nginx after each change. */
 	const run = async (targets: ProxyHost[], call: (host: ProxyHost) => Promise<unknown>, action: Action) => {
 		const failed: ProxyHost[] = [];
 		let error: unknown;
@@ -283,27 +282,32 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	column.accessor(destination, {
 		id: "forwardHost",
 		header: () => <T id="column.destination" />,
+		meta: { label: "column.destination" },
 		cell: ({ row }) => <Destination host={row.original} />,
 	}),
 	column.accessor((host) => host.certificate?.provider ?? "http-only", {
 		id: "certificate",
 		header: () => <T id="column.ssl" />,
+		meta: { label: "column.ssl" },
 		cell: ({ row }) => <T id={certificateLabel(row.original)} />,
 	}),
 	column.accessor(accessLabel, {
 		id: "accessList",
 		header: () => <T id="column.access" />,
+		meta: { label: "column.access" },
 		cell: ({ row }) => <Access host={row.original} />,
 	}),
 	column.accessor((host) => (!host.enabled ? "3disabled" : host.meta.nginxOnline ? "2online" : "1offline"), {
 		id: "enabled",
 		header: () => <T id="column.status" />,
+		meta: { label: "column.status" },
 		cell: ({ row: { original: host } }) => (
 			<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} error={host.meta.nginxErr} />
 		),
 	}),
 	column.accessor("createdOn", {
 		header: () => <T id="column.created" />,
+		meta: { label: "column.created" },
 		cell: ({ row }) => <Created host={row.original} />,
 	}),
 	column.display({

@@ -1,5 +1,5 @@
 import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
-import { type Column, flexRender, type HeaderContext, type Table } from "@tanstack/react-table";
+import type { RowData, Table } from "@tanstack/react-table";
 import { cn } from "cn";
 import { Button } from "src/components/ui/button";
 import {
@@ -13,13 +13,15 @@ import {
 } from "src/components/ui/dropdown-menu";
 import { T } from "src/locale";
 
-/** Cloudflare's display options: show or hide each column that may be hidden. */
+declare module "@tanstack/react-table" {
+	interface ColumnMeta<TData extends RowData, TValue> {
+		label?: string;
+	}
+}
+
 export function DisplayOptions<T>({ table }: { table: Table<T> }) {
 	const columns = table.getAllLeafColumns().filter((column) => column.getCanHide());
 	const changed = columns.some((column) => !column.getIsVisible());
-	// A hidden column has no header, so its name comes from its definition alone.
-	const name = (column: Column<T, unknown>) =>
-		flexRender(column.columnDef.header, { table, column } as HeaderContext<T, unknown>);
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger render={<Button variant="outline" className={cn(changed && "text-destructive")} />}>
@@ -53,7 +55,7 @@ export function DisplayOptions<T>({ table }: { table: Table<T> }) {
 							closeOnClick={false}
 							onCheckedChange={(visible) => column.toggleVisibility(visible)}
 						>
-							{name(column)}
+							<T id={column.columnDef.meta?.label ?? column.id} />
 						</DropdownMenuCheckboxItem>
 					))}
 				</DropdownMenuGroup>

@@ -122,6 +122,31 @@ export async function deleteAllDeadHosts(api: APIRequestContext): Promise<void> 
 	}
 }
 
+/** Stream specs listen on ports from 9100, which nothing else in the container uses. */
+export async function createStream(
+	api: APIRequestContext,
+	overrides: Partial<ApiProxyHost> = {},
+): Promise<ApiProxyHost> {
+	const data = {
+		incoming_port: "9100",
+		forwarding_host: "10.0.0.7",
+		forwarding_port: "9101",
+		tcp_forwarding: true,
+		...overrides,
+	};
+	return json(await api.post("/api/nginx/streams", { data }));
+}
+
+export async function listStreams(api: APIRequestContext): Promise<ApiProxyHost[]> {
+	return json(await api.get("/api/nginx/streams"));
+}
+
+export async function deleteAllStreams(api: APIRequestContext): Promise<void> {
+	for (const stream of await listStreams(api)) {
+		await json(await api.delete(`/api/nginx/streams/${stream.id}`));
+	}
+}
+
 export async function createUser(api: APIRequestContext, permissions: Record<string, PermissionLevel>) {
 	const email = `user-${Date.now()}@example.com`;
 	const password = "test-password-456";

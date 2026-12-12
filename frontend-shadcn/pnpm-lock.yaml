@@ -224,6 +224,9 @@ importers:
       humps:
         specifier: 2.0.1
         version: 2.0.1
+      qrcode.react:
+        specifier: 4.2.0
+        version: 4.2.0(react@19.2.7)
       query-string:
         specifier: 9.4.1
         version: 9.4.1
@@ -1467,6 +1470,11 @@ packages:
 
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
+
+  qrcode.react@4.2.0:
+    resolution: {integrity: sha512-QpgqWi8rD9DsS9EP3z7BT+5lY5SFhsqGjpgW5DY/i3mK4M9DTBNz3ErMi8BWYEfI3L0d8GIbGmcdFAS1uIRGjA==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   query-string@9.4.1:
     resolution: {integrity: sha512-lSyJeN3RuaG7DZGWThtYRhk96+kEyZ/+doZpERuWbjeFL+Ok3vEat/swU498rAI0NcVt5/RJp8UDuLz7FckxrA==}
@@ -2897,6 +2905,10 @@ snapshots:
   property-information@6.5.0: {}
 
   property-information@7.2.0: {}
+
+  qrcode.react@4.2.0(react@19.2.7):
+    dependencies:
+      react: 19.2.7
 
   query-string@9.4.1:
     dependencies:

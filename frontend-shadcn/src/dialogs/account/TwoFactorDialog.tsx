@@ -1,4 +1,3 @@
-import { IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
 import { Form, Formik } from "formik";
@@ -17,10 +16,10 @@ import { Loading } from "src/components/Loading";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Badge } from "src/components/ui/badge";
 import { Button } from "src/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "src/components/ui/dialog";
+import { DialogClose } from "src/components/ui/dialog";
 import { Input } from "src/components/ui/input";
 import { Spinner } from "src/components/ui/spinner";
-import { Frame, formDialogClassName } from "src/dialogs/FormDialog";
+import { DialogPanel, DialogShell } from "src/dialogs/DialogShell";
 import { intl, T } from "src/locale";
 import { validateString } from "src/modules/Validations";
 
@@ -243,41 +242,23 @@ const TwoFactorDialog = EasyModal.create(({ remove }: InnerModalProps) => {
 	);
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen} onOpenChangeComplete={(isOpen) => !isOpen && remove()}>
-			<DialogContent showCloseButton={false} className={formDialogClassName}>
-				<Frame>
-					<div className="flex shrink-0 items-center justify-between px-4.5 py-4">
-						<DialogTitle className="text-base/6 font-medium">
-							<T id="2fa.title" />
-						</DialogTitle>
-						<DialogClose
-							render={
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									className="-my-1"
-									aria-label={intl.formatMessage({ id: "action.close" })}
-								/>
-							}
-						>
-							<IconX />
-						</DialogClose>
-					</div>
-					{message && (
+		<DialogShell open={open} onOpenChange={setOpen} remove={remove}>
+			<DialogPanel
+				title={<T id="2fa.title" />}
+				alert={
+					message && (
 						<Alert variant="destructive" className="shrink-0 rounded-none border-x-0 border-t-0">
 							<AlertDescription className="wrap-anywhere">
 								<T id={message} />
 							</AlertDescription>
 						</Alert>
-					)}
-					<div className="min-h-0 flex-1 overflow-y-auto px-4.5 pt-0.5 pb-4.5">{content}</div>
-				</Frame>
-				<div className="flex shrink-0 justify-between gap-2 pt-1.75">
-					{leftButton}
-					<div className="flex gap-2">{buttons}</div>
-				</div>
-			</DialogContent>
-		</Dialog>
+					)
+				}
+				footer={{ start: leftButton, end: buttons }}
+			>
+				<div className="min-h-0 flex-1 overflow-y-auto px-4.5 pt-0.5 pb-4.5">{content}</div>
+			</DialogPanel>
+		</DialogShell>
 	);
 });
 

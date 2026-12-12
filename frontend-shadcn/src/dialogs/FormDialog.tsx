@@ -1,4 +1,4 @@
-import { IconChevronDown, IconX } from "@tabler/icons-react";
+import { IconChevronDown } from "@tabler/icons-react";
 import { Formik, type FormikProps, type FormikValues, getIn } from "formik";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { FormCard, FormCards } from "src/components/form/FormCard";
@@ -16,9 +16,10 @@ import {
 } from "src/components/ui/alert-dialog";
 import { Button } from "src/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "src/components/ui/collapsible";
-import { Dialog, DialogClose, DialogContent, DialogTitle } from "src/components/ui/dialog";
+import { DialogClose } from "src/components/ui/dialog";
 import { Spinner } from "src/components/ui/spinner";
-import { intl, T } from "src/locale";
+import { DialogPanel, DialogShell } from "src/dialogs/DialogShell";
+import { T } from "src/locale";
 import { MANAGE, type Section } from "src/modules/Permissions";
 
 export interface FormCardDef<Values> {
@@ -58,20 +59,6 @@ function ErrorMessage({ error }: { error: { message: string; payload?: { debug?:
 				{stack && <pre className="mt-2 text-xs whitespace-pre-wrap">{stack.join("\n")}</pre>}
 			</AlertDescription>
 		</Alert>
-	);
-}
-
-export const formDialogClassName =
-	"top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-dialog p-1.5 ring-border sm:max-w-none md:top-1/2 md:left-1/2 md:h-auto md:max-h-[calc(100dvh-48px)] md:w-[672px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:shadow-xl data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:bg-black/50";
-
-export function Frame({ children }: { children: ReactNode }) {
-	return (
-		<div
-			data-slot="form-frame"
-			className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-card ring-1 ring-divider"
-		>
-			{children}
-		</div>
 	);
 }
 
@@ -129,16 +116,15 @@ async function commitTypedText() {
 
 function FormBody<Values extends FormikValues>({
 	formik,
-	header,
+	title,
 	main,
 	cards,
 	section,
 	extraActions,
 	foldCards,
 }: Required<Pick<Props<Values>, "cards">> &
-	Pick<Props<Values>, "main" | "section" | "extraActions" | "foldCards"> & {
+	Pick<Props<Values>, "title" | "main" | "section" | "extraActions" | "foldCards"> & {
 		formik: FormikProps<Values>;
-		header: ReactNode;
 	}) {
 	const [open, setOpen] = useState(() =>
 		cards.filter((card) => card.changes(formik.initialValues) > 0).map(({ id }) => id),
@@ -167,9 +153,29 @@ function FormBody<Values extends FormikValues>({
 
 	return (
 		<form ref={formRef} noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-			<Frame>
-				{header}
-				{formik.status?.error && <ErrorMessage error={formik.status.error} />}
+			<DialogPanel
+				title={title}
+				alert={formik.status?.error && <ErrorMessage error={formik.status.error} />}
+				footer={{
+					start: (
+						<DialogClose render={<Button variant="ghost" />} disabled={formik.isSubmitting}>
+							<T id="cancel" />
+						</DialogClose>
+					),
+					end: (
+						<>
+							{extraActions?.(formik)}
+							{section ? (
+								<HasPermission section={section} permission={MANAGE} hideError>
+									<SaveButton busy={formik.isSubmitting} />
+								</HasPermission>
+							) : (
+								<SaveButton busy={formik.isSubmitting} />
+							)}
+						</>
+					),
+				}}
+			>
 				<div data-slot="form-body" className="min-h-0 flex-1 overflow-y-auto">
 					<div className="space-y-6 px-4.5 pt-0.5 pb-4.5">
 						<div className="space-y-5">{main}</div>
@@ -205,22 +211,7 @@ function FormBody<Values extends FormikValues>({
 						)}
 					</div>
 				</div>
-			</Frame>
-			<div className="flex shrink-0 justify-between gap-2 pt-1.75">
-				<DialogClose render={<Button variant="ghost" />} disabled={formik.isSubmitting}>
-					<T id="cancel" />
-				</DialogClose>
-				<div className="flex gap-2">
-					{extraActions?.(formik)}
-					{section ? (
-						<HasPermission section={section} permission={MANAGE} hideError>
-							<SaveButton busy={formik.isSubmitting} />
-						</HasPermission>
-					) : (
-						<SaveButton busy={formik.isSubmitting} />
-					)}
-				</div>
-			</div>
+			</DialogPanel>
 		</form>
 	);
 }
@@ -238,23 +229,6 @@ export function FormDialog<Values extends FormikValues>({
 	remove,
 }: Props<Values>) {
 	const [open, setOpen] = useState(true);
-	const header = (
-		<div className="flex shrink-0 items-center justify-between px-4.5 py-4">
-			<DialogTitle className="text-base/6 font-medium">{title}</DialogTitle>
-			<DialogClose
-				render={
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						className="-my-1"
-						aria-label={intl.formatMessage({ id: "action.close" })}
-					/>
-				}
-			>
-				<IconX />
-			</DialogClose>
-		</div>
-	);
 	const [isWarning, setIsWarning] = useState(false);
 	const formikRef = useRef<FormikProps<Values>>(null);
 
@@ -280,56 +254,53 @@ export function FormDialog<Values extends FormikValues>({
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={(isOpen) => !isOpen && remove()}>
-			<DialogContent showCloseButton={false} className={formDialogClassName}>
-				{initialValues ? (
-					<Formik innerRef={formikRef} initialValues={initialValues} onSubmit={submit}>
-						{(formik) => (
-							<FormBody
-								formik={formik}
-								header={header}
-								main={main}
-								cards={cards}
-								section={section}
-								extraActions={extraActions}
-								foldCards={foldCards}
-							/>
-						)}
-					</Formik>
-				) : (
-					<Frame>
-						{header}
-						{loadError ? <ErrorMessage error={loadError} /> : <Loading />}
-					</Frame>
-				)}
-				{/* Nested, so that Escape and clicks on the warning don't reach the form's popup. */}
-				<AlertDialog open={isWarning} onOpenChange={setIsWarning}>
-					<AlertDialogContent>
-						<AlertDialogHeader>
-							<AlertDialogTitle>
-								<T id="unsaved.title" />
-							</AlertDialogTitle>
-							<AlertDialogDescription>
-								<T id="unsaved.description" />
-							</AlertDialogDescription>
-						</AlertDialogHeader>
-						<AlertDialogFooter>
-							<AlertDialogCancel>
-								<T id="unsaved.keep" />
-							</AlertDialogCancel>
-							<Button
-								variant="destructive"
-								onClick={() => {
-									setIsWarning(false);
-									setOpen(false);
-								}}
-							>
-								<T id="unsaved.discard" />
-							</Button>
-						</AlertDialogFooter>
-					</AlertDialogContent>
-				</AlertDialog>
-			</DialogContent>
-		</Dialog>
+		<DialogShell open={open} onOpenChange={onOpenChange} remove={remove}>
+			{initialValues ? (
+				<Formik innerRef={formikRef} initialValues={initialValues} onSubmit={submit}>
+					{(formik) => (
+						<FormBody
+							formik={formik}
+							title={title}
+							main={main}
+							cards={cards}
+							section={section}
+							extraActions={extraActions}
+							foldCards={foldCards}
+						/>
+					)}
+				</Formik>
+			) : (
+				<DialogPanel title={title} alert={loadError && <ErrorMessage error={loadError} />}>
+					{!loadError && <Loading />}
+				</DialogPanel>
+			)}
+			{/* Nested, so that Escape and clicks on the warning don't reach the form's popup. */}
+			<AlertDialog open={isWarning} onOpenChange={setIsWarning}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							<T id="unsaved.title" />
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							<T id="unsaved.description" />
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>
+							<T id="unsaved.keep" />
+						</AlertDialogCancel>
+						<Button
+							variant="destructive"
+							onClick={() => {
+								setIsWarning(false);
+								setOpen(false);
+							}}
+						>
+							<T id="unsaved.discard" />
+						</Button>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+		</DialogShell>
 	);
 }

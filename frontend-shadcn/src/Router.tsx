@@ -16,6 +16,7 @@ import NotFound from "src/pages/NotFound";
 import ProxyHosts from "src/pages/ProxyHosts";
 import RedirectionHosts from "src/pages/RedirectionHosts";
 import Settings from "src/pages/Settings";
+import Setup from "src/pages/Setup";
 import Streams from "src/pages/Streams";
 import Users from "src/pages/Users";
 
@@ -45,11 +46,7 @@ function Router() {
 	}
 
 	if (!health.data.setup) {
-		return (
-			<main className="p-6">
-				<NotBuilt title="setup.title" />
-			</main>
-		);
+		return <Setup />;
 	}
 
 	if (!authenticated) {

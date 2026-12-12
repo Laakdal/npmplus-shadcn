@@ -42,6 +42,14 @@ async function json(response: APIResponse): Promise<any> {
 	return response.json();
 }
 
+/** Whether NPMplus has users yet. Until then it shows first-run setup instead of signing in. */
+export async function isSetUp(origin: string): Promise<boolean> {
+	const client = await request.newContext({ baseURL: origin, ignoreHTTPSErrors: true });
+	const { setup } = await json(await client.get("/api/"));
+	await client.dispose();
+	return setup;
+}
+
 export async function createSession(origin: string, user: Credentials) {
 	const client = await request.newContext({ baseURL: origin, ignoreHTTPSErrors: true });
 	const { expires } = await json(

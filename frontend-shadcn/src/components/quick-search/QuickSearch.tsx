@@ -25,7 +25,8 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
 const OpenQuickSearch = createContext<() => void>(() => {});
 
-const matches = (item: QuickSearchItem, query: string) => item.text.includes(query.trim().toLowerCase());
+const matches = (item: QuickSearchItem, query: string) =>
+	item.searchText.toLowerCase().includes(query.trim().toLowerCase());
 
 export function QuickSearchTrigger() {
 	const open = useContext(OpenQuickSearch);
@@ -136,7 +137,6 @@ function Results({ items, onChoose }: { items: QuickSearchItem[]; onChoose: (ite
 	);
 }
 
-/** Mounted once by the layout, so Ctrl+K works on every page and survives the phone menu closing. */
 export function QuickSearchProvider({ children }: { children: ReactNode }) {
 	const [open, setOpen] = useState(false);
 	const items = useQuickSearchItems(open);

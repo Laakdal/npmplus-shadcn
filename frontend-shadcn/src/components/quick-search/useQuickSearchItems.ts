@@ -1,5 +1,4 @@
 import { type Icon, IconPlus, IconServer } from "@tabler/icons-react";
-import type { UseQueryResult } from "@tanstack/react-query";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
 import type { ProxyHost } from "src/api/backend";
 import { type NavItem, navigation } from "src/components/layout/navigation";
@@ -10,12 +9,10 @@ import { hasPermission, MANAGE, PROXY_HOSTS, type Section, VIEW } from "src/modu
 
 export type QuickSearchItem = {
 	key: string;
-	/** Locale key of the group heading */
-	group: string;
+	groupMessageId: string;
 	label: string;
 	detail?: string;
-	/** Everything the filter matches, lower-cased */
-	text: string;
+	searchText: string;
 	icon?: Icon;
 	select: () => void;
 };
@@ -24,43 +21,20 @@ export type QuickSearchGroup = { value: string; items: QuickSearchItem[] };
 
 type Can = (section: Section | undefined, permission: typeof VIEW | typeof MANAGE) => boolean;
 
-type HostSource = {
-	section: Section;
-	useItems: (enabled: boolean, navigate: NavigateFunction) => QuickSearchItem[];
-};
-
-function hostSource<Host>(source: {
-	section: Section;
-	useHosts: (options: { enabled: boolean }) => UseQueryResult<Host[]>;
-	toItem: (host: Host, navigate: NavigateFunction) => QuickSearchItem;
-}): HostSource {
-	return {
-		section: source.section,
-		useItems: (enabled, navigate) =>
-			(source.useHosts({ enabled }).data ?? []).map((host) => source.toItem(host, navigate)),
-	};
-}
-
 const destination = (host: ProxyHost) => `${host.forwardScheme}://${host.forwardHost}:${host.forwardPort}`;
 
-const hostSources: HostSource[] = [
-	hostSource({
-		section: PROXY_HOSTS,
-		useHosts: (options) => useProxyHosts(undefined, options),
-		toItem: (host, navigate) => ({
-			key: `proxy-host-${host.id}`,
-			group: "proxy-hosts",
-			label: host.domainNames.join(", "),
-			detail: destination(host),
-			text: [...host.domainNames, destination(host)].join(" ").toLowerCase(),
-			icon: IconServer,
-			select: () => {
-				navigate("/nginx/proxy");
-				showProxyHostDialog(host.id);
-			},
-		}),
-	}),
-];
+const proxyHostItem = (host: ProxyHost, navigate: NavigateFunction): QuickSearchItem => ({
+	key: `proxy-host-${host.id}`,
+	groupMessageId: "proxy-hosts",
+	label: host.domainNames.join(", "),
+	detail: destination(host),
+	searchText: [...host.domainNames, destination(host)].join(" "),
+	icon: IconServer,
+	select: () => {
+		navigate("/nginx/proxy");
+		showProxyHostDialog(host.id);
+	},
+});
 
 const pageEntries = (items: NavItem[], icon?: Icon): { item: NavItem; icon?: Icon }[] =>
 	items.flatMap((item) => [
@@ -77,9 +51,9 @@ function pageItems(can: Can, navigate: NavigateFunction): QuickSearchItem[] {
 			const label = intl.formatMessage({ id: item.label });
 			return {
 				key: `page-${item.to}`,
-				group: "quick-search.pages",
+				groupMessageId: "quick-search.pages",
 				label,
-				text: label.toLowerCase(),
+				searchText: label,
 				icon,
 				select: () => navigate(item.to ?? "/"),
 			};
@@ -92,9 +66,9 @@ function actionItems(can: Can, navigate: NavigateFunction): QuickSearchItem[] {
 	return [
 		{
 			key: "action-add-proxy-host",
-			group: "quick-search.actions",
+			groupMessageId: "quick-search.actions",
 			label,
-			text: label.toLowerCase(),
+			searchText: label,
 			icon: IconPlus,
 			select: () => {
 				navigate("/nginx/proxy");
@@ -104,19 +78,21 @@ function actionItems(can: Can, navigate: NavigateFunction): QuickSearchItem[] {
 	];
 }
 
-/** What the signed-in user may open from quick search. Hosts load only while the popup is open. */
 export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 	const navigate = useNavigate();
 	const { data: user } = useUser("me");
 	const can: Can = (section, permission) =>
 		!section || hasPermission(section, permission, user?.permissions, user?.roles);
-	// biome-ignore lint/correctness/useHookAtTopLevel: hostSources is a fixed module-level array, so the hooks run in the same order every render
-	const hosts = hostSources.flatMap((source) => source.useItems(open && can(source.section, VIEW), navigate));
-	return [...pageItems(can, navigate), ...actionItems(can, navigate), ...hosts];
+	const { data: hosts = [] } = useProxyHosts(undefined, { enabled: open && can(PROXY_HOSTS, VIEW) });
+	return [
+		...pageItems(can, navigate),
+		...actionItems(can, navigate),
+		...hosts.map((host) => proxyHostItem(host, navigate)),
+	];
 }
 
 export function groupItems(items: QuickSearchItem[]): QuickSearchGroup[] {
 	const groups = new Map<string, QuickSearchItem[]>();
-	for (const item of items) groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
+	for (const item of items) groups.set(item.groupMessageId, [...(groups.get(item.groupMessageId) ?? []), item]);
 	return [...groups].map(([value, grouped]) => ({ value, items: grouped }));
 }

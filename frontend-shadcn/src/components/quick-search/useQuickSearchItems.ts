@@ -1,16 +1,26 @@
-import { type Icon, IconLock, IconPlus, IconServer } from "@tabler/icons-react";
+import { type Icon, IconLock, IconPlus, IconServer, IconUser } from "@tabler/icons-react";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
-import type { AccessList, DeadHost, ProxyHost, RedirectionHost, Stream } from "src/api/backend";
+import type { AccessList, DeadHost, ProxyHost, RedirectionHost, Stream, User } from "src/api/backend";
 import { type NavItem, navigation } from "src/components/layout/navigation";
 import { showAccessListDialog } from "src/dialogs/access-list/AccessListDialog";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
 import { showStreamDialog } from "src/dialogs/stream/StreamDialog";
-import { useAccessLists, useDeadHosts, useProxyHosts, useRedirectionHosts, useStreams, useUser } from "src/hooks";
+import { showUserDialog } from "src/dialogs/user/UserDialog";
+import {
+	useAccessLists,
+	useDeadHosts,
+	useProxyHosts,
+	useRedirectionHosts,
+	useStreams,
+	useUser,
+	useUsers,
+} from "src/hooks";
 import { intl } from "src/locale";
 import {
 	ACCESS_LISTS,
+	ADMIN,
 	DEAD_HOSTS,
 	hasPermission,
 	MANAGE,
@@ -100,6 +110,19 @@ const streamItem = (stream: Stream, navigate: NavigateFunction): QuickSearchItem
 	},
 });
 
+const userItem = (user: User, navigate: NavigateFunction): QuickSearchItem => ({
+	key: `user-${user.id}`,
+	groupMessageId: "users",
+	label: user.name,
+	detail: user.email,
+	searchText: [user.name, user.nickname, user.email].join(" "),
+	icon: IconUser,
+	select: () => {
+		navigate("/users");
+		showUserDialog(user.id);
+	},
+});
+
 const pageEntries = (items: NavItem[], icon?: Icon): { item: NavItem; icon?: Icon }[] =>
 	items.flatMap((item) => [
 		...(item.to ? [{ item, icon: item.icon ?? icon }] : []),
@@ -154,6 +177,7 @@ export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 	const { data: deadHosts = [] } = useDeadHosts(undefined, { enabled: open && can(DEAD_HOSTS, VIEW) });
 	const { data: accessLists = [] } = useAccessLists(undefined, { enabled: open && can(ACCESS_LISTS, VIEW) });
 	const { data: streams = [] } = useStreams(undefined, { enabled: open && can(STREAMS, VIEW) });
+	const { data: users = [] } = useUsers(undefined, { enabled: open && can(ADMIN, VIEW) });
 	return [
 		...pageItems(can, navigate),
 		...actionItems(can, navigate),
@@ -162,6 +186,7 @@ export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 		...deadHosts.map((host) => deadHostItem(host, navigate)),
 		...accessLists.map((list) => accessListItem(list, navigate)),
 		...streams.map((stream) => streamItem(stream, navigate)),
+		...users.map((user) => userItem(user, navigate)),
 	];
 }
 

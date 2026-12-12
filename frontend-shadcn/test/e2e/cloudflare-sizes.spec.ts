@@ -83,14 +83,14 @@ test("table: 12px cell sides, bold white headings, #262626 row lines, #333 frame
 	await expect(frame).toHaveCSS("border-radius", "8px");
 	await expect(frame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 	await expect(page.locator("[data-slot=data-list-table]")).toHaveCSS("background-color", cf.card);
-	const heading = table.getByRole("columnheader").first();
+	const heading = table.getByRole("columnheader", { name: "Source" });
 	expect((await box(heading))?.height).toBe(40);
 	await expect(heading).toHaveCSS("padding-left", "12px");
 	const sort = heading.getByRole("button");
 	await expect(sort).toHaveCSS("font-weight", "600");
 	await expect(sort).toHaveCSS("color", cf.text);
 	const row = table.getByRole("row").nth(1);
-	await expect(row.getByRole("cell").first()).toHaveCSS("padding-left", "12px");
+	await expect(row.getByRole("cell").filter({ hasText: "app.example.com" })).toHaveCSS("padding-left", "12px");
 	await expect(table.getByRole("row").first()).toHaveCSS("border-bottom-color", cf.line);
 });
 
@@ -109,7 +109,7 @@ test("form fields: domain list, searchable select and code box share the text bo
 test("table headings: grey up-down chevrons, a white chevron once sorted, thin lines between columns", async ({
 	page,
 }) => {
-	const heading = page.getByRole("columnheader").first();
+	const heading = page.getByRole("columnheader", { name: "Source" });
 	const icon = heading.locator("svg");
 	await expect(icon).toHaveCSS("color", "rgb(161, 161, 161)");
 	expect(await icon.boundingBox()).toMatchObject({ width: 16, height: 16 });

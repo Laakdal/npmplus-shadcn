@@ -15,3 +15,13 @@ export const showObjectSuccess = (object: string, action: string) => {
 		intl.formatMessage({ id: `notification.object-${action}` }, { object: intl.formatMessage({ id: object }) }),
 	);
 };
+
+/** For several at once, for example `("proxy-hosts.count", 2, "deleted")`, where the first key takes a count. */
+export const showObjectsSuccess = (objects: string, count: number, action: string) => {
+	showSuccess(
+		intl.formatMessage(
+			{ id: `notification.objects-${action}` },
+			{ count, objects: intl.formatMessage({ id: objects }, { count }) },
+		),
+	);
+};

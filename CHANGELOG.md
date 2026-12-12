@@ -16,6 +16,7 @@ Built on NPMplus `2026-12-09-r2`.
 - The Proxy Hosts list shows when each host was created.
 - A short line under the Proxy Hosts title says what the page is for.
 - The Proxy Hosts table says how many hosts you have in a dark band at its top, with the "Showing" line in a matching band at the bottom, like Cloudflare.
+- Tick boxes in the Proxy Hosts table: tick several hosts, or all of them, then enable, disable or delete them together. Delete asks once. On phones, hosts are still changed one at a time.
 - Quick search: the box at the top of the sidebar, or Ctrl+K (⌘K on a Mac), finds any page, or a proxy host by its domain or destination, and can start adding a proxy host. It only offers what you are allowed to open.
 - English and Estonian show their own flags in the language menu, which now lists every language without scrolling.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.

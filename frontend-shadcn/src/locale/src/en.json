@@ -125,11 +125,17 @@
 	"action.delete": {
 		"defaultMessage": "Delete"
 	},
+	"action.delete-count": {
+		"defaultMessage": "Delete {count}"
+	},
 	"action.deny": {
 		"defaultMessage": "Deny"
 	},
 	"action.disable": {
 		"defaultMessage": "Disable"
+	},
+	"action.disable-count": {
+		"defaultMessage": "Disable {count}"
 	},
 	"action.download": {
 		"defaultMessage": "Download"
@@ -139,6 +145,9 @@
 	},
 	"action.enable": {
 		"defaultMessage": "Enable"
+	},
+	"action.enable-count": {
+		"defaultMessage": "Enable {count}"
 	},
 	"action.more": {
 		"defaultMessage": "More actions"
@@ -575,6 +584,18 @@
 	"lets-encrypt-via-http": {
 		"defaultMessage": "Certbot via HTTP"
 	},
+	"list.clear-selection": {
+		"defaultMessage": "Clear selection"
+	},
+	"list.select-all": {
+		"defaultMessage": "Select all {objects}"
+	},
+	"list.select-row": {
+		"defaultMessage": "Select {name}"
+	},
+	"list.selected": {
+		"defaultMessage": "{count} of {total} selected"
+	},
 	"list.showing": {
 		"defaultMessage": "Showing {from}-{to} of {total}"
 	},
@@ -662,6 +683,15 @@
 	"notification.object-saved": {
 		"defaultMessage": "{object} has been saved"
 	},
+	"notification.objects-deleted": {
+		"defaultMessage": "{objects} {count, plural, one {has} other {have}} been deleted"
+	},
+	"notification.objects-disabled": {
+		"defaultMessage": "{objects} {count, plural, one {has} other {have}} been disabled"
+	},
+	"notification.objects-enabled": {
+		"defaultMessage": "{objects} {count, plural, one {has} other {have}} been enabled"
+	},
 	"notification.success": {
 		"defaultMessage": "Success"
 	},
@@ -673,6 +703,9 @@
 	},
 	"object.delete": {
 		"defaultMessage": "Delete {object}"
+	},
+	"object.delete-many.content": {
+		"defaultMessage": "Are you sure you want to delete these {objects}?"
 	},
 	"object.delete.content": {
 		"defaultMessage": "Are you sure you want to delete this {object}?"

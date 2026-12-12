@@ -1,9 +1,41 @@
-import type { Page } from "@playwright/test";
-import { createProxyHost, createUser, deleteAllProxyHosts, deleteUser, expect, listProxyHosts, test } from "./fixtures";
+import type { APIRequestContext, Page } from "@playwright/test";
+import {
+	type ApiProxyHost,
+	createProxyHost,
+	createUser,
+	deleteAllProxyHosts,
+	deleteUser,
+	expect,
+	listProxyHosts,
+	test,
+} from "./fixtures";
 
 test.beforeEach(async ({ api }) => deleteAllProxyHosts(api));
 
 const rows = (page: Page) => page.getByRole("row", { name: /example\.com/ });
+
+/** a and b enabled, c disabled */
+async function threeHosts(api: APIRequestContext) {
+	const hosts: ApiProxyHost[] = [];
+	for (const name of ["a", "b", "c"])
+		hosts.push(await createProxyHost(api, { domain_names: [`${name}.example.com`] }));
+	await api.post(`/api/nginx/proxy-hosts/${hosts[2].id}/disable`);
+	return hosts;
+}
+
+/** Method and path of every change the page sends for proxy hosts */
+function watchChanges(page: Page) {
+	const calls: string[] = [];
+	page.on("request", (request) => {
+		const { pathname } = new URL(request.url());
+		if (request.method() !== "GET" && pathname.startsWith("/api/nginx/proxy-hosts/")) {
+			calls.push(`${request.method()} ${pathname}`);
+		}
+	});
+	return calls;
+}
+
+const tick = (page: Page, domain: string) => page.getByRole("checkbox", { name: `Select ${domain}` }).click();
 
 test("shows a host and hides owner and ID", async ({ page, api }) => {
 	await createProxyHost(api);
@@ -13,6 +45,7 @@ test("shows a host and hides owner and ID", async ({ page, api }) => {
 	await expect(row).toContainText("Publicly Accessible");
 	await expect(row).toContainText("Online");
 	await expect(page.getByRole("columnheader")).toHaveText([
+		"",
 		"Source",
 		"Destination",
 		"TLS",
@@ -158,6 +191,7 @@ test("view-only user", async ({ api, signInAs }) => {
 		for (const name of ["Add Proxy Host", "More actions"]) {
 			await expect(page.getByRole("button", { name })).toBeHidden();
 		}
+		await expect(page.getByRole("checkbox")).toHaveCount(0);
 	} finally {
 		await deleteUser(api, user.id);
 	}
@@ -172,4 +206,93 @@ test("a long domain wraps instead of pushing columns out of the card on a narrow
 	expect(
 		await table.evaluate((element) => element.scrollWidth - (element.parentElement?.clientWidth ?? 0)),
 	).toBeLessThanOrEqual(0);
+});
+
+test("tick hosts, then disable or enable them together, one call per host as in the row menu", async ({
+	page,
+	api,
+}) => {
+	const [a, b, c] = await threeHosts(api);
+	await page.goto("/nginx/proxy");
+	await expect(page.getByText(/selected$/)).toBeHidden();
+	const calls = watchChanges(page);
+	await tick(page, "a.example.com");
+	await tick(page, "c.example.com");
+	await expect(page.getByText("2 of 3 selected")).toBeVisible();
+	await expect(page.getByRole("checkbox", { name: "Select all 3 Proxy Hosts" })).toHaveAttribute(
+		"aria-checked",
+		"mixed",
+	);
+	await expect(page.getByRole("row", { name: /a\.example\.com/ })).toHaveAttribute("data-state", "selected");
+	await page.getByRole("button", { name: "Disable 1" }).click();
+	await expect(page.getByText("1 Proxy Host has been disabled")).toBeVisible();
+	await expect(page.getByText(/selected$/)).toBeHidden();
+	expect(calls).toEqual([`POST /api/nginx/proxy-hosts/${a.id}/disable`]);
+
+	await tick(page, "a.example.com");
+	await tick(page, "b.example.com");
+	await tick(page, "c.example.com");
+	await expect(page.getByRole("button", { name: "Disable 1" })).toBeVisible();
+	await page.getByRole("button", { name: "Enable 2" }).click();
+	await expect(page.getByText("2 Proxy Hosts have been enabled")).toBeVisible();
+	expect(calls.slice(1).sort()).toEqual(
+		[`POST /api/nginx/proxy-hosts/${a.id}/enable`, `POST /api/nginx/proxy-hosts/${c.id}/enable`].sort(),
+	);
+	expect((await listProxyHosts(api)).every((host) => host.enabled)).toBe(true);
+	expect(b.enabled).toBe(true);
+});
+
+test("delete ticked hosts after one confirmation", async ({ page, api }) => {
+	const [a, b] = await threeHosts(api);
+	await page.goto("/nginx/proxy");
+	const calls = watchChanges(page);
+	await tick(page, "a.example.com");
+	await tick(page, "b.example.com");
+	await page.getByRole("button", { name: "Delete 2" }).click();
+	const dialog = page.getByRole("alertdialog");
+	await expect(dialog.getByRole("heading")).toHaveText("Delete 2 Proxy Hosts");
+	await expect(dialog).toContainText("a.example.com");
+	await expect(dialog).toContainText("b.example.com");
+	await dialog.getByRole("button", { name: "Delete" }).click();
+	await expect(page.getByText("2 Proxy Hosts have been deleted")).toBeVisible();
+	await expect(rows(page)).toHaveCount(1);
+	expect(calls.sort()).toEqual(
+		[`DELETE /api/nginx/proxy-hosts/${a.id}`, `DELETE /api/nginx/proxy-hosts/${b.id}`].sort(),
+	);
+	expect(await listProxyHosts(api)).toHaveLength(1);
+});
+
+test("select all, clear, and acting only on ticked hosts the search still shows", async ({ page, api }) => {
+	await threeHosts(api);
+	await page.goto("/nginx/proxy");
+	const all = page.getByRole("checkbox", { name: "Select all 3 Proxy Hosts" });
+	await all.click();
+	await expect(page.getByText("3 of 3 selected")).toBeVisible();
+	await expect(page.getByRole("button", { name: "Select all 3 Proxy Hosts" })).toBeHidden();
+	await page.getByRole("button", { name: "Clear selection" }).click();
+	await expect(page.getByText(/selected$/)).toBeHidden();
+	await expect(all).toHaveAttribute("aria-checked", "false");
+
+	await tick(page, "a.example.com");
+	await page.getByRole("button", { name: "Select all 3 Proxy Hosts" }).click();
+	await expect(page.getByText("3 of 3 selected")).toBeVisible();
+	await expect(all).toHaveAttribute("aria-checked", "true");
+
+	await page.getByRole("searchbox", { name: "Search" }).fill("a.example");
+	await expect(page.getByText("1 of 1 selected")).toBeVisible();
+	await page.getByRole("button", { name: "Delete 1" }).click();
+	await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+	await expect(page.getByText("1 Proxy Host has been deleted")).toBeVisible();
+	expect((await listProxyHosts(api)).map((host) => host.domain_names[0]).sort()).toEqual([
+		"b.example.com",
+		"c.example.com",
+	]);
+});
+
+test("ticking is for the desktop table: phone cards have no tick boxes", async ({ page, api }) => {
+	await createProxyHost(api);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/nginx/proxy");
+	await expect(page.getByRole("listitem").filter({ hasText: "app.example.com" })).toBeVisible();
+	await expect(page.getByRole("checkbox")).toHaveCount(0);
 });

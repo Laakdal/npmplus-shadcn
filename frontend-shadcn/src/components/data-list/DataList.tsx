@@ -6,13 +6,29 @@ import {
 	getSortedRowModel,
 	type Header,
 	type Row,
+	type RowSelectionState,
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
+import { cn } from "cn";
 import { Fragment, type ReactNode, useState } from "react";
+import { Button } from "src/components/ui/button";
+import { Checkbox } from "src/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "src/components/ui/table";
 import { useIsMobile } from "src/hooks/use-mobile";
-import { T } from "src/locale";
+import { intl, T } from "src/locale";
+
+/** Tick boxes for acting on several rows at once. Desktop only: phone cards have none. */
+export interface Selection<T> {
+	/** Stays the same when the list reloads, so a tick stays on its row */
+	rowId: (row: T) => string;
+	/** Names a row's tick box for screen readers */
+	rowLabel: (row: T) => string;
+	/** Names a number of rows, such as "9 Proxy Hosts" */
+	countLabel: (count: number) => string;
+	/** Buttons for the ticked rows. `keep` leaves only the given rows ticked, so `keep([])` clears. */
+	actions: (rows: T[], keep: (rows: T[]) => void) => ReactNode;
+}
 
 interface Props<T> {
 	data: T[];
@@ -26,6 +42,34 @@ interface Props<T> {
 	summary?: ReactNode;
 	/** Names the list for screen readers */
 	caption: string;
+	selection?: Selection<T>;
+}
+
+const SELECT = "select";
+
+function selectColumn<T>({ rowLabel, countLabel }: Selection<T>): ColumnDef<T, any> {
+	return {
+		id: SELECT,
+		enableSorting: false,
+		header: ({ table }) => (
+			<Checkbox
+				aria-label={intl.formatMessage(
+					{ id: "list.select-all" },
+					{ objects: countLabel(table.getCoreRowModel().rows.length) },
+				)}
+				checked={table.getIsAllRowsSelected()}
+				indeterminate={table.getIsSomeRowsSelected()}
+				onCheckedChange={(checked) => table.toggleAllRowsSelected(checked)}
+			/>
+		),
+		cell: ({ row }) => (
+			<Checkbox
+				aria-label={intl.formatMessage({ id: "list.select-row" }, { name: rowLabel(row.original) })}
+				checked={row.getIsSelected()}
+				onCheckedChange={(checked) => row.toggleSelected(checked)}
+			/>
+		),
+	};
 }
 
 function groupRows<T>(rows: Row<T>[], groupBy?: (row: T) => string): [string, Row<T>[]][] {
@@ -43,6 +87,9 @@ const head =
 
 function ColumnHeader<T>({ header }: { header: Header<T, unknown> }) {
 	const label = flexRender(header.column.columnDef.header, header.getContext());
+	if (header.column.id === SELECT) {
+		return <TableHead className="w-11 px-3.5">{label}</TableHead>;
+	}
 	if (!header.column.getCanSort()) {
 		return <TableHead className={head}>{label}</TableHead>;
 	}
@@ -74,14 +121,20 @@ export function DataList<T>({
 	empty,
 	summary,
 	caption,
+	selection: selectionProp,
 }: Props<T>) {
 	const isMobile = useIsMobile();
+	const selection = isMobile ? undefined : selectionProp;
 	const [sorting, setSorting] = useState<SortingState>([]);
-	const table = useReactTable({
+	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+	const table = useReactTable<T>({
 		data,
-		columns,
-		state: { sorting },
+		columns: selection ? [selectColumn(selection), ...columns] : columns,
+		state: { sorting, rowSelection },
 		onSortingChange: setSorting,
+		enableRowSelection: !!selection,
+		onRowSelectionChange: setRowSelection,
+		getRowId: selection && ((row) => selection.rowId(row)),
 		getCoreRowModel: getCoreRowModel(),
 		getSortedRowModel: getSortedRowModel(),
 	});
@@ -96,6 +149,26 @@ export function DataList<T>({
 		<p className="text-sm/[21px] text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
 			{summary}
 		</p>
+	);
+	const ticked = selection ? table.getSelectedRowModel().rows.map((row) => row.original) : [];
+	const keep = (rows: T[]) => setRowSelection(Object.fromEntries(rows.map((row) => [selection?.rowId(row), true])));
+	const selectionBar = selection && ticked.length > 0 && (
+		<div className="flex flex-wrap items-center justify-between gap-3 px-1">
+			<div className="flex items-center gap-3">
+				<p className="text-sm/[21px]">
+					<T id="list.selected" data={{ count: ticked.length, total: data.length }} />
+				</p>
+				<Button variant="ghost" onClick={() => keep([])}>
+					<T id="list.clear-selection" />
+				</Button>
+				{ticked.length < data.length && (
+					<Button variant="ghost" onClick={() => table.toggleAllRowsSelected(true)}>
+						<T id="list.select-all" data={{ objects: selection.countLabel(data.length) }} />
+					</Button>
+				)}
+			</div>
+			<div className="flex items-center gap-2">{selection.actions(ticked, keep)}</div>
+		</div>
 	);
 	const footer = (
 		<p className="text-[13px]/[15px] text-muted-foreground">
@@ -126,7 +199,12 @@ export function DataList<T>({
 
 	return (
 		<div data-slot="data-list" className="overflow-hidden rounded-lg border shadow-xs">
-			{summaryLine && <div className="px-4 py-2">{summaryLine}</div>}
+			{(summaryLine || selectionBar) && (
+				<div className="flex flex-col gap-2 px-4 py-2">
+					{summaryLine}
+					{selectionBar}
+				</div>
+			)}
 			<div data-slot="data-list-table" className="rounded-t-lg bg-card ring-1 ring-border">
 				<Table aria-label={caption} className="[&_tr]:border-divider">
 					<TableHeader>
@@ -145,7 +223,7 @@ export function DataList<T>({
 									<TableRow className="hover:bg-transparent">
 										<th
 											scope="rowgroup"
-											colSpan={columns.length}
+											colSpan={table.getVisibleLeafColumns().length}
 											className="px-3 py-2 text-left text-xs font-medium text-muted-foreground"
 										>
 											{groupLabel(key)}
@@ -153,9 +231,19 @@ export function DataList<T>({
 									</TableRow>
 								)}
 								{rows.map((row) => (
-									<TableRow key={row.id}>
+									<TableRow
+										key={row.id}
+										data-state={row.getIsSelected() ? "selected" : undefined}
+										className="data-[state=selected]:bg-divider"
+									>
 										{row.getVisibleCells().map((cell) => (
-											<TableCell key={cell.id} className="h-10 px-3 py-0">
+											<TableCell
+												key={cell.id}
+												className={cn(
+													"h-10 py-0",
+													cell.column.id === SELECT ? "w-11 px-3.5" : "px-3",
+												)}
+											>
 												{flexRender(cell.column.columnDef.cell, cell.getContext())}
 											</TableCell>
 										))}

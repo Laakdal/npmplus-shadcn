@@ -28,6 +28,9 @@ const formatDate = (value: string, locale = "en-US") => {
 	return date && isValid(date) ? intlFormat(date, { dateStyle: "medium" }, { locale }) : value;
 };
 
+const turnedOff = (values: Record<string, unknown>, fields: string[]) =>
+	Object.fromEntries(fields.filter((field) => field in values).map((field) => [field, false]));
+
 export function CertificateFields() {
 	const { locale } = useLocaleState();
 	const { data: certificates = [], error } = useCertificates();
@@ -102,9 +105,10 @@ export function CertificateFields() {
 					onValueChange={(checked) =>
 						change({
 							sslForced: checked,
-							...(checked ? {} : { hstsEnabled: false, hstsSubdomains: false }),
-							// Only proxy hosts have it, and NPMplus refuses a field a host doesn't have.
-							...(!checked && "trustForwardedProto" in values ? { trustForwardedProto: false } : {}),
+							// NPMplus refuses a field a host doesn't have, so only fields this form has are turned off.
+							...(checked
+								? {}
+								: turnedOff(values, ["hstsEnabled", "hstsSubdomains", "trustForwardedProto"])),
 						})
 					}
 				/>

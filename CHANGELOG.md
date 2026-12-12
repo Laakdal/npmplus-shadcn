@@ -54,4 +54,4 @@ Built on NPMplus `2026-12-09-r2`.
 - A custom location without a path can't be saved. The original dropped it without saying so.
 - Typed text left in the domain box is added when you save, or blocks saving if it isn't a valid domain.
 - Certificate and access list choices show shorter notes: only the expiry date, and only the number of users and rules.
-- The Group box is on the Details tab, under Access, instead of the Advanced tab.
+- The Group box sits in the main part of the popup, under Access, instead of the Advanced tab, and lists the groups other hosts use in a dropdown as you click or type.

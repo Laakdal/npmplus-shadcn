@@ -88,8 +88,10 @@ test("saves the group trimmed, and leaves it out once emptied", async ({ page, a
 test("the group field suggests groups other 404 hosts use", async ({ page, api }) => {
 	await createDeadHost(api, { domain_names: ["a.gone.example.com"], meta: { directory: "Archive" } });
 	const dialog = await openNew(page);
-	await expect(dialog.getByLabel("Group")).toBeVisible();
-	await expect(dialog.locator("datalist option")).toHaveAttribute("value", "Archive");
+	await dialog.getByLabel("Group").click();
+	await expect(page.getByRole("option")).toHaveText(["Archive"]);
+	await page.getByRole("option", { name: "Archive" }).click();
+	await expect(dialog.getByLabel("Group")).toHaveValue("Archive");
 });
 
 test("a refused new host keeps the popup, the input and the reason", async ({ page, api }) => {

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Loading } from "src/components/Loading";
 import { AppLayout } from "src/components/layout/AppLayout";
@@ -11,10 +12,11 @@ import NotFound from "src/pages/NotFound";
 import ProxyHosts from "src/pages/ProxyHosts";
 import RedirectionHosts from "src/pages/RedirectionHosts";
 
-const builtPages = ["/nginx/proxy", "/nginx/redirection"];
-const unbuiltPages = navigation
-	.flatMap((item) => item.items ?? [item])
-	.filter(({ to }) => !builtPages.includes(to ?? ""));
+const builtPages: Record<string, ReactNode> = {
+	"/nginx/proxy": <ProxyHosts />,
+	"/nginx/redirection": <RedirectionHosts />,
+};
+const unbuiltPages = navigation.flatMap((item) => item.items ?? [item]).filter(({ to }) => !(to && to in builtPages));
 
 function Router() {
 	const health = useHealth();
@@ -47,8 +49,9 @@ function Router() {
 					{unbuiltPages.map(({ to, label }) => (
 						<Route key={label} path={to} element={<NotBuilt title={label} />} />
 					))}
-					<Route path="/nginx/proxy" element={<ProxyHosts />} />
-					<Route path="/nginx/redirection" element={<RedirectionHosts />} />
+					{Object.entries(builtPages).map(([path, page]) => (
+						<Route key={path} path={path} element={page} />
+					))}
 					<Route path="*" element={<NotFound />} />
 				</Route>
 			</Routes>

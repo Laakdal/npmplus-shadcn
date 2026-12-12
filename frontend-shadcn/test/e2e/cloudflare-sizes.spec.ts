@@ -308,3 +308,19 @@ test("switch rows: 54px apart", async ({ page }) => {
 	const second = await switches.nth(1).boundingBox();
 	expect(Math.round((second?.y ?? 0) - (first?.y ?? 0))).toBe(54);
 });
+
+test("popup backdrop: #f3f3f3 in light and #0b0b0b in dark, at 80%, without blur", async ({ page }) => {
+	const overlay = page.locator("[data-slot=dialog-overlay]");
+	const expectBackdrop = async (color: string) => {
+		await page.getByRole("button", { name: "Add Proxy Host" }).click();
+		await expect(page.getByRole("dialog")).toBeVisible();
+		await expect(overlay).toHaveCSS("background-color", color);
+		await expect(overlay).toHaveCSS("opacity", "0.8");
+		await expect(overlay).toHaveCSS("backdrop-filter", "none");
+	};
+	await expectBackdrop("rgb(11, 11, 11)");
+	await page.addInitScript(() => localStorage.setItem("npmplus-theme", "light"));
+	await page.reload();
+	await expect(page.getByRole("table")).toBeVisible();
+	await expectBackdrop("rgb(243, 243, 243)");
+});

@@ -7,6 +7,7 @@ import { Unhealthy } from "src/components/Unhealthy";
 import { useAuthState } from "src/context";
 import { useHealth } from "src/hooks";
 import AccessLists from "src/pages/AccessLists";
+import AuditLog from "src/pages/AuditLog";
 import Certificates from "src/pages/Certificates";
 import DeadHosts from "src/pages/DeadHosts";
 import Login from "src/pages/Login";
@@ -25,6 +26,7 @@ const builtPages: Record<string, ReactNode> = {
 	"/access": <AccessLists />,
 	"/nginx/stream": <Streams />,
 	"/users": <Users />,
+	"/audit-log": <AuditLog />,
 };
 const unbuiltPages = navigation.flatMap((item) => item.items ?? [item]).filter(({ to }) => !(to && to in builtPages));
 

@@ -194,8 +194,20 @@
 	"api-unhealthy.title": {
 		"defaultMessage": "The API is not healthy."
 	},
+	"auditlog": {
+		"defaultMessage": "Audit Log"
+	},
 	"auditlogs": {
 		"defaultMessage": "Audit Logs"
+	},
+	"auditlogs.count": {
+		"defaultMessage": "{count} {count, plural, one {Audit Log} other {Audit Logs}}"
+	},
+	"auditlogs.description": {
+		"defaultMessage": "Every change made in NPMplus, who made it and when."
+	},
+	"auditlogs.summary": {
+		"defaultMessage": "<b>{count}</b> {count, plural, one {event} other {events}} recorded"
 	},
 	"auto": {
 		"defaultMessage": "Auto"
@@ -334,6 +346,9 @@
 	},
 	"column.created": {
 		"defaultMessage": "Created"
+	},
+	"column.date": {
+		"defaultMessage": "Date"
 	},
 	"column.custom-locations": {
 		"defaultMessage": "Custom Locations"

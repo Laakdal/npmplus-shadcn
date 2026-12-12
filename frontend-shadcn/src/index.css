@@ -107,6 +107,9 @@
 	--field-focus: oklch(0.15 0 0 / 0.5);
 	--info: oklch(0.424 0.199 265.638);
 	--info-tint: oklch(0.932 0.032 255.6 / 0.45);
+	--switch-on: #2b7fff;
+	--switch-on-edge: #155dfc;
+	--switch-on-thumb: #ffffff;
 	--field: #ffffff;
 	--menu: var(--popover);
 	--menu-highlight: var(--accent);
@@ -145,6 +148,9 @@
 	--field-focus: oklch(0.935 0 0 / 0.5);
 	--info: oklch(0.707 0.165 254.624);
 	--info-tint: oklch(0.38 0.145 265.5 / 0.22);
+	--switch-on: #155dfc;
+	--switch-on-edge: #2b7fff;
+	--switch-on-thumb: #8ec5ff;
 	--divider: #262626;
 	--field: #171717;
 	--menu: #171717;
@@ -197,6 +203,9 @@
 	--color-field-focus: var(--field-focus);
 	--color-info: var(--info);
 	--color-info-tint: var(--info-tint);
+	--color-switch-on: var(--switch-on);
+	--color-switch-on-edge: var(--switch-on-edge);
+	--color-switch-on-thumb: var(--switch-on-thumb);
 	--color-ring: var(--ring);
 	--color-divider: var(--divider);
 	--color-field: var(--field);

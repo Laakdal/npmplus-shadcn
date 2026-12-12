@@ -288,3 +288,14 @@ test("popup frame: a #060606 outer frame with 6px padding holds a #0f0f0f inner 
 	expect((await box(save))?.y).toBe((inner?.y ?? 0) + (inner?.height ?? 0) + 7);
 	expect((await box(save))?.y).toBe((outer?.y ?? 0) + (outer?.height ?? 0) - 6 - 36);
 });
+
+test("switches: on is Cloudflare's #155dfc with a #2b7fff edge and a light blue knob", async ({ page }) => {
+	const dialog = await openNew(page);
+	await openCard(dialog, "Options");
+	const on = dialog.getByRole("switch").first();
+	await on.click();
+	await expect(on).toHaveAttribute("aria-checked", "true");
+	await expect(on).toHaveCSS("background-color", "rgb(21, 93, 252)");
+	await expect(on).toHaveCSS("box-shadow", /rgb\(43, 127, 255\) 0px 0px 0px 1px/);
+	await expect(on.locator("[data-slot=switch-thumb]")).toHaveCSS("background-color", "rgb(142, 197, 255)");
+});

@@ -14,8 +14,8 @@ interface Props {
 export function SwitchField({ name, label, disabled, defaultValue = false, onValueChange }: Props) {
 	const { id, value, setValue } = useControl<boolean>(name);
 	return (
-		<Field orientation="horizontal" data-disabled={disabled} className="min-h-10 py-2">
-			<FieldLabel htmlFor={id} className="font-normal">
+		<Field orientation="horizontal" data-disabled={disabled} className="py-4">
+			<FieldLabel htmlFor={id} className="leading-5.25 font-normal">
 				{label}
 			</FieldLabel>
 			<Switch

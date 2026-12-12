@@ -33,7 +33,7 @@ export function OptionFields({ path }: { path?: string }) {
 	const authRequest = ruleField("npmplusAuthRequest").name;
 
 	return (
-		<div className="divide-y">
+		<div className="divide-y divide-divider">
 			{Object.entries(switches).map(([field, label]) => (
 				<SwitchField key={field} {...ruleField(field)} label={<T id={label} />} />
 			))}

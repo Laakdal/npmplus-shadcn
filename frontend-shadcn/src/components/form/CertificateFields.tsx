@@ -109,7 +109,7 @@ export function CertificateFields({ http = true, disabled = false }: Props) {
 				</div>
 			)}
 			{http && (
-				<div className="divide-y">
+				<div className="divide-y divide-divider">
 					<SwitchField
 						name="sslForced"
 						label={<T id="domains.force-ssl" />}

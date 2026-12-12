@@ -37,7 +37,7 @@ const cards: FormCardDef<AccessListValues>[] = [
 		fields: [],
 		changes: ({ satisfyAny, passAuth }) => Number(satisfyAny) + Number(passAuth),
 		content: (
-			<div className="divide-y">
+			<div className="divide-y divide-divider">
 				<SwitchField name="satisfyAny" label={<T id="access-list.satisfy-any" />} />
 				<SwitchField name="passAuth" label={<T id="access-list.pass-auth" />} />
 			</div>

@@ -19,7 +19,7 @@ const optionsCard: FormCardDef<UserValues> = {
 	fields: [],
 	changes: ({ isAdmin, isDisabled }) => Number(isAdmin) + Number(isDisabled),
 	content: (
-		<div className="divide-y">
+		<div className="divide-y divide-divider">
 			<SwitchField name="isAdmin" label={<T id="role.admin" />} />
 			<SwitchField name="isDisabled" label={<T id="disabled" />} />
 		</div>

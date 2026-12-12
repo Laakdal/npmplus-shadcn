@@ -42,7 +42,7 @@ export function DetailsFields() {
 				<h3 className="text-sm font-medium">
 					<T id="host.flags.protocols" />
 				</h3>
-				<div className="divide-y">
+				<div className="divide-y divide-divider">
 					<SwitchField
 						name="tcpForwarding"
 						label={<T id="streams.tcp" />}

@@ -64,7 +64,7 @@ export function PermissionsFields(): ReactNode {
 		{ value: HIDDEN, label: text("permissions.hidden"), disabled: hiddenLocked(permissions, section) },
 	];
 	return (
-		<div className="divide-y">
+		<div className="divide-y divide-divider">
 			<Choices
 				label={text("permissions.visibility.title")}
 				value={permissions.visibility}

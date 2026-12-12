@@ -1,12 +1,11 @@
 import EasyModal, { type InnerModalProps } from "ez-modal-react";
-import { useField } from "formik";
+import { useFormikContext } from "formik";
 import { useState } from "react";
 import { updateAuth } from "src/api/backend";
-import { Field, FieldError, FieldLabel } from "src/components/ui/field";
-import { Input } from "src/components/ui/input";
+import { PasswordField } from "src/components/form/PasswordField";
 import { FormDialog } from "src/dialogs/FormDialog";
 import { showObjectSuccess } from "src/lib/notify";
-import { intl, T } from "src/locale";
+import { T } from "src/locale";
 import { ADMIN } from "src/modules/Permissions";
 import { validateString } from "src/modules/Validations";
 
@@ -18,46 +17,36 @@ export function randomPassword(length = 12): string {
 	return Array.from(picks, (pick) => alphabet[pick % alphabet.length]).join("");
 }
 
-function PasswordField() {
-	const [field, meta, helpers] = useField<string>({ name: "new", validate: validateString(8, 100) });
+const linkClass = "text-xs text-primary underline-offset-4 hover:underline";
+
+function NewPassword() {
+	const { setFieldValue } = useFormikContext<{ new: string }>();
 	const [shown, setShown] = useState(false);
-	const invalid = meta.touched && !!meta.error;
 	return (
-		<Field data-invalid={invalid || undefined}>
-			<div className="flex items-baseline justify-between gap-3">
-				<FieldLabel htmlFor="new-password">
-					<T id="user.new-password" />
-				</FieldLabel>
-				<span className="flex gap-3 text-xs">
+		<PasswordField
+			name="new"
+			label={<T id="user.new-password" />}
+			validate={validateString(8, 100)}
+			autoComplete="new-password"
+			shown={shown}
+			actions={
+				<span className="flex gap-3">
 					<button
 						type="button"
-						className="text-primary underline-offset-4 hover:underline"
+						className={linkClass}
 						onClick={() => {
-							helpers.setValue(randomPassword());
+							setFieldValue("new", randomPassword());
 							setShown(true);
 						}}
 					>
 						<T id="password.generate" />
 					</button>
-					<button
-						type="button"
-						className="text-primary underline-offset-4 hover:underline"
-						onClick={() => setShown(!shown)}
-					>
+					<button type="button" className={linkClass} onClick={() => setShown(!shown)}>
 						<T id={shown ? "password.hide" : "password.show"} />
 					</button>
 				</span>
-			</div>
-			<Input
-				id="new-password"
-				type={shown ? "text" : "password"}
-				autoComplete="new-password"
-				aria-invalid={invalid || undefined}
-				placeholder={intl.formatMessage({ id: "user.new-password" })}
-				{...field}
-			/>
-			{invalid && <FieldError>{meta.error}</FieldError>}
-		</Field>
+			}
+		/>
 	);
 }
 
@@ -65,7 +54,7 @@ const SetPasswordDialog = EasyModal.create(({ userId, remove }: { userId: number
 	<FormDialog
 		title={<T id="user.set-password" />}
 		section={ADMIN}
-		main={<PasswordField />}
+		main={<NewPassword />}
 		initialValues={{ new: "" }}
 		onSubmit={async (values) => {
 			await updateAuth(userId, values.new);

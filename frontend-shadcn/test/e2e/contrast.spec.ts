@@ -36,10 +36,12 @@ for (const [theme, colours] of Object.entries({
 		hover: "79, 142, 245",
 	},
 }) as ["light" | "dark", Record<string, string>][]) {
-	test(`${theme}: blue buttons use Cloudflare's gradient, and hovering lightens the top`, async ({ page }) => {
+	test(`${theme}: blue buttons use Cloudflare's gradient and a 1px edge, and hovering lightens the top`, async ({ page }) => {
 		await useTheme(page, theme);
 		await page.goto("/nginx/proxy");
 		const add = page.getByRole("button", { name: "Add Proxy Host" }).first();
+		await expect(add).toHaveCSS("border-top-width", "0px");
+		await expect(add).toHaveCSS("height", "36px");
 		await expect(add).toHaveCSS(
 			"background-image",
 			new RegExp(`rgb\\(${colours.top}\\) 0%, rgb\\(${colours.bottom}\\) 100%`),

@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary bg-linear-to-b from-primary-top to-primary-bottom text-primary-foreground shadow-[inset_0_1px_0_var(--primary-highlight)] ring-1 ring-primary-edge hover:from-primary-top-hover",
+          "border-0 bg-primary bg-linear-to-b from-primary-top to-primary-bottom text-primary-foreground shadow-[inset_0_1px_0_var(--primary-highlight)] ring-1 ring-primary-edge hover:from-primary-top-hover",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-border dark:bg-card dark:hover:bg-muted",
         secondary:
@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive text-white ring-1 ring-red-700 hover:brightness-110 focus-visible:ring-3 focus-visible:ring-destructive/40",
+          "border-0 bg-destructive text-white ring-1 ring-red-700 hover:brightness-110 focus-visible:ring-3 focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

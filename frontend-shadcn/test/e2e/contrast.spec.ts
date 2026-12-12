@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { createProxyHost, deleteAllProxyHosts, expect, test } from "./fixtures";
-import { cardPanel, openCard, openNew } from "./proxy-host-dialog";
+import { cardHeader, cardPanel, openCard, openNew } from "./proxy-host-dialog";
 
 const edge = { light: "rgb(138, 138, 138)", dark: "rgb(107, 107, 107)" };
 const fieldEdge = { light: "oklch(0.145 0 0 / 0.1)", dark: "rgb(51, 51, 51)" };
@@ -61,7 +61,7 @@ for (const theme of ["light", "dark"] as const) {
 		const dialog = await openNew(page);
 		await expect(dialog.getByLabel("Forward Port")).toHaveCSS("border-top-color", fieldEdge[theme]);
 		await expect(dialog.getByLabel("Scheme")).toHaveCSS("border-top-color", fieldEdge[theme]);
-		await dialog.getByRole("button", { name: "More options" }).click();
+		await openCard(dialog, "Options");
 		const off = dialog.locator('[role=switch][aria-checked="false"]').first();
 		await expect(off).toHaveCSS("background-color", edge[theme]);
 		await openCard(dialog, "TLS");
@@ -86,8 +86,10 @@ test("focusing a text box that shows an error makes its ring stronger", async ({
 test("the popup's card headers fit a 360px phone without spilling over", async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 740 });
 	const dialog = await openNew(page);
+	await openCard(dialog, "Options");
+	for (const title of [/^Options/, /^TLS/, /^Custom Locations/, /^Advanced/])
+		await expect(cardHeader(dialog, title)).toBeVisible();
 	const headers = dialog.locator("[data-slot=collapsible-trigger]");
-	await expect(headers).toHaveCount(4);
 	for (const header of await headers.all())
 		expect(await header.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });

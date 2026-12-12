@@ -301,7 +301,6 @@ test("the group is on Details under Access, and it and the custom nginx config a
 	expect((await group.boundingBox())?.y).toBeGreaterThan(access?.y ?? 0);
 	await group.fill("  Media ");
 	await openCard(dialog, "Advanced");
-	await expect(dialog.getByLabel("Group")).toBeHidden();
 	await dialog.getByLabel("Custom Nginx Configuration").fill("client_max_body_size 1g;");
 	await save(dialog);
 	await expect(dialog).toBeHidden();

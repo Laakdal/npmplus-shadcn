@@ -3,9 +3,9 @@ import { createProxyHost, createUser, deleteAllProxyHosts, deleteUser, expect, t
 
 test("sidebar reaches a nested page and marks it current", async ({ page }) => {
 	await page.goto("/");
-	await page.getByRole("link", { name: "Proxy Hosts" }).click();
+	await page.getByRole("link", { name: "Proxy Hosts", exact: true }).click();
 	await expect(page).toHaveURL(/\/nginx\/proxy$/);
-	await expect(page.getByRole("link", { name: "Proxy Hosts" })).toHaveAttribute("aria-current", "page");
+	await expect(page.getByRole("link", { name: "Proxy Hosts", exact: true })).toHaveAttribute("aria-current", "page");
 	await expect(page.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
 });
 
@@ -53,7 +53,7 @@ test("standard user sees only allowed sections", async ({ api, signInAs }) => {
 		const context = await signInAs(user);
 		const page = await context.newPage();
 		await page.goto("/");
-		await expect(page.getByRole("link", { name: "Proxy Hosts" })).toBeVisible();
+		await expect(page.getByRole("link", { name: "Proxy Hosts", exact: true })).toBeVisible();
 		await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
 		for (const name of ["Redirection Hosts", "Streams", "Certificates", "Users", "Settings"]) {
 			await expect(page.getByRole("link", { name })).toBeHidden();

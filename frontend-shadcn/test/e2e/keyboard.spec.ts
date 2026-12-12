@@ -50,7 +50,7 @@ test("adds and deletes a host without a mouse", async ({ page, api }) => {
 	await type(page.getByLabel("Password"), ADMIN.password);
 	await page.keyboard.press("Enter");
 
-	const proxyHosts = page.getByRole("link", { name: "Proxy Hosts" });
+	const proxyHosts = page.getByRole("link", { name: "Proxy Hosts", exact: true });
 	const hosts = page.getByRole("button", { name: "Hosts", exact: true });
 	await hosts.waitFor();
 	if ((await hosts.getAttribute("aria-expanded")) === "false") await press(hosts);

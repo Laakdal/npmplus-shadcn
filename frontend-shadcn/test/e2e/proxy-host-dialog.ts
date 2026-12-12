@@ -34,6 +34,8 @@ export async function openCard(dialog: Locator, name: string | RegExp) {
 	if (name === "Details" || (name instanceof RegExp && name.source.includes("Details"))) return;
 	const title = typeof name === "string" ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) : name;
 	const header = cardHeader(dialog, title);
+	// The popup may still be rendering, and counting the fold line below doesn't wait.
+	await header.waitFor({ state: "attached" });
 	await openAdditionalSettings(dialog);
 	if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
 }

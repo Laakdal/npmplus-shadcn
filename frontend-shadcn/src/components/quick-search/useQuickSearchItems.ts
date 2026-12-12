@@ -1,13 +1,15 @@
-import { type Icon, IconPlus, IconServer } from "@tabler/icons-react";
+import { type Icon, IconLock, IconPlus, IconServer } from "@tabler/icons-react";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
-import type { DeadHost, ProxyHost, RedirectionHost } from "src/api/backend";
+import type { AccessList, DeadHost, ProxyHost, RedirectionHost } from "src/api/backend";
 import { type NavItem, navigation } from "src/components/layout/navigation";
+import { showAccessListDialog } from "src/dialogs/access-list/AccessListDialog";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
-import { useDeadHosts, useProxyHosts, useRedirectionHosts, useUser } from "src/hooks";
+import { useAccessLists, useDeadHosts, useProxyHosts, useRedirectionHosts, useUser } from "src/hooks";
 import { intl } from "src/locale";
 import {
+	ACCESS_LISTS,
 	DEAD_HOSTS,
 	hasPermission,
 	MANAGE,
@@ -70,6 +72,18 @@ const deadHostItem = (host: DeadHost, navigate: NavigateFunction): QuickSearchIt
 	},
 });
 
+const accessListItem = (list: AccessList, navigate: NavigateFunction): QuickSearchItem => ({
+	key: `access-list-${list.id}`,
+	groupMessageId: "access-lists",
+	label: list.name,
+	searchText: list.name,
+	icon: IconLock,
+	select: () => {
+		navigate("/access");
+		if (list.id) showAccessListDialog(list.id);
+	},
+});
+
 const pageEntries = (items: NavItem[], icon?: Icon): { item: NavItem; icon?: Icon }[] =>
 	items.flatMap((item) => [
 		...(item.to ? [{ item, icon: item.icon ?? icon }] : []),
@@ -122,12 +136,14 @@ export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 		enabled: open && can(REDIRECTION_HOSTS, VIEW),
 	});
 	const { data: deadHosts = [] } = useDeadHosts(undefined, { enabled: open && can(DEAD_HOSTS, VIEW) });
+	const { data: accessLists = [] } = useAccessLists(undefined, { enabled: open && can(ACCESS_LISTS, VIEW) });
 	return [
 		...pageItems(can, navigate),
 		...actionItems(can, navigate),
 		...hosts.map((host) => proxyHostItem(host, navigate)),
 		...redirections.map((host) => redirectionHostItem(host, navigate)),
 		...deadHosts.map((host) => deadHostItem(host, navigate)),
+		...accessLists.map((list) => accessListItem(list, navigate)),
 	];
 }
 

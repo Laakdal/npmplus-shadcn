@@ -14,7 +14,7 @@ const owner = {
 	roles: ["admin"],
 };
 
-export function fakeCertificate(id: number, data: Record<string, unknown>): ApiCertificate {
+function fakeCertificate(id: number, data: Record<string, unknown>): ApiCertificate {
 	return {
 		id,
 		created_on: "2026-12-01 10:00:00",

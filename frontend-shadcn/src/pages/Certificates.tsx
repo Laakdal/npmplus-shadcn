@@ -8,7 +8,7 @@ import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
-import { Created } from "src/components/host/HostCells";
+import { Created, Domains } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
 import { PageHeader } from "src/components/layout/PageHeader";
 import { Alert, AlertDescription } from "src/components/ui/alert";
@@ -160,17 +160,16 @@ function Expires({ cert }: { cert: Certificate }) {
 	);
 }
 
+/** The domains, as on the host lists. A certificate without any, such as an mTLS CA, shows its name. */
 function Name({ cert }: { cert: Certificate }) {
-	const domains = cert.domainNames.join(", ");
-	return (
-		<div className="whitespace-normal">
-			<p className="font-medium wrap-anywhere">{cert.niceName || domains}</p>
-			{cert.niceName && domains && domains !== cert.niceName && (
-				<p className="text-xs text-muted-foreground wrap-anywhere">{domains}</p>
-			)}
-		</div>
+	return cert.domainNames.length > 0 ? (
+		<Domains host={cert} />
+	) : (
+		<span className="wrap-anywhere">{cert.niceName}</span>
 	);
 }
+
+const nameOf = (cert: Certificate) => cert.domainNames.join(", ") || cert.niceName;
 
 function AddMenu() {
 	return (
@@ -214,7 +213,7 @@ function CertificateList() {
 			countKey: "certificates.count",
 			queryKeys: ["certificates", "certificate"],
 			section: CERTIFICATES,
-			name: (cert) => cert.niceName || cert.domainNames.join(", "),
+			name: nameOf,
 			detail: providerLabel,
 			remove: (cert) => deleteCertificate(cert.id),
 			edit: (cert) => showCustomCertificateDialog(cert),
@@ -246,10 +245,10 @@ function CertificateList() {
 	const columns = useMemo(() => {
 		const column = createColumnHelper<Certificate>();
 		return [
-			column.accessor((cert) => cert.niceName || cert.domainNames.join(", "), {
-				id: "niceName",
+			column.accessor(nameOf, {
+				id: "domainNames",
 				enableHiding: false,
-				meta: { label: "column.name" },
+				meta: { label: "domain-names" },
 				cell: ({ row }) => <Name cert={row.original} />,
 			}),
 			column.accessor(providerLabel, {

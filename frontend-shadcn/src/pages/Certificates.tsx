@@ -28,10 +28,10 @@ import { showLetsEncryptDialog } from "src/dialogs/certificate/LetsEncryptDialog
 import { showReachabilityDialog } from "src/dialogs/certificate/ReachabilityDialog";
 import { showRenewCertificateDialog } from "src/dialogs/certificate/RenewCertificateDialog";
 import { showHelpDialog } from "src/dialogs/HelpDialog";
-import { useCertificates } from "src/hooks";
+import { useCertificates, useUser } from "src/hooks";
 import { showError } from "src/lib/notify";
 import { formatDateTime, intl, parseDate, T } from "src/locale";
-import { CERTIFICATES, MANAGE, VIEW } from "src/modules/Permissions";
+import { CERTIFICATES, hasPermission, MANAGE, VIEW } from "src/modules/Permissions";
 
 const isLetsEncrypt = (cert: Certificate) => cert.provider === "letsencrypt";
 
@@ -210,6 +210,8 @@ function CertificateList() {
 		error,
 	} = useCertificates(["owner", "dead_hosts", "proxy_hosts", "redirection_hosts", "streams"]);
 	const usage = useMemo(() => usageOf(data), [data]);
+	const { data: me } = useUser("me");
+	const canManage = hasPermission(CERTIFICATES, MANAGE, me?.permissions, me?.roles);
 
 	const certificates: ObjectType<Certificate> = useMemo(
 		() => ({
@@ -221,7 +223,7 @@ function CertificateList() {
 			detail: providerLabel,
 			remove: (cert) => deleteCertificate(cert.id),
 			edit: (cert) => showCustomCertificateDialog(cert),
-			canEdit: (cert) => cert.provider === "other" || cert.provider === "mtls",
+			canEdit: (cert) => canManage && (cert.provider === "other" || cert.provider === "mtls"),
 			canDelete: (cert) => !usage(cert).inUse,
 			lockedReason: (cert) =>
 				usage(cert).inUse ? intl.formatMessage({ id: "certificate.delete-in-use" }) : undefined,
@@ -245,7 +247,7 @@ function CertificateList() {
 					</>
 				),
 		}),
-		[usage],
+		[usage, canManage],
 	);
 
 	const columns = useMemo(() => {

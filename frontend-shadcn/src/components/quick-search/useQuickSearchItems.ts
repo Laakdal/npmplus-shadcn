@@ -1,11 +1,12 @@
 import { type Icon, IconPlus, IconServer } from "@tabler/icons-react";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
-import type { ProxyHost } from "src/api/backend";
+import type { ProxyHost, RedirectionHost } from "src/api/backend";
 import { type NavItem, navigation } from "src/components/layout/navigation";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
-import { useProxyHosts, useUser } from "src/hooks";
+import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
+import { useProxyHosts, useRedirectionHosts, useUser } from "src/hooks";
 import { intl } from "src/locale";
-import { hasPermission, MANAGE, PROXY_HOSTS, type Section, VIEW } from "src/modules/Permissions";
+import { hasPermission, MANAGE, PROXY_HOSTS, REDIRECTION_HOSTS, type Section, VIEW } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
 
 export type QuickSearchItem = {
@@ -32,6 +33,19 @@ const proxyHostItem = (host: ProxyHost, navigate: NavigateFunction): QuickSearch
 	select: () => {
 		navigate("/nginx/proxy");
 		showProxyHostDialog(host.id);
+	},
+});
+
+const redirectionHostItem = (host: RedirectionHost, navigate: NavigateFunction): QuickSearchItem => ({
+	key: `redirection-host-${host.id}`,
+	groupMessageId: "redirection-hosts",
+	label: host.domainNames.join(", "),
+	detail: host.forwardDomainName,
+	searchText: [...host.domainNames, host.forwardDomainName].join(" "),
+	icon: IconServer,
+	select: () => {
+		navigate("/nginx/redirection");
+		showRedirectionHostDialog(host.id);
 	},
 });
 
@@ -83,10 +97,14 @@ export function useQuickSearchItems(open: boolean): QuickSearchItem[] {
 	const can: Can = (section, permission) =>
 		!section || hasPermission(section, permission, user?.permissions, user?.roles);
 	const { data: hosts = [] } = useProxyHosts(undefined, { enabled: open && can(PROXY_HOSTS, VIEW) });
+	const { data: redirections = [] } = useRedirectionHosts(undefined, {
+		enabled: open && can(REDIRECTION_HOSTS, VIEW),
+	});
 	return [
 		...pageItems(can, navigate),
 		...actionItems(can, navigate),
 		...hosts.map((host) => proxyHostItem(host, navigate)),
+		...redirections.map((host) => redirectionHostItem(host, navigate)),
 	];
 }
 

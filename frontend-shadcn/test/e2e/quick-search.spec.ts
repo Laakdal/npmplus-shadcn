@@ -1,5 +1,14 @@
 import type { Locator, Page } from "@playwright/test";
-import { createProxyHost, createUser, deleteAllProxyHosts, deleteUser, expect, test } from "./fixtures";
+import {
+	createProxyHost,
+	createRedirectionHost,
+	createUser,
+	deleteAllProxyHosts,
+	deleteAllRedirectionHosts,
+	deleteUser,
+	expect,
+	test,
+} from "./fixtures";
 import { proxyHostDialog } from "./proxy-host-dialog";
 
 test.beforeEach(async ({ api }) => deleteAllProxyHosts(api));
@@ -247,4 +256,39 @@ test("Ctrl+K does nothing while a popup is open, so unsaved edits stay", async (
 	await page.waitForTimeout(300);
 	await expect(popup(page)).toBeHidden();
 	await expect(dialog.getByLabel("Forward Hostname / IP")).toHaveValue("10.0.0.5");
+});
+
+test("finds a redirection host by its destination and opens its edit popup, if the user may see them", async ({
+	page,
+	api,
+	signInAs,
+}) => {
+	await deleteAllRedirectionHosts(api);
+	await createRedirectionHost(api, {
+		domain_names: ["shop.old.example.com"],
+		forward_domain_name: "store.example.com",
+	});
+	try {
+		await page.goto("/");
+		await openWithKeys(page);
+		await input(page).fill("store.example");
+		await expect(option(page, /shop\.old\.example\.com/, false)).toContainText("store.example.com");
+		await page.keyboard.press("Enter");
+		const dialog = page.getByRole("dialog", { name: "Edit Redirection Host" });
+		await expect(dialog.getByLabel("Forward Domain")).toHaveValue("store.example.com");
+		await expect(page).toHaveURL(/\/nginx\/redirection$/);
+
+		const user = await createUser(api, { ...allHidden, proxy_hosts: "view" });
+		try {
+			const limited = await (await signInAs(user)).newPage();
+			await limited.goto("/");
+			await openWithKeys(limited);
+			await input(limited).fill("store.example");
+			await expect(popup(limited)).toContainText("No results found");
+		} finally {
+			await deleteUser(api, user.id);
+		}
+	} finally {
+		await deleteAllRedirectionHosts(api);
+	}
 });

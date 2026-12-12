@@ -1,4 +1,5 @@
 import type { ProxyHost, ProxyLocation } from "src/api/backend";
+import { tidyDirectory } from "src/hooks";
 
 export type RuleFields = Pick<
 	ProxyLocation,
@@ -126,12 +127,10 @@ export function toFormValues(host: Partial<ProxyHost>): ProxyHostValues {
 }
 
 export function toPayload(values: ProxyHostValues, id: number | undefined): ProxyHost {
-	const { directory, ...meta } = values.meta;
-	const trimmed = typeof directory === "string" ? directory.trim() : "";
 	return {
 		...values,
 		id,
-		meta: trimmed ? { ...meta, directory: trimmed } : meta,
+		meta: tidyDirectory(values.meta),
 		npmplusAccessListIds: values.npmplusAccessListType === "public" ? [] : values.npmplusAccessListIds,
 		locations: values.locations.map(fromLocationValues).map((location) => ({
 			...location,

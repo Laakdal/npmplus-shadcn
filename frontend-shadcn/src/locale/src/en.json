@@ -872,6 +872,9 @@
 	"redirection-hosts.count": {
 		"defaultMessage": "{count} {count, plural, one {Redirection Host} other {Redirection Hosts}}"
 	},
+	"redirection-hosts.description": {
+		"defaultMessage": "Send visitors from your domains on to another address."
+	},
 	"redirection-hosts.http-code.300": {
 		"defaultMessage": "300 Multiple Choices"
 	},
@@ -889,6 +892,9 @@
 	},
 	"redirection-hosts.http-code.308": {
 		"defaultMessage": "308 Permanent redirect"
+	},
+	"redirection-hosts.summary": {
+		"defaultMessage": "You have <b>{count}</b> {count, plural, one {Redirection Host} other {Redirection Hosts}}"
 	},
 	"role.admin": {
 		"defaultMessage": "Administrator"

@@ -79,6 +79,31 @@ export async function deleteAllProxyHosts(api: APIRequestContext): Promise<void>
 	}
 }
 
+/** Redirection specs use domains under old.example.com, which no proxy host spec uses, so the two never clash. */
+export async function createRedirectionHost(
+	api: APIRequestContext,
+	overrides: Partial<ApiProxyHost> = {},
+): Promise<ApiProxyHost> {
+	const data = {
+		domain_names: ["app.old.example.com"],
+		forward_scheme: "https",
+		forward_domain_name: "new.example.com",
+		forward_http_code: 301,
+		...overrides,
+	};
+	return json(await api.post("/api/nginx/redirection-hosts", { data }));
+}
+
+export async function listRedirectionHosts(api: APIRequestContext): Promise<ApiProxyHost[]> {
+	return json(await api.get("/api/nginx/redirection-hosts"));
+}
+
+export async function deleteAllRedirectionHosts(api: APIRequestContext): Promise<void> {
+	for (const host of await listRedirectionHosts(api)) {
+		await json(await api.delete(`/api/nginx/redirection-hosts/${host.id}`));
+	}
+}
+
 export async function createUser(api: APIRequestContext, permissions: Record<string, PermissionLevel>) {
 	const email = `user-${Date.now()}@example.com`;
 	const password = "test-password-456";

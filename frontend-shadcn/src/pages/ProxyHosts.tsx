@@ -274,37 +274,32 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	column.accessor((host) => host.domainNames.join(", "), {
 		id: "domainNames",
 		enableHiding: false,
-		header: () => <T id="column.source" />,
+		meta: { label: "column.source" },
 		cell: ({ row }) => <Domains host={row.original} />,
 	}),
 	column.accessor(destination, {
 		id: "forwardHost",
-		header: () => <T id="column.destination" />,
 		meta: { label: "column.destination" },
 		cell: ({ row }) => <Destination host={row.original} />,
 	}),
 	column.accessor((host) => host.certificate?.provider ?? "http-only", {
 		id: "certificate",
-		header: () => <T id="column.ssl" />,
 		meta: { label: "column.ssl" },
 		cell: ({ row }) => <T id={certificateLabel(row.original)} />,
 	}),
 	column.accessor(accessLabel, {
 		id: "accessList",
-		header: () => <T id="column.access" />,
 		meta: { label: "column.access" },
 		cell: ({ row }) => <Access host={row.original} />,
 	}),
 	column.accessor((host) => (!host.enabled ? "3disabled" : host.meta.nginxOnline ? "2online" : "1offline"), {
 		id: "enabled",
-		header: () => <T id="column.status" />,
 		meta: { label: "column.status" },
 		cell: ({ row: { original: host } }) => (
 			<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} error={host.meta.nginxErr} />
 		),
 	}),
 	column.accessor("createdOn", {
-		header: () => <T id="column.created" />,
 		meta: { label: "column.created" },
 		cell: ({ row }) => <Created host={row.original} />,
 	}),

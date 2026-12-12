@@ -55,14 +55,24 @@ interface Props<T> {
 	columnsKey?: string;
 }
 
-const SELECT = "select";
-
 declare module "@tanstack/react-table" {
 	interface ColumnMeta<TData extends RowData, TValue> {
+		/** Locale key for the column's heading and its Display options entry. A column without one can't be hidden. */
 		label?: string;
+		/** Classes for the column's heading and cells */
+		className?: string;
 		selection?: Selection<TData>;
 	}
 }
+
+function ColumnLabel<TData>({ column }: HeaderContext<TData, unknown>) {
+	return <T id={column.columnDef.meta?.label ?? column.id} />;
+}
+
+const defaultColumn = { header: ColumnLabel };
+
+const labelled = <TData,>(column: ColumnDef<TData, any>): ColumnDef<TData, any> =>
+	column.meta?.label ? column : { ...column, enableHiding: false };
 
 function SelectAllBox<T>({ table, column }: HeaderContext<T, unknown>) {
 	const count = table.getCoreRowModel().rows.length;
@@ -94,10 +104,10 @@ function SelectRowBox<T>({ row, column }: CellContext<T, unknown>) {
 }
 
 const selectColumn = <T,>(selection: Selection<T>): ColumnDef<T, any> => ({
-	id: SELECT,
+	id: "select",
 	enableSorting: false,
 	enableHiding: false,
-	meta: { selection },
+	meta: { selection, className: "w-11 px-3.5 after:hidden" },
 	header: SelectAllBox,
 	cell: SelectRowBox,
 });
@@ -117,17 +127,15 @@ const head =
 
 function ColumnHeader<T>({ header }: { header: Header<T, unknown> }) {
 	const label = flexRender(header.column.columnDef.header, header.getContext());
-	if (header.column.id === SELECT) {
-		return <TableHead className="w-11 px-3.5">{label}</TableHead>;
-	}
+	const className = cn(head, header.column.columnDef.meta?.className);
 	if (!header.column.getCanSort()) {
-		return <TableHead className={head}>{label}</TableHead>;
+		return <TableHead className={className}>{label}</TableHead>;
 	}
 	const sorted = header.column.getIsSorted();
 	const SortIcon = sorted === "asc" ? IconChevronUp : sorted === "desc" ? IconChevronDown : IconSelector;
 	return (
 		<TableHead
-			className={head}
+			className={className}
 			aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
 		>
 			<button
@@ -160,12 +168,14 @@ export function DataList<T>({
 	const selection = isMobile ? undefined : selectionProp;
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+	const listColumns = columns.map(labelled);
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() =>
-		columnsKey ? readHiddenColumns(localStorage.getItem(columnsKey), columns) : {},
+		columnsKey ? readHiddenColumns(localStorage.getItem(columnsKey), listColumns) : {},
 	);
 	const table = useReactTable<T>({
 		data,
-		columns: selection ? [selectColumn(selection), ...columns] : columns,
+		columns: selection ? [selectColumn(selection), ...listColumns] : listColumns,
+		defaultColumn,
 		state: { sorting, rowSelection, columnVisibility },
 		onSortingChange: setSorting,
 		onColumnVisibilityChange: (updater) => {
@@ -304,8 +314,8 @@ export function DataList<T>({
 												<TableCell
 													key={cell.id}
 													className={cn(
-														"h-10 py-0",
-														cell.column.id === SELECT ? "w-11 px-3.5" : "px-3",
+														"h-10 px-3 py-0",
+														cell.column.columnDef.meta?.className,
 													)}
 												>
 													{flexRender(cell.column.columnDef.cell, cell.getContext())}

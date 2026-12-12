@@ -11,7 +11,14 @@ export interface ApiUser {
 	permissions?: Record<string, string>;
 }
 
-export const me = async (api: APIRequestContext): Promise<ApiUser> => (await api.get("/api/users/me")).json();
+/** The signed-in admin. Fails rather than return nothing, so the helpers below never lose track of it. */
+export async function me(api: APIRequestContext): Promise<ApiUser> {
+	const response = await api.get("/api/users/me");
+	expect(response.ok(), await response.text()).toBe(true);
+	const user: ApiUser = await response.json();
+	expect(user.id).toBeGreaterThan(0);
+	return user;
+}
 
 /** Adds a user straight through the API, with *.example.com addresses only. */
 export async function seedUser(api: APIRequestContext, data: Partial<ApiUser> & { name: string }): Promise<ApiUser> {

@@ -139,7 +139,7 @@ test("set password saves a generated password the user can sign in with", async 
 	await fresh.dispose();
 });
 
-test("sign in as another user switches to their account", async ({ page, api }) => {
+test("sign in as another user switches to their account, which can't see users", async ({ page, api }) => {
 	const alice = await seedUser(api, { name: "Alice Example" });
 	await api.put(`/api/users/${alice.id}/permissions`, {
 		data: {
@@ -160,6 +160,14 @@ test("sign in as another user switches to their account", async ({ page, api }) 
 	const nav = page.getByRole("navigation");
 	await expect(nav.getByRole("link", { name: "Proxy Hosts" })).toBeVisible();
 	await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);
+	await page.keyboard.press("Control+k");
+	const search = page.getByRole("dialog", { name: "Quick search" });
+	await search.getByRole("combobox").fill("alice");
+	await expect(search.getByRole("option")).toHaveCount(0);
+	await page.keyboard.press("Escape");
+	await page.goto("/users");
+	await expect(page.getByRole("table")).toHaveCount(0);
+	await expect(page.getByText("alice-example@people.example.com")).toHaveCount(0);
 });
 
 test("quick search finds a user by email and opens their popup", async ({ page, api }) => {

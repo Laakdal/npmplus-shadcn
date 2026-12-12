@@ -130,7 +130,7 @@ test("the Advanced card says customized while it holds nginx config, which is sa
 	const dialog = await openEdit(page);
 	const advanced = cardHeader(dialog, /^Advanced/);
 	await expect(advanced).toContainText("Using defaults");
-	await advanced.click();
+	await openCard(dialog, "Advanced");
 	await dialog.getByLabel("Custom Nginx Configuration").fill("add_header X-Test 1;");
 	await expect(advanced).toContainText("1 customized");
 	await save(dialog);

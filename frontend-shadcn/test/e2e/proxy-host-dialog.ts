@@ -34,6 +34,10 @@ export async function openCard(dialog: Locator, name: string | RegExp) {
 	if (name === "Details" || (name instanceof RegExp && name.source.includes("Details"))) return;
 	const title = typeof name === "string" ? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) : name;
 	const header = cardHeader(dialog, title);
+	const additional = cardHeader(dialog, /^Additional settings/);
+	// Popups with folded cards hide them all until this line opens, unless one of them is customized.
+	if ((await additional.count()) && (await additional.getAttribute("aria-expanded")) !== "true")
+		await additional.click();
 	if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
 }
 

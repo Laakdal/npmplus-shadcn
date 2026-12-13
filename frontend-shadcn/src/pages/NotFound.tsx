@@ -8,7 +8,9 @@ export default function NotFound() {
 		<Empty>
 			<EmptyHeader>
 				<EmptyTitle>
-					<T id="notfound.title" />
+					<h1>
+						<T id="notfound.title" />
+					</h1>
 				</EmptyTitle>
 				<EmptyDescription>
 					<T id="notfound.content" />

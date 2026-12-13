@@ -54,6 +54,7 @@ Built on NPMplus `2026-12-09-r2`.
 - Pages open straight in the saved theme: the light theme no longer flashes dark while the page loads.
 - On phones: footer links are easier to tap, Edit buttons line up, and a long nginx error shows one line until tapped.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.
+- The page-not-found screen shows its title as a heading, so screen readers can jump to it.
 
 ### Different from the original UI
 

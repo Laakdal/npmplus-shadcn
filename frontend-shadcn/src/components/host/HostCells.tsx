@@ -1,6 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { cn } from "cn";
+import type { ReactNode } from "react";
 import type { Certificate } from "src/api/backend";
+import { RowActions } from "src/components/data-list/ObjectActions";
+import type { ListRow, ObjectType } from "src/components/data-list/objectType";
 import { StatusDot } from "src/components/StatusDot";
 import { useLocaleState } from "src/context";
 import { formatDateTime, T } from "src/locale";
@@ -116,4 +119,40 @@ export function createdColumn<R extends Pick<Host, "createdOn">>(): ColumnDef<R,
 		meta: { label: "column.created" },
 		cell: ({ row }) => <Created host={row.original} />,
 	};
+}
+
+interface HostCardProps<R extends ListRow & Listed & Pick<Host, "createdOn">> {
+	host: R;
+	type: ObjectType<R>;
+	title: ReactNode;
+	detail?: ReactNode;
+	children: ReactNode;
+}
+export function HostCard<R extends ListRow & Listed & Pick<Host, "createdOn">>({
+	host,
+	type,
+	title,
+	detail,
+	children,
+}: HostCardProps<R>) {
+	const { locale } = useLocaleState();
+	return (
+		<div className="space-y-3">
+			<div className="space-y-1">
+				{title}
+				<p className="text-xs text-muted-foreground">
+					<T id="created-on" data={{ date: formatDateTime(host.createdOn, locale) }} />
+				</p>
+				{detail}
+			</div>
+			{host.meta.nginxErr && <NginxError error={host.meta.nginxErr} />}
+			<div className="flex items-start justify-between gap-3">
+				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+					<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} />
+					{children}
+				</div>
+				<RowActions type={type} row={host} />
+			</div>
+		</div>
+	);
 }

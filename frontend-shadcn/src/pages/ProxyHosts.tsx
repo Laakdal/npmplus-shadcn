@@ -3,7 +3,6 @@ import { cn } from "cn";
 import { deleteProxyHost, type ProxyHost, toggleProxyHost } from "src/api/backend";
 import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
-import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import {
@@ -12,17 +11,15 @@ import {
 	createdColumn,
 	Domains,
 	domainsColumn,
+	HostCard,
 	linkClass,
-	NginxError,
 	statusColumn,
 } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { StatusDot } from "src/components/StatusDot";
-import { useLocaleState } from "src/context";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { useProxyHosts } from "src/hooks";
-import { formatDateTime, intl, T } from "src/locale";
+import { intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
 import { PROXY_HOSTS } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
@@ -82,35 +79,25 @@ const columns: ColumnDef<ProxyHost, any>[] = [
 	createdColumn(),
 ];
 
-function HostCard({ host }: { host: ProxyHost }) {
-	const { locale } = useLocaleState();
-	return (
-		<div className="space-y-3">
-			<div className="space-y-1">
-				<Domains host={host} />
-				<p className="text-xs text-muted-foreground">
-					<T id="created-on" data={{ date: formatDateTime(host.createdOn, locale) }} />
-				</p>
-				<div className="text-muted-foreground">
-					<Destination host={host} />
-				</div>
+const card = (host: ProxyHost) => (
+	<HostCard
+		host={host}
+		type={proxyHosts}
+		title={<Domains host={host} />}
+		detail={
+			<div className="text-muted-foreground">
+				<Destination host={host} />
 			</div>
-			{host.meta.nginxErr && <NginxError error={host.meta.nginxErr} />}
-			<div className="flex items-start justify-between gap-3">
-				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-					<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} />
-					<span className="text-muted-foreground">
-						<T id={certificateLabel(host)} />
-					</span>
-					<span className="text-muted-foreground">
-						<Access host={host} />
-					</span>
-				</div>
-				<RowActions type={proxyHosts} row={host} />
-			</div>
-		</div>
-	);
-}
+		}
+	>
+		<span className="text-muted-foreground">
+			<T id={certificateLabel(host)} />
+		</span>
+		<span className="text-muted-foreground">
+			<Access host={host} />
+		</span>
+	</HostCard>
+);
 
 const searchValues = (host: ProxyHost) => [
 	...host.domainNames,
@@ -130,7 +117,7 @@ function ProxyHostList() {
 				columns={columns}
 				groupBy={getDirectory}
 				renderGroupLabel={(key) => key || <T id="proxy-host.no-directory" />}
-				renderCard={(host) => <HostCard host={host} />}
+				renderCard={card}
 				summary={intl.formatMessage(
 					{ id: "proxy-hosts.summary" },
 					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },

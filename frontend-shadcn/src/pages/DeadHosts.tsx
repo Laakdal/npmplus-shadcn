@@ -2,7 +2,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { type DeadHost, deleteDeadHost, toggleDeadHost } from "src/api/backend";
 import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
-import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import {
@@ -11,16 +10,14 @@ import {
 	createdColumn,
 	Domains,
 	domainsColumn,
-	NginxError,
+	HostCard,
 	statusColumn,
 } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { StatusDot } from "src/components/StatusDot";
-import { useLocaleState } from "src/context";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
 import { useDeadHosts } from "src/hooks";
-import { formatDateTime, intl, T } from "src/locale";
+import { intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
 import { DEAD_HOSTS } from "src/modules/Permissions";
 
@@ -37,29 +34,13 @@ const deadHosts: ObjectType<DeadHost> = {
 
 const columns: ColumnDef<DeadHost, any>[] = [domainsColumn(), certificateColumn(), statusColumn(), createdColumn()];
 
-function HostCard({ host }: { host: DeadHost }) {
-	const { locale } = useLocaleState();
-	return (
-		<div className="space-y-3">
-			<div className="space-y-1">
-				<Domains host={host} />
-				<p className="text-xs text-muted-foreground">
-					<T id="created-on" data={{ date: formatDateTime(host.createdOn, locale) }} />
-				</p>
-			</div>
-			{host.meta.nginxErr && <NginxError error={host.meta.nginxErr} />}
-			<div className="flex items-start justify-between gap-3">
-				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-					<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} />
-					<span className="text-muted-foreground">
-						<T id={certificateLabel(host)} />
-					</span>
-				</div>
-				<RowActions type={deadHosts} row={host} />
-			</div>
-		</div>
-	);
-}
+const card = (host: DeadHost) => (
+	<HostCard host={host} type={deadHosts} title={<Domains host={host} />}>
+		<span className="text-muted-foreground">
+			<T id={certificateLabel(host)} />
+		</span>
+	</HostCard>
+);
 
 const searchValues = (host: DeadHost) => [...host.domainNames, getDirectory(host)];
 
@@ -74,7 +55,7 @@ function DeadHostList() {
 				columns={columns}
 				groupBy={getDirectory}
 				renderGroupLabel={(key) => key || <T id="dead-host.no-directory" />}
-				renderCard={(host) => <HostCard host={host} />}
+				renderCard={card}
 				summary={intl.formatMessage(
 					{ id: "dead-hosts.summary" },
 					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },

@@ -2,24 +2,21 @@ import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { deleteStream, type Stream, toggleStream } from "src/api/backend";
 import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
-import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import {
 	certificateColumn,
 	certificateLabel,
 	createdColumn,
-	NginxError,
+	HostCard,
 	statusColumn,
 } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { StatusDot } from "src/components/StatusDot";
 import { Badge } from "src/components/ui/badge";
-import { useLocaleState } from "src/context";
 import { showStreamDialog } from "src/dialogs/stream/StreamDialog";
 import { useStreams } from "src/hooks";
-import { formatDateTime, intl, T } from "src/locale";
+import { intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
 import { STREAMS } from "src/modules/Permissions";
 import { streamDestination, streamName } from "src/modules/Stream";
@@ -87,31 +84,19 @@ const columns: ColumnDef<Stream, any>[] = [
 	createdColumn(),
 ];
 
-function StreamCard({ stream }: { stream: Stream }) {
-	const { locale } = useLocaleState();
-	return (
-		<div className="space-y-3">
-			<div className="space-y-1">
-				<p className="font-medium">{streamName(stream)}</p>
-				<p className="text-xs text-muted-foreground">
-					<T id="created-on" data={{ date: formatDateTime(stream.createdOn, locale) }} />
-				</p>
-				<p className="break-all text-muted-foreground">{streamDestination(stream)}</p>
-			</div>
-			{stream.meta.nginxErr && <NginxError error={stream.meta.nginxErr} />}
-			<div className="flex items-start justify-between gap-3">
-				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-					<StatusDot enabled={stream.enabled} online={stream.meta.nginxOnline} />
-					<Protocols stream={stream} />
-					<span className="text-muted-foreground">
-						<T id={certificateLabel(stream)} />
-					</span>
-				</div>
-				<RowActions type={streams} row={stream} />
-			</div>
-		</div>
-	);
-}
+const card = (stream: Stream) => (
+	<HostCard
+		host={stream}
+		type={streams}
+		title={<p className="font-medium">{streamName(stream)}</p>}
+		detail={<p className="break-all text-muted-foreground">{streamDestination(stream)}</p>}
+	>
+		<Protocols stream={stream} />
+		<span className="text-muted-foreground">
+			<T id={certificateLabel(stream)} />
+		</span>
+	</HostCard>
+);
 
 const searchValues = (stream: Stream) => [
 	`${stream.incomingPort}`,
@@ -132,7 +117,7 @@ function StreamList() {
 				columns={columns}
 				groupBy={getDirectory}
 				renderGroupLabel={(key) => key || <T id="stream.no-directory" />}
-				renderCard={(stream) => <StreamCard stream={stream} />}
+				renderCard={card}
 				summary={intl.formatMessage(
 					{ id: "streams.summary" },
 					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },

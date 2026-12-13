@@ -5,7 +5,13 @@ import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { Created, certificateLabel, NginxError } from "src/components/host/HostCells";
+import {
+	certificateColumn,
+	certificateLabel,
+	createdColumn,
+	NginxError,
+	statusColumn,
+} from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
@@ -76,22 +82,9 @@ const columns: ColumnDef<Stream, any>[] = [
 		meta: { label: "column.protocol" },
 		cell: ({ row }) => <Protocols stream={row.original} />,
 	}),
-	column.accessor((stream) => stream.certificate?.provider ?? "http-only", {
-		id: "certificate",
-		meta: { label: "column.ssl" },
-		cell: ({ row }) => <T id={certificateLabel(row.original)} />,
-	}),
-	column.accessor((stream) => (!stream.enabled ? "3disabled" : stream.meta.nginxOnline ? "2online" : "1offline"), {
-		id: "enabled",
-		meta: { label: "column.status" },
-		cell: ({ row: { original: stream } }) => (
-			<StatusDot enabled={stream.enabled} online={stream.meta.nginxOnline} error={stream.meta.nginxErr} />
-		),
-	}),
-	column.accessor("createdOn", {
-		meta: { label: "column.created" },
-		cell: ({ row }) => <Created host={row.original} />,
-	}),
+	certificateColumn(),
+	statusColumn(),
+	createdColumn(),
 ];
 
 function StreamCard({ stream }: { stream: Stream }) {

@@ -7,7 +7,7 @@ import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { Created } from "src/components/host/HostCells";
+import { createdColumn } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { DropdownMenuItem } from "src/components/ui/dropdown-menu";
@@ -44,10 +44,7 @@ const columns: ColumnDef<Row, any>[] = [
 	column.accessor("email", { meta: { label: "column.email" } }),
 	column.accessor(rolesLabel, { id: "roles", meta: { label: "column.roles" } }),
 	column.accessor("enabled", { meta: { label: "column.status" }, cell: ({ row }) => <Status user={row.original} /> }),
-	column.accessor("createdOn", {
-		meta: { label: "column.created" },
-		cell: ({ row }) => <Created host={row.original} />,
-	}),
+	createdColumn(),
 ];
 
 /**

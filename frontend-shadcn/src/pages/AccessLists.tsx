@@ -5,7 +5,7 @@ import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { Created } from "src/components/host/HostCells";
+import { createdColumn } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { useLocaleState } from "src/context";
@@ -56,10 +56,7 @@ const columns: ColumnDef<Row, any>[] = [
 		meta: { label: "proxy-hosts" },
 		cell: ({ row }) => hostsLabel(row.original),
 	}),
-	column.accessor("createdOn", {
-		meta: { label: "column.created" },
-		cell: ({ row }) => <Created host={row.original} />,
-	}),
+	createdColumn(),
 ];
 
 function ListCard({ list }: { list: Row }) {

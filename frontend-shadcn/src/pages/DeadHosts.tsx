@@ -1,11 +1,19 @@
-import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { type DeadHost, deleteDeadHost, toggleDeadHost } from "src/api/backend";
 import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
+import {
+	certificateColumn,
+	certificateLabel,
+	createdColumn,
+	Domains,
+	domainsColumn,
+	NginxError,
+	statusColumn,
+} from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
@@ -27,31 +35,7 @@ const deadHosts: ObjectType<DeadHost> = {
 	edit: (host) => showDeadHostDialog(host.id),
 };
 
-const column = createColumnHelper<DeadHost>();
-const columns: ColumnDef<DeadHost, any>[] = [
-	column.accessor((host) => host.domainNames.join(", "), {
-		id: "domainNames",
-		enableHiding: false,
-		meta: { label: "column.source" },
-		cell: ({ row }) => <Domains host={row.original} />,
-	}),
-	column.accessor((host) => host.certificate?.provider ?? "http-only", {
-		id: "certificate",
-		meta: { label: "column.ssl" },
-		cell: ({ row }) => <T id={certificateLabel(row.original)} />,
-	}),
-	column.accessor((host) => (!host.enabled ? "3disabled" : host.meta.nginxOnline ? "2online" : "1offline"), {
-		id: "enabled",
-		meta: { label: "column.status" },
-		cell: ({ row: { original: host } }) => (
-			<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} error={host.meta.nginxErr} />
-		),
-	}),
-	column.accessor("createdOn", {
-		meta: { label: "column.created" },
-		cell: ({ row }) => <Created host={row.original} />,
-	}),
-];
+const columns: ColumnDef<DeadHost, any>[] = [domainsColumn(), certificateColumn(), statusColumn(), createdColumn()];
 
 function HostCard({ host }: { host: DeadHost }) {
 	const { locale } = useLocaleState();

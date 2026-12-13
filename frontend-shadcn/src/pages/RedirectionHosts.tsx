@@ -5,7 +5,15 @@ import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
+import {
+	certificateColumn,
+	certificateLabel,
+	createdColumn,
+	Domains,
+	domainsColumn,
+	NginxError,
+	statusColumn,
+} from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
@@ -34,34 +42,16 @@ const redirectionHosts: ObjectType<RedirectionHost> = {
 
 const column = createColumnHelper<RedirectionHost>();
 const columns: ColumnDef<RedirectionHost, any>[] = [
-	column.accessor((host) => host.domainNames.join(", "), {
-		id: "domainNames",
-		enableHiding: false,
-		meta: { label: "column.source" },
-		cell: ({ row }) => <Domains host={row.original} />,
-	}),
+	domainsColumn(),
 	column.accessor("forwardHttpCode", { meta: { label: "column.http-code" } }),
 	column.accessor(schemeLabel, { id: "forwardScheme", meta: { label: "column.scheme" } }),
 	column.accessor("forwardDomainName", {
 		meta: { label: "column.destination" },
 		cell: ({ getValue }) => <span className="break-all whitespace-normal">{getValue()}</span>,
 	}),
-	column.accessor((host) => host.certificate?.provider ?? "http-only", {
-		id: "certificate",
-		meta: { label: "column.ssl" },
-		cell: ({ row }) => <T id={certificateLabel(row.original)} />,
-	}),
-	column.accessor((host) => (!host.enabled ? "3disabled" : host.meta.nginxOnline ? "2online" : "1offline"), {
-		id: "enabled",
-		meta: { label: "column.status" },
-		cell: ({ row: { original: host } }) => (
-			<StatusDot enabled={host.enabled} online={host.meta.nginxOnline} error={host.meta.nginxErr} />
-		),
-	}),
-	column.accessor("createdOn", {
-		meta: { label: "column.created" },
-		cell: ({ row }) => <Created host={row.original} />,
-	}),
+	certificateColumn(),
+	statusColumn(),
+	createdColumn(),
 ];
 
 function HostCard({ host }: { host: RedirectionHost }) {

@@ -9,7 +9,7 @@ import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
-import { Created, Domains } from "src/components/host/HostCells";
+import { createdColumn, Domains } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { Button } from "src/components/ui/button";
@@ -276,10 +276,7 @@ function CertificateList() {
 				meta: { label: "column.expires" },
 				cell: ({ row }) => <Expires cert={row.original} />,
 			}),
-			column.accessor("createdOn", {
-				meta: { label: "column.created" },
-				cell: ({ row }) => <Created host={row.original} />,
-			}),
+			createdColumn(),
 		] as ColumnDef<Certificate, any>[];
 	}, [usage]);
 

@@ -1,4 +1,5 @@
 import { IconLock, IconLogout, IconShieldLock, IconUser } from "@tabler/icons-react";
+import { useState } from "react";
 import { Button } from "src/components/ui/button";
 import {
 	DropdownMenu,
@@ -15,16 +16,20 @@ import { useUser } from "src/hooks";
 import { intl, T } from "src/locale";
 import { isAdmin } from "src/modules/Permissions";
 
+const defaultAvatar = "/images/default-avatar.jpg";
+
 export function UserMenu() {
 	const { data: user } = useUser("me");
 	const { logout } = useAuthState();
+	const [broken, setBroken] = useState<string>();
+	const avatar = user?.avatar && user.avatar !== broken ? user.avatar : defaultAvatar;
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				render={<Button variant="ghost" size="icon" aria-label={intl.formatMessage({ id: "account" })} />}
 			>
-				<img src={user?.avatar || "/images/default-avatar.jpg"} alt="" className="size-6 rounded-full" />
+				<img src={avatar} onError={() => setBroken(user?.avatar)} alt="" className="size-6 rounded-full" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-52">
 				<div className="px-2 py-1.5">

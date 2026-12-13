@@ -139,3 +139,20 @@ test("two-factor is set up with the QR code and a code, renews backup codes, and
 	await expect(dialog).toContainText("Disabled");
 	expect(await signIn(user.email, user.password)).not.toHaveProperty("requires_2fa");
 });
+
+test("a profile picture that fails to load falls back to the default one", async ({ page }) => {
+	await page.route(/\/api\/users\/me(\?|$)/, async (route) => {
+		const response = await route.fetch();
+		return route.fulfill({
+			response,
+			json: { ...(await response.json()), avatar: "/images/gravatar/missing.png" },
+		});
+	});
+	const me = page.waitForResponse(/\/api\/users\/me(\?|$)/);
+	await page.goto("/");
+	await me;
+	const picture = page.getByRole("button", { name: "Account" }).locator("img");
+	await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
+	await expect(picture).toHaveAttribute("src", "/images/default-avatar.jpg");
+	await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});

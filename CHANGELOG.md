@@ -39,7 +39,7 @@ Built on NPMplus `2026-12-09-r2`.
 - New Users page: search, tick boxes, display options, enable, disable, delete, set password and sign in as. Your own row can only be edited, so you can't lock yourself out.
 - New user popup for adding and editing, with the same fields as before and a Permissions card, saving the same data.
 - Quick search also finds users by name, nickname or email.
-- The account menu edits your profile, changes your password and sets up two-factor sign-in with a QR code, backup codes and a way to turn it off.
+- The account menu edits your profile, changes your password and sets up two-factor sign-in with a QR code, backup codes and a way to turn it off. If your profile picture can't be loaded, the default picture shows instead of a broken image.
 - First-run setup: a new install asks for the admin's name, email and password, then signs in.
 - New Audit Logs page for admins, laid out like Cloudflare's logs: every change with a coloured bar and its time, the action, what it changed, its name and who made it, with no sort arrows. Search, display options, and a click on a row opens its saved details below it, coloured like Cloudflare's, with a copy button.
 - A refused certificate upload, such as a key given as the certificate, shows the server's reason instead of a blank page.

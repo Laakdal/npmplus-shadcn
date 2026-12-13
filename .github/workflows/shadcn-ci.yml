@@ -15,6 +15,10 @@ on:
       - .github/workflows/shadcn-ci.yml
   workflow_dispatch:
   workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -26,6 +30,8 @@ jobs:
         working-directory: frontend-shadcn
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ inputs.ref }}
       - uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
         with:
           package_json_file: frontend-shadcn/package.json
@@ -46,6 +52,8 @@ jobs:
       COMPOSE_FILE: frontend-shadcn/test/compose.yaml
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ inputs.ref }}
       - name: build and start NPMplus with this UI
         run: docker compose up -d --build --wait shadcn
       - name: the UI and the API answer

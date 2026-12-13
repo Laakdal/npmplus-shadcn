@@ -1,6 +1,7 @@
 name: shadcn upstream
 # Daily check for a new NPMplus release. With the UPSTREAM_TOKEN secret it opens a pull request that merges the
 # release and builds on its image; without it, or when the merge conflicts, it opens an issue instead.
+# A release that changes neither the original UI nor the API is merged and published by itself once the checks pass.
 # UPSTREAM_TOKEN: a fine-grained token for this repository only, with read and write access to Contents,
 # Pull requests and Workflows. GitHub's own token can't push NPMplus's workflow changes, and pull requests it
 # opens don't start the checks.
@@ -21,6 +22,10 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    outputs:
+      latest: ${{ steps.find.outputs.latest }}
+      small: ${{ steps.describe.outputs.small }}
+      opened: ${{ steps.pr.outputs.opened }}
     env:
       GH_TOKEN: ${{ secrets.UPSTREAM_TOKEN || github.token }}
       HAS_TOKEN: ${{ secrets.UPSTREAM_TOKEN != '' }}
@@ -59,6 +64,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: describe what changed
+        id: describe
         if: steps.find.outputs.latest
         env:
           CURRENT: ${{ steps.find.outputs.current }}
@@ -71,6 +77,9 @@ jobs:
             stat=$(git diff --stat=100 "$CURRENT" "$LATEST" -- "$@" | tail -n 80)
             if [ -z "$stat" ]; then echo "No changes."; else printf "\`\`\`\n%s\n\`\`\`\n" "$stat"; fi
           }
+          small=false
+          if git diff --quiet "$CURRENT" "$LATEST" -- frontend/src backend/schema backend/routes; then small=true; fi
+          echo "small=$small" >> "$GITHUB_OUTPUT"
           {
             echo "NPMplus [$LATEST](https://github.com/ZoeyVid/NPMplus/releases/tag/$LATEST) is out. We build on \`$CURRENT\`."
             echo
@@ -78,13 +87,22 @@ jobs:
             changes frontend/src
             echo
             echo "### API"
-            changes backend/schema backend/routes backend/internal
+            changes backend/schema backend/routes
             echo
-            echo "### Before merging"
+            echo "### Backend logic"
+            changes backend/internal
             echo
-            echo "- [ ] Copy the original UI's changes into \`frontend-shadcn/\`, so ours saves the same data."
-            echo "- [ ] Run the full browser tests against the new version, including the comparisons with the original."
-            echo "- [ ] After merging, publish with the version \`$LATEST-ui1\`."
+            if [ "$small" = true ]; then
+              echo "### Small release"
+              echo
+              echo "This release changes neither the original UI nor the API. Once the checks pass, it is merged and published as \`$LATEST-ui1\` by itself."
+            else
+              echo "### Before merging"
+              echo
+              echo "- [ ] Copy the original UI's changes into \`frontend-shadcn/\`, so ours saves the same data."
+              echo "- [ ] Run the full browser tests against the new version, including the comparisons with the original."
+              echo "- [ ] After merging, publish with the version \`$LATEST-ui1\`."
+            fi
           } > body.md
 
       - name: open a pull request
@@ -116,6 +134,7 @@ jobs:
           git commit -am "Build on NPMplus $LATEST"
           git push origin "upstream/$LATEST"
           gh pr create --base shadcn --head "upstream/$LATEST" --title "$TITLE" --body-file body.md
+          echo "opened=true" >> "$GITHUB_OUTPUT"
 
       - name: open an issue instead
         if: steps.find.outputs.latest && (env.HAS_TOKEN != 'true' || steps.pr.outputs.conflict)
@@ -129,3 +148,36 @@ jobs:
             } >> body.md
           fi
           gh issue create --title "$TITLE" --body-file body.md
+
+  checks:
+    needs: update
+    if: needs.update.outputs.opened == 'true' && needs.update.outputs.small == 'true'
+    uses: ./.github/workflows/shadcn-ci.yml
+    with:
+      ref: upstream/${{ needs.update.outputs.latest }}
+
+  publish:
+    needs: [update, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    env:
+      LATEST: ${{ needs.update.outputs.latest }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: shadcn
+          fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_TOKEN }}
+      - name: merge the pull request
+        run: |
+          git fetch origin "upstream/$LATEST"
+          git merge --ff-only FETCH_HEAD
+          git push origin HEAD:shadcn
+          git push origin --delete "upstream/$LATEST"
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run shadcn-publish.yml --ref shadcn -f version="$LATEST-ui1"

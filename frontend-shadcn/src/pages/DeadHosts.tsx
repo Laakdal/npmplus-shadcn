@@ -1,4 +1,4 @@
-import { IconHelp, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { type DeadHost, deleteDeadHost, toggleDeadHost } from "src/api/backend";
 import { DataList } from "src/components/data-list/DataList";
@@ -8,17 +8,16 @@ import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
-import { PageHeader } from "src/components/layout/PageHeader";
+import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
-import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { useDeadHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { DEAD_HOSTS, MANAGE, VIEW } from "src/modules/Permissions";
+import { DEAD_HOSTS, MANAGE } from "src/modules/Permissions";
 
 const deadHosts: ObjectType<DeadHost> = {
 	object: "dead-host",
@@ -137,20 +136,8 @@ function DeadHostList() {
 
 export default function DeadHosts() {
 	return (
-		<>
-			<PageHeader
-				title={<T id="dead-hosts" />}
-				description={<T id="dead-hosts.description" />}
-				actions={
-					<Button variant="outline" onClick={() => showHelpDialog("DeadHosts")}>
-						<IconHelp data-icon="inline-start" />
-						<T id="help" />
-					</Button>
-				}
-			/>
-			<HasPermission section={DEAD_HOSTS} permission={VIEW}>
-				<DeadHostList />
-			</HasPermission>
-		</>
+		<ListPage title="dead-hosts" section={DEAD_HOSTS} help="DeadHosts">
+			<DeadHostList />
+		</ListPage>
 	);
 }

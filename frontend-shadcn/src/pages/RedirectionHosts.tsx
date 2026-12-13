@@ -1,4 +1,4 @@
-import { IconHelp, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { deleteRedirectionHost, type RedirectionHost, toggleRedirectionHost } from "src/api/backend";
 import { DataList } from "src/components/data-list/DataList";
@@ -8,18 +8,17 @@ import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
-import { PageHeader } from "src/components/layout/PageHeader";
+import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
-import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
 import { KEEP_SCHEME } from "src/dialogs/redirection-host/values";
 import { useRedirectionHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { MANAGE, REDIRECTION_HOSTS, VIEW } from "src/modules/Permissions";
+import { MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
 
 const schemeLabel = ({ forwardScheme }: RedirectionHost) =>
 	forwardScheme === KEEP_SCHEME ? intl.formatMessage({ id: "redirection-host.keep-scheme" }) : forwardScheme;
@@ -151,20 +150,8 @@ function RedirectionHostList() {
 
 export default function RedirectionHosts() {
 	return (
-		<>
-			<PageHeader
-				title={<T id="redirection-hosts" />}
-				description={<T id="redirection-hosts.description" />}
-				actions={
-					<Button variant="outline" onClick={() => showHelpDialog("RedirectionHosts")}>
-						<IconHelp data-icon="inline-start" />
-						<T id="help" />
-					</Button>
-				}
-			/>
-			<HasPermission section={REDIRECTION_HOSTS} permission={VIEW}>
-				<RedirectionHostList />
-			</HasPermission>
-		</>
+		<ListPage title="redirection-hosts" section={REDIRECTION_HOSTS} help="RedirectionHosts">
+			<RedirectionHostList />
+		</ListPage>
 	);
 }

@@ -1,4 +1,4 @@
-import { IconHelp, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { cn } from "cn";
 import { deleteProxyHost, type ProxyHost, toggleProxyHost } from "src/api/backend";
@@ -9,17 +9,16 @@ import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, linkClass, NginxError } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
-import { PageHeader } from "src/components/layout/PageHeader";
+import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
-import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { useProxyHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
+import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
 
 const accessLabel = ({ accessLists, npmplusAccessListType }: ProxyHost) =>
@@ -186,20 +185,8 @@ function ProxyHostList() {
 
 export default function ProxyHosts() {
 	return (
-		<>
-			<PageHeader
-				title={<T id="proxy-hosts" />}
-				description={<T id="proxy-hosts.description" />}
-				actions={
-					<Button variant="outline" onClick={() => showHelpDialog("ProxyHosts")}>
-						<IconHelp data-icon="inline-start" />
-						<T id="help" />
-					</Button>
-				}
-			/>
-			<HasPermission section={PROXY_HOSTS} permission={VIEW}>
-				<ProxyHostList />
-			</HasPermission>
-		</>
+		<ListPage title="proxy-hosts" section={PROXY_HOSTS} help="ProxyHosts">
+			<ProxyHostList />
+		</ListPage>
 	);
 }

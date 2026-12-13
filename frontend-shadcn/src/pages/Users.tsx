@@ -6,10 +6,9 @@ import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { HasPermission } from "src/components/HasPermission";
 import { Created } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
-import { PageHeader } from "src/components/layout/PageHeader";
+import { ListPage } from "src/components/layout/ListPage";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { DropdownMenuItem } from "src/components/ui/dropdown-menu";
@@ -19,7 +18,7 @@ import { showUserDialog } from "src/dialogs/user/UserDialog";
 import { useUser, useUsers } from "src/hooks";
 import { showError } from "src/lib/notify";
 import { formatDateTime, intl, T } from "src/locale";
-import { ADMIN, VIEW } from "src/modules/Permissions";
+import { ADMIN } from "src/modules/Permissions";
 
 type Row = User & { enabled: boolean };
 
@@ -161,11 +160,8 @@ function UserList() {
 
 export default function Users() {
 	return (
-		<>
-			<PageHeader title={<T id="users" />} description={<T id="users.description" />} />
-			<HasPermission section={ADMIN} permission={VIEW}>
-				<UserList />
-			</HasPermission>
-		</>
+		<ListPage title="users" section={ADMIN}>
+			<UserList />
+		</ListPage>
 	);
 }

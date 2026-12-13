@@ -1,4 +1,4 @@
-import { IconHelp, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { type AccessList, deleteAccessList } from "src/api/backend";
 import { DataList } from "src/components/data-list/DataList";
@@ -8,15 +8,14 @@ import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
-import { PageHeader } from "src/components/layout/PageHeader";
+import { ListPage } from "src/components/layout/ListPage";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showAccessListDialog } from "src/dialogs/access-list/AccessListDialog";
-import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { useAccessLists } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
-import { ACCESS_LISTS, MANAGE, VIEW } from "src/modules/Permissions";
+import { ACCESS_LISTS, MANAGE } from "src/modules/Permissions";
 
 type Row = AccessList & Required<Pick<AccessList, "id" | "createdOn" | "items" | "clients">>;
 
@@ -141,20 +140,8 @@ function AccessListList() {
 
 export default function AccessLists() {
 	return (
-		<>
-			<PageHeader
-				title={<T id="access-lists" />}
-				description={<T id="access-lists.description" />}
-				actions={
-					<Button variant="outline" onClick={() => showHelpDialog("AccessLists")}>
-						<IconHelp data-icon="inline-start" />
-						<T id="help" />
-					</Button>
-				}
-			/>
-			<HasPermission section={ACCESS_LISTS} permission={VIEW}>
-				<AccessListList />
-			</HasPermission>
-		</>
+		<ListPage title="access-lists" section={ACCESS_LISTS} help="AccessLists">
+			<AccessListList />
+		</ListPage>
 	);
 }

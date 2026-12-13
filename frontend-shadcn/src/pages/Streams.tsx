@@ -1,4 +1,4 @@
-import { IconHelp, IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { deleteStream, type Stream, toggleStream } from "src/api/backend";
 import { DataList } from "src/components/data-list/DataList";
@@ -8,18 +8,17 @@ import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, NginxError } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
-import { PageHeader } from "src/components/layout/PageHeader";
+import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Badge } from "src/components/ui/badge";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
-import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { showStreamDialog } from "src/dialogs/stream/StreamDialog";
 import { useStreams } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { MANAGE, STREAMS, VIEW } from "src/modules/Permissions";
+import { MANAGE, STREAMS } from "src/modules/Permissions";
 import { streamDestination, streamName } from "src/modules/Stream";
 
 /** The Reference's order, with the locale key each flag shows as. */
@@ -181,20 +180,8 @@ function StreamList() {
 
 export default function Streams() {
 	return (
-		<>
-			<PageHeader
-				title={<T id="streams" />}
-				description={<T id="streams.description" />}
-				actions={
-					<Button variant="outline" onClick={() => showHelpDialog("Streams")}>
-						<IconHelp data-icon="inline-start" />
-						<T id="help" />
-					</Button>
-				}
-			/>
-			<HasPermission section={STREAMS} permission={VIEW}>
-				<StreamList />
-			</HasPermission>
-		</>
+		<ListPage title="streams" section={STREAMS} help="Streams">
+			<StreamList />
+		</ListPage>
 	);
 }

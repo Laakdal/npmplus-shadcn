@@ -1,4 +1,4 @@
-import { IconChevronDown, IconDownload, IconFlask, IconHelp, IconPlus, IconRefresh } from "@tabler/icons-react";
+import { IconChevronDown, IconDownload, IconFlask, IconPlus, IconRefresh } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { cn } from "cn";
 import { isPast } from "date-fns";
@@ -11,7 +11,7 @@ import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, Domains } from "src/components/host/HostCells";
 import { Loading } from "src/components/Loading";
-import { PageHeader } from "src/components/layout/PageHeader";
+import { ListPage } from "src/components/layout/ListPage";
 import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import {
@@ -27,11 +27,10 @@ import { showCustomCertificateDialog } from "src/dialogs/certificate/CustomCerti
 import { showLetsEncryptDialog } from "src/dialogs/certificate/LetsEncryptDialog";
 import { showReachabilityDialog } from "src/dialogs/certificate/ReachabilityDialog";
 import { showRenewCertificateDialog } from "src/dialogs/certificate/RenewCertificateDialog";
-import { showHelpDialog } from "src/dialogs/HelpDialog";
 import { useCertificates, useUser } from "src/hooks";
 import { errorText, showError } from "src/lib/notify";
 import { formatDateTime, intl, parseDate, T } from "src/locale";
-import { CERTIFICATES, hasPermission, MANAGE, VIEW } from "src/modules/Permissions";
+import { CERTIFICATES, hasPermission, MANAGE } from "src/modules/Permissions";
 
 const isLetsEncrypt = (cert: Certificate) => cert.provider === "letsencrypt";
 
@@ -338,20 +337,8 @@ function CertificateList() {
 
 export default function Certificates() {
 	return (
-		<>
-			<PageHeader
-				title={<T id="certificates" />}
-				description={<T id="certificates.description" />}
-				actions={
-					<Button variant="outline" onClick={() => showHelpDialog("Certificates")}>
-						<IconHelp data-icon="inline-start" />
-						<T id="help" />
-					</Button>
-				}
-			/>
-			<HasPermission section={CERTIFICATES} permission={VIEW}>
-				<CertificateList />
-			</HasPermission>
-		</>
+		<ListPage title="certificates" section={CERTIFICATES} help="Certificates">
+			<CertificateList />
+		</ListPage>
 	);
 }

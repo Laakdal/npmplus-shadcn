@@ -227,15 +227,17 @@ function CertificateList() {
 			canDelete: (cert) => !usage(cert).inUse,
 			lockedReason: (cert) =>
 				usage(cert).inUse ? intl.formatMessage({ id: "certificate.delete-in-use" }) : undefined,
+			viewItems: (cert) =>
+				isLetsEncrypt(cert) &&
+				!cert.meta?.dnsProvider && (
+					<DropdownMenuItem onClick={() => showReachabilityDialog(cert.domainNames)}>
+						<IconFlask />
+						<T id="test" />
+					</DropdownMenuItem>
+				),
 			menuItems: (cert) =>
 				isLetsEncrypt(cert) && (
 					<>
-						{!cert.meta?.dnsProvider && (
-							<DropdownMenuItem onClick={() => showReachabilityDialog(cert.domainNames)}>
-								<IconFlask />
-								<T id="test" />
-							</DropdownMenuItem>
-						)}
 						<DropdownMenuItem onClick={() => showRenewCertificateDialog(cert.id)}>
 							<IconRefresh />
 							<T id="action.renew" />

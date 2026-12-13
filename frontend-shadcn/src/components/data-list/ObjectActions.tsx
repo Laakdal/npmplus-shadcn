@@ -2,7 +2,6 @@ import { IconCopy, IconDots, IconPower, IconTrash } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { countLabel, type ListRow, type ObjectType, type Outcome, runner } from "src/components/data-list/objectType";
-import { HasPermission } from "src/components/HasPermission";
 import { Button } from "src/components/ui/button";
 import {
 	DropdownMenu,
@@ -13,9 +12,10 @@ import {
 } from "src/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "src/components/ui/tooltip";
 import { showConfirmDialog } from "src/dialogs/ConfirmDialog";
+import { useUser } from "src/hooks";
 import { errorText, showError, showObjectSuccess, showObjectsSuccess } from "src/lib/notify";
 import { intl, T } from "src/locale";
-import { MANAGE } from "src/modules/Permissions";
+import { hasPermission, MANAGE } from "src/modules/Permissions";
 
 type Action = "enabled" | "disabled" | "deleted";
 
@@ -83,13 +83,18 @@ function useObjectActions<R extends ListRow>(type: ObjectType<R>, ticked?: { kee
 
 export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<R>; row: R }) {
 	const { toggle, confirmDelete } = useObjectActions(type);
+	const { data: me } = useUser("me");
+	const canManage = hasPermission(type.section, MANAGE, me?.permissions, me?.roles);
 	const canEdit = type.edit && (type.canEdit?.(row) ?? true);
-	const canDelete = Boolean(type.remove) && (type.canDelete?.(row) ?? true);
-	const canToggle = type.toggle && (type.canToggle?.(row) ?? true);
-	const extra = type.menuItems?.(row);
-	const hasMenu = extra || type.clone || canToggle || canDelete;
-	const someRowsHaveMenu = type.menuItems || type.clone || type.toggle || type.remove;
-	const lockedReason = hasMenu ? undefined : type.lockedReason?.(row);
+	const canDelete = canManage && Boolean(type.remove) && (type.canDelete?.(row) ?? true);
+	const canToggle = canManage && type.toggle && (type.canToggle?.(row) ?? true);
+	const canClone = canManage && type.clone;
+	const viewItems = type.viewItems?.(row);
+	const extra = canManage && type.menuItems?.(row);
+	const hasMenu = viewItems || extra || canClone || canToggle || canDelete;
+	const someRowsHaveMenu =
+		type.viewItems || (canManage && (type.menuItems || type.clone || type.toggle || type.remove));
+	const lockedReason = hasMenu || !canManage ? undefined : type.lockedReason?.(row);
 	return (
 		<div className="flex items-center justify-end gap-1">
 			{canEdit && (
@@ -99,65 +104,62 @@ export function RowActions<R extends ListRow>({ type, row }: { type: ObjectType<
 			)}
 			{!hasMenu && someRowsHaveMenu && !lockedReason && <span aria-hidden className="size-7 shrink-0" />}
 			{lockedReason && (
-				<HasPermission section={type.section} permission={MANAGE} hideError>
-					<Tooltip>
-						<TooltipTrigger
-							render={
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-disabled
-									aria-label={intl.formatMessage({ id: "action.more" })}
-									className="cursor-default opacity-40 hover:bg-transparent aria-expanded:bg-transparent"
-								/>
-							}
-						>
-							<IconDots />
-						</TooltipTrigger>
-						<TooltipContent className="max-w-64">{lockedReason}</TooltipContent>
-					</Tooltip>
-				</HasPermission>
+				<Tooltip>
+					<TooltipTrigger
+						render={
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-disabled
+								aria-label={intl.formatMessage({ id: "action.more" })}
+								className="cursor-default opacity-40 hover:bg-transparent aria-expanded:bg-transparent"
+							/>
+						}
+					>
+						<IconDots />
+					</TooltipTrigger>
+					<TooltipContent className="max-w-64">{lockedReason}</TooltipContent>
+				</Tooltip>
 			)}
 			{hasMenu && (
-				<HasPermission section={type.section} permission={MANAGE} hideError>
-					<DropdownMenu>
-						<DropdownMenuTrigger
-							render={
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label={intl.formatMessage({ id: "action.more" })}
-								/>
-							}
-						>
-							<IconDots />
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-40">
-							{extra}
-							{type.clone && (
-								<DropdownMenuItem onClick={() => type.clone?.(row)}>
-									<IconCopy />
-									<T id="action.clone" />
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						render={
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={intl.formatMessage({ id: "action.more" })}
+							/>
+						}
+					>
+						<IconDots />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="w-40">
+						{viewItems}
+						{extra}
+						{canClone && (
+							<DropdownMenuItem onClick={() => type.clone?.(row)}>
+								<IconCopy />
+								<T id="action.clone" />
+							</DropdownMenuItem>
+						)}
+						{canToggle && (
+							<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
+								<IconPower />
+								<T id={row.enabled ? "action.disable" : "action.enable"} />
+							</DropdownMenuItem>
+						)}
+						{canDelete && (
+							<>
+								{(viewItems || extra || canClone || canToggle) && <DropdownMenuSeparator />}
+								<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
+									<IconTrash />
+									<T id="action.delete" />
 								</DropdownMenuItem>
-							)}
-							{canToggle && (
-								<DropdownMenuItem onClick={() => toggle([row], !row.enabled)}>
-									<IconPower />
-									<T id={row.enabled ? "action.disable" : "action.enable"} />
-								</DropdownMenuItem>
-							)}
-							{canDelete && (
-								<>
-									{(extra || type.clone || canToggle) && <DropdownMenuSeparator />}
-									<DropdownMenuItem variant="destructive" onClick={() => confirmDelete([row])}>
-										<IconTrash />
-										<T id="action.delete" />
-									</DropdownMenuItem>
-								</>
-							)}
-						</DropdownMenuContent>
-					</DropdownMenu>
-				</HasPermission>
+							</>
+						)}
+					</DropdownMenuContent>
+				</DropdownMenu>
 			)}
 		</div>
 	);

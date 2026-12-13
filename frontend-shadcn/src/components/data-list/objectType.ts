@@ -28,7 +28,10 @@ export interface ObjectType<T> {
 	canDelete?: (row: T) => boolean;
 	lockedReason?: (row: T) => string | undefined;
 	clone?: (row: T) => void;
+	/** Menu items for users who may change this section */
 	menuItems?: (row: T) => ReactNode;
+	/** Menu items for users who may only view this section, such as Test */
+	viewItems?: (row: T) => ReactNode;
 }
 
 export const countLabel = <T>(type: ObjectType<T>, count: number) =>

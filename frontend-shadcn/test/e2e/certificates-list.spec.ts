@@ -10,8 +10,10 @@ import {
 	createCustomCertificate,
 	createMtlsCertificate,
 	createProxyHost,
+	createUser,
 	deleteAllCertificates,
 	deleteAllProxyHosts,
+	deleteUser,
 	expect,
 	test,
 } from "./fixtures";
@@ -137,6 +139,27 @@ test("Let's Encrypt rows: HTTP can be tested, renewed, downloaded and deleted; D
 	await page.keyboard.press("Escape");
 
 	await expect(await menuOf(page, dns)).toHaveText(["Renew", "Download", "Delete"]);
+});
+
+test("a view-only user can test an HTTP certificate and has no other actions", async ({ api, signInAs }) => {
+	const custom = await createCustomCertificate(api, "Viewer cert");
+	const user = await createUser(api, { certificates: "view" });
+	try {
+		const page = await (await signInAs(user)).newPage();
+		await listAlso(page, [httpCertificate, dnsCertificate]);
+		await catchLetsEncrypt(page);
+		await page.goto("/certificates");
+		await expect(page.getByRole("button", { name: "Add Certificate" })).toBeHidden();
+		await expect(page.getByRole("checkbox")).toHaveCount(0);
+		await expect(row(page, custom.id).getByRole("button")).toHaveCount(0);
+		await expect(row(page, dnsCertificate.id).getByRole("button")).toHaveCount(0);
+
+		await expect(await menuOf(page, row(page, httpCertificate.id))).toHaveText(["Test"]);
+		await page.getByRole("menuitem", { name: "Test" }).click();
+		await expect(page.getByRole("dialog", { name: "Test" })).toContainText("web.example.com");
+	} finally {
+		await deleteUser(api, user.id);
+	}
 });
 
 test("a custom certificate not in use has Edit and a menu that deletes it", async ({ page, api }) => {

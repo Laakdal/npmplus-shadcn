@@ -1,23 +1,21 @@
-import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { deleteRedirectionHost, type RedirectionHost, toggleRedirectionHost } from "src/api/backend";
+import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
-import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
 import { KEEP_SCHEME } from "src/dialogs/redirection-host/values";
 import { useRedirectionHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { MANAGE, REDIRECTION_HOSTS } from "src/modules/Permissions";
+import { REDIRECTION_HOSTS } from "src/modules/Permissions";
 
 const schemeLabel = ({ forwardScheme }: RedirectionHost) =>
 	forwardScheme === KEEP_SCHEME ? intl.formatMessage({ id: "redirection-host.keep-scheme" }) : forwardScheme;
@@ -114,14 +112,7 @@ function RedirectionHostList() {
 				caption={intl.formatMessage({ id: "redirection-hosts" })}
 				columnsKey="npmplus-columns-redirection-hosts"
 				searchValues={searchValues}
-				actions={
-					<HasPermission section={REDIRECTION_HOSTS} permission={MANAGE} hideError>
-						<Button onClick={() => showRedirectionHostDialog("new")}>
-							<IconPlus data-icon="inline-start" />
-							<T id="object.add" tData={{ object: "redirection-host" }} />
-						</Button>
-					</HasPermission>
-				}
+				actions={<AddButton type={redirectionHosts} onClick={() => showRedirectionHostDialog("new")} />}
 				empty={
 					<EmptyState
 						object="redirection-host"

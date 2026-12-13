@@ -1,20 +1,18 @@
-import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { type AccessList, deleteAccessList } from "src/api/backend";
+import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { HasPermission } from "src/components/HasPermission";
 import { Created } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showAccessListDialog } from "src/dialogs/access-list/AccessListDialog";
 import { useAccessLists } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
-import { ACCESS_LISTS, MANAGE } from "src/modules/Permissions";
+import { ACCESS_LISTS } from "src/modules/Permissions";
 
 type Row = AccessList & Required<Pick<AccessList, "id" | "createdOn" | "items" | "clients">>;
 
@@ -104,14 +102,7 @@ function AccessListList() {
 				caption={intl.formatMessage({ id: "access-lists" })}
 				columnsKey="npmplus-columns-access-lists"
 				searchValues={(list) => [list.name]}
-				actions={
-					<HasPermission section={ACCESS_LISTS} permission={MANAGE} hideError>
-						<Button onClick={() => showAccessListDialog("new")}>
-							<IconPlus data-icon="inline-start" />
-							<T id="object.add" tData={{ object: "access-list" }} />
-						</Button>
-					</HasPermission>
-				}
+				actions={<AddButton type={accessLists} onClick={() => showAccessListDialog("new")} />}
 				empty={
 					<EmptyState
 						object="access-list"

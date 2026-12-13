@@ -1,23 +1,21 @@
-import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { deleteStream, type Stream, toggleStream } from "src/api/backend";
+import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, NginxError } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
 import { Badge } from "src/components/ui/badge";
-import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showStreamDialog } from "src/dialogs/stream/StreamDialog";
 import { useStreams } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { MANAGE, STREAMS } from "src/modules/Permissions";
+import { STREAMS } from "src/modules/Permissions";
 import { streamDestination, streamName } from "src/modules/Stream";
 
 /** The Reference's order, with the locale key each flag shows as. */
@@ -149,14 +147,7 @@ function StreamList() {
 				caption={intl.formatMessage({ id: "streams" })}
 				columnsKey="npmplus-columns-streams"
 				searchValues={searchValues}
-				actions={
-					<HasPermission section={STREAMS} permission={MANAGE} hideError>
-						<Button onClick={() => showStreamDialog("new")}>
-							<IconPlus data-icon="inline-start" />
-							<T id="object.add" tData={{ object: "stream" }} />
-						</Button>
-					</HasPermission>
-				}
+				actions={<AddButton type={streams} onClick={() => showStreamDialog("new")} />}
 				empty={
 					<EmptyState
 						object="stream"

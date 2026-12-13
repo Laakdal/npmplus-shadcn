@@ -1,22 +1,20 @@
-import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { type DeadHost, deleteDeadHost, toggleDeadHost } from "src/api/backend";
+import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
-import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
 import { useDeadHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { DEAD_HOSTS, MANAGE } from "src/modules/Permissions";
+import { DEAD_HOSTS } from "src/modules/Permissions";
 
 const deadHosts: ObjectType<DeadHost> = {
 	object: "dead-host",
@@ -100,14 +98,7 @@ function DeadHostList() {
 				caption={intl.formatMessage({ id: "dead-hosts" })}
 				columnsKey="npmplus-columns-dead-hosts"
 				searchValues={searchValues}
-				actions={
-					<HasPermission section={DEAD_HOSTS} permission={MANAGE} hideError>
-						<Button onClick={() => showDeadHostDialog("new")}>
-							<IconPlus data-icon="inline-start" />
-							<T id="object.add" tData={{ object: "dead-host" }} />
-						</Button>
-					</HasPermission>
-				}
+				actions={<AddButton type={deadHosts} onClick={() => showDeadHostDialog("new")} />}
 				empty={
 					<EmptyState
 						object="dead-host"

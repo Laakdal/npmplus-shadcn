@@ -1,7 +1,8 @@
-import { IconLock, IconLogin2, IconPlus } from "@tabler/icons-react";
+import { IconLock, IconLogin2 } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { deleteUser, toggleUser, type User } from "src/api/backend";
+import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
@@ -9,7 +10,6 @@ import { EmptyState } from "src/components/EmptyState";
 import { Created } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { Button } from "src/components/ui/button";
 import { DropdownMenuItem } from "src/components/ui/dropdown-menu";
 import { useAuthState, useLocaleState } from "src/context";
 import { showSetPasswordDialog } from "src/dialogs/user/SetPasswordDialog";
@@ -135,12 +135,7 @@ function UserList() {
 				caption={intl.formatMessage({ id: "users" })}
 				columnsKey="npmplus-columns-users"
 				searchValues={(user) => [user.name, user.nickname, user.email]}
-				actions={
-					<Button onClick={() => showUserDialog("new")}>
-						<IconPlus data-icon="inline-start" />
-						<T id="object.add" tData={{ object: "user" }} />
-					</Button>
-				}
+				actions={<AddButton type={type} onClick={() => showUserDialog("new")} />}
 				empty={<EmptyState object="user" objects="users" section={ADMIN} onAdd={() => showUserDialog("new")} />}
 			/>
 		</Loaded>

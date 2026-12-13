@@ -1,23 +1,21 @@
-import { IconPlus } from "@tabler/icons-react";
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import { cn } from "cn";
 import { deleteProxyHost, type ProxyHost, toggleProxyHost } from "src/api/backend";
+import { AddButton } from "src/components/data-list/AddButton";
 import { DataList } from "src/components/data-list/DataList";
 import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
-import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, linkClass, NginxError } from "src/components/host/HostCells";
 import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
-import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
 import { useProxyHosts } from "src/hooks";
 import { formatDateTime, intl, T } from "src/locale";
 import { getDirectory } from "src/modules/Directory";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
+import { PROXY_HOSTS } from "src/modules/Permissions";
 import { destination } from "src/modules/ProxyHost";
 
 const accessLabel = ({ accessLists, npmplusAccessListType }: ProxyHost) =>
@@ -149,14 +147,7 @@ function ProxyHostList() {
 				caption={intl.formatMessage({ id: "proxy-hosts" })}
 				columnsKey="npmplus-columns-proxy-hosts"
 				searchValues={searchValues}
-				actions={
-					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
-						<Button onClick={() => showProxyHostDialog("new")}>
-							<IconPlus data-icon="inline-start" />
-							<T id="object.add" tData={{ object: "proxy-host" }} />
-						</Button>
-					</HasPermission>
-				}
+				actions={<AddButton type={proxyHosts} onClick={() => showProxyHostDialog("new")} />}
 				empty={
 					<EmptyState
 						object="proxy-host"

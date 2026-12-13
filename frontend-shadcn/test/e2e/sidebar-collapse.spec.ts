@@ -117,6 +117,35 @@ test("in the widened rail Hosts shows its pages, a click navigates, and moving a
 	await expect(nav(page).getByRole("button", { name: "Hosts" })).toBeVisible();
 });
 
+test.describe("on a touchscreen", () => {
+	test.use({ hasTouch: true });
+
+	test("tapping Hosts in the folded rail widens it, a Hosts page can be tapped, and a tap on the page folds it", async ({
+		page,
+	}) => {
+		await collapsed(page);
+		const hosts = nav(page).getByRole("button", { name: "Hosts" });
+		await hosts.tap();
+		await expect.poll(() => widthOf(page)).toBe(260);
+		await expect(hosts).toHaveAttribute("aria-expanded", "true");
+		await page.tap("main");
+		await expect.poll(() => widthOf(page)).toBe(56);
+
+		await hosts.tap();
+		await expect.poll(() => widthOf(page)).toBe(260);
+		await nav(page).getByRole("link", { name: "Proxy Hosts" }).tap();
+		await expect(page).toHaveURL(/\/nginx\/proxy$/);
+		await expect.poll(() => widthOf(page)).toBe(56);
+	});
+
+	test("a tap on a folded page icon still goes straight to the page", async ({ page }) => {
+		await collapsed(page);
+		await nav(page).getByRole("link", { name: "Certificates" }).tap();
+		await expect(page).toHaveURL(/\/certificates$/);
+		await expect.poll(() => widthOf(page)).toBe(56);
+	});
+});
+
 test("the widened rail leaves out Hosts pages the user cannot see", async ({ api, signInAs }) => {
 	const user = await createUser(api, {
 		proxy_hosts: "hidden",

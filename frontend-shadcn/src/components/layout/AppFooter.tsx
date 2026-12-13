@@ -11,7 +11,7 @@ function FooterLink({ href, className, children }: { href: string; className?: s
 				target="_blank"
 				rel="noreferrer"
 				className={cn(
-					"inline-block rounded-sm py-1 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 xl:py-0",
+					"inline-block rounded-sm py-1 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring xl:py-0",
 					className,
 				)}
 			>

@@ -70,7 +70,7 @@ export function NginxError({ error }: { error: string }) {
 	const [first, ...rest] = error.trim().split("\n");
 	return (
 		<details className="group font-mono text-xs text-destructive">
-			<summary className="cursor-pointer list-none truncate rounded-sm outline-none group-open:wrap-anywhere group-open:whitespace-normal focus-visible:ring-3 focus-visible:ring-ring/50">
+			<summary className="cursor-pointer list-none truncate rounded-sm outline-none group-open:wrap-anywhere group-open:whitespace-normal focus-visible:ring-2 focus-visible:ring-ring">
 				{first}
 			</summary>
 			<p className="wrap-anywhere whitespace-pre-wrap">{rest.join("\n")}</p>

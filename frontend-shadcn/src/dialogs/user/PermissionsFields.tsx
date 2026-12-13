@@ -40,7 +40,7 @@ function Choices<V extends string>({
 						disabled={choice.disabled}
 						className={cn(
 							"cursor-pointer rounded-sm px-2.5 py-1 text-xs font-medium text-muted-foreground outline-none select-none",
-							"focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:bg-muted data-checked:text-foreground",
+							"focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-muted data-checked:text-foreground",
 							"data-disabled:cursor-not-allowed data-disabled:opacity-50",
 						)}
 					>

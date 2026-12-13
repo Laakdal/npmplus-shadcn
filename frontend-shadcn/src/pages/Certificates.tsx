@@ -132,7 +132,7 @@ function InUse({ inUse, usage }: { inUse: boolean; usage: Usage[] }) {
 	if (count === 0) return <span className="inline-flex items-center gap-2">{label}</span>;
 	return (
 		<Tooltip>
-			<TooltipTrigger className="inline-flex cursor-default items-center gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+			<TooltipTrigger className="inline-flex cursor-default items-center gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
 				{label}
 			</TooltipTrigger>
 			<TooltipContent className="max-w-80 space-y-1 text-left">

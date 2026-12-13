@@ -21,7 +21,7 @@ export function FormCards({ children }: { children: ReactNode }) {
 export function FormCard({ title, summary, badge, hasError, open, onOpenChange, children }: Props) {
 	return (
 		<Collapsible open={open} onOpenChange={onOpenChange}>
-			<CollapsibleTrigger className="group flex h-11.5 w-full cursor-pointer items-center gap-3 bg-card py-3 pr-3 pl-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
+			<CollapsibleTrigger className="group flex h-11.5 w-full cursor-pointer items-center gap-3 bg-card py-3 pr-3 pl-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
 				<span className="flex min-w-22 shrink-0 items-center gap-1.5 text-sm/[21px] font-medium whitespace-nowrap">
 					{title}
 					{hasError && (

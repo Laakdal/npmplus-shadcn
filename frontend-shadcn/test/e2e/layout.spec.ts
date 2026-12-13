@@ -171,7 +171,7 @@ test.describe("on a full-height desktop", () => {
 		await page.goto("/nginx/proxy");
 		const link = page.getByRole("contentinfo").getByRole("link").first();
 		await link.focus();
-		await expect(link).toHaveCSS("box-shadow", / 0px 0px 0px 3px/);
+		await expect(link).toHaveCSS("box-shadow", / 0px 0px 0px 2px/);
 	});
 });
 

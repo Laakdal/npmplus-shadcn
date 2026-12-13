@@ -62,7 +62,7 @@ function CountLink({ card, count }: { card: CountCard; count?: number }) {
 		<Link
 			to={card.to}
 			aria-label={count === undefined ? undefined : intl.formatMessage({ id: card.countKey }, { count })}
-			className="group block overflow-hidden rounded-lg border shadow-xs outline-none transition-colors hover:border-field-focus focus-visible:ring-3 focus-visible:ring-ring/50"
+			className="group block overflow-hidden rounded-lg border shadow-xs outline-none transition-colors hover:border-field-focus focus-visible:ring-2 focus-visible:ring-ring"
 		>
 			<span className="flex items-center gap-2 px-4 py-2 text-sm/[21px] text-muted-foreground">
 				<CardIcon aria-hidden className={`size-4 ${card.tint}`} />

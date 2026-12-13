@@ -55,6 +55,7 @@ Built on NPMplus `2026-12-09-r2`.
 - On phones: footer links are easier to tap, Edit buttons line up, and a long nginx error shows one line until tapped.
 - GitHub checks every change and can publish the image to `ghcr.io/laakdal/npmplus-shadcn` when started by hand.
 - The page-not-found screen shows its title as a heading, so screen readers can jump to it.
+- Focused controls show a solid blue ring, like Cloudflare.
 
 ### Different from the original UI
 

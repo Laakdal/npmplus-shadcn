@@ -328,3 +328,27 @@ test("popup backdrop: #f3f3f3 in light and #0b0b0b in dark, at 80%, without blur
 	await expect(page.getByRole("table")).toBeVisible();
 	await expectBackdrop("rgb(243, 243, 243)");
 });
+
+test("focus ring: Cloudflare's solid 2px blue, with a 2px gap around primary buttons", async ({ page }) => {
+	const help = page.getByRole("button", { name: "Help" });
+	const add = page.getByRole("button", { name: "Add Proxy Host" });
+	const sort = page.getByRole("button", { name: "Source" });
+	const link = page.getByRole("contentinfo").getByRole("link").first();
+	const expectRing = async (blue: string) => {
+		const ring = new RegExp(`${blue.replace(/[().]/g, "\\$&")} 0px 0px 0px 2px`);
+		for (const control of [help, sort, link]) {
+			await control.focus();
+			await expect(control).toHaveCSS("box-shadow", ring);
+		}
+		await add.focus();
+		await expect(add).toHaveCSS("box-shadow", new RegExp(`${blue.replace(/[().]/g, "\\$&")} 0px 0px 0px 4px`));
+		const domain = page.getByRole("link", { name: "app.example.com" });
+		await domain.focus();
+		await expect(domain).toHaveCSS("outline-color", blue);
+	};
+	await expectRing("oklch(0.51948 0.2324 260)");
+	await page.addInitScript(() => localStorage.setItem("npmplus-theme", "light"));
+	await page.reload();
+	await expect(page.getByRole("table")).toBeVisible();
+	await expectRing("oklch(0.5772 0.2324 260)");
+});

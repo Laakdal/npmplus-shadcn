@@ -126,7 +126,7 @@ function ExpandCell<T>({ row, table }: CellContext<T, unknown>) {
 			aria-expanded={open}
 			aria-label={intl.formatMessage({ id: "action.view-details" })}
 			onClick={() => table.options.meta?.toggleExpanded?.(row.id)}
-			className="flex size-6.5 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+			className="flex size-6.5 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
 		>
 			<IconChevronRight className={cn("size-4 transition-transform duration-150", open && "rotate-90")} />
 		</button>
@@ -200,7 +200,7 @@ function ColumnHeader<T>({ header, log }: { header: Header<T, unknown>; log: boo
 			<button
 				type="button"
 				onClick={header.column.getToggleSortingHandler()}
-				className="inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+				className="inline-flex items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				{label}
 				<SortIcon aria-hidden className={sorted ? "size-3.5" : "size-4 text-muted-foreground"} />

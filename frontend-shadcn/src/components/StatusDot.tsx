@@ -28,7 +28,7 @@ export function StatusDot({ enabled, online, error }: Props) {
 
 	return (
 		<Tooltip>
-			<TooltipTrigger className="inline-flex cursor-help items-center gap-2 rounded-sm underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+			<TooltipTrigger className="inline-flex cursor-help items-center gap-2 rounded-sm underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
 				{content}
 			</TooltipTrigger>
 			<TooltipContent className="max-w-md font-mono wrap-break-word whitespace-pre-wrap">{error}</TooltipContent>

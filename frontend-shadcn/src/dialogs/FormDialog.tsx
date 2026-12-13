@@ -68,7 +68,7 @@ function AdditionalSettings({
 	if (!fold) return children;
 	return (
 		<Collapsible open={open} onOpenChange={onOpenChange}>
-			<CollapsibleTrigger className="group flex cursor-pointer items-center gap-1 rounded-sm text-sm/[21px] font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+			<CollapsibleTrigger className="group flex cursor-pointer items-center gap-1 rounded-sm text-sm/[21px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
 				<T id="section.additional" />
 				{total > 0 && (
 					<span>

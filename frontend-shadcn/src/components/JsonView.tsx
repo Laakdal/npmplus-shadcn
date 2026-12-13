@@ -57,7 +57,7 @@ export function JsonView({ value }: { value: unknown }) {
 				type="button"
 				onClick={copy}
 				aria-label={intl.formatMessage({ id: "action.copy" })}
-				className="absolute top-2 right-3 flex h-6.5 items-center rounded-md px-1 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+				className="absolute top-2 right-3 flex h-6.5 items-center rounded-md px-1 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				{copied ? <IconCheck className="size-3.5" /> : <IconCopy className="size-3.5" />}
 			</button>

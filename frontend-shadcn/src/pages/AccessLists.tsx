@@ -7,9 +7,8 @@ import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created } from "src/components/host/HostCells";
-import { Loading } from "src/components/Loading";
+import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showAccessListDialog } from "src/dialogs/access-list/AccessListDialog";
@@ -91,50 +90,38 @@ function ListCard({ list }: { list: Row }) {
 function AccessListList() {
 	const { data = [], isLoading, error } = useAccessLists(["owner", "items", "clients"]);
 
-	if (isLoading) {
-		return <Loading />;
-	}
-
-	if (error) {
-		return (
-			<Alert variant="destructive">
-				<AlertDescription>
-					<T id={error.message} />
-				</AlertDescription>
-			</Alert>
-		);
-	}
-
 	return (
-		<DataList
-			type={accessLists}
-			data={data as Row[]}
-			columns={columns}
-			renderCard={(list) => <ListCard list={list} />}
-			summary={intl.formatMessage(
-				{ id: "access-lists.summary" },
-				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
-			)}
-			caption={intl.formatMessage({ id: "access-lists" })}
-			columnsKey="npmplus-columns-access-lists"
-			searchValues={(list) => [list.name]}
-			actions={
-				<HasPermission section={ACCESS_LISTS} permission={MANAGE} hideError>
-					<Button onClick={() => showAccessListDialog("new")}>
-						<IconPlus data-icon="inline-start" />
-						<T id="object.add" tData={{ object: "access-list" }} />
-					</Button>
-				</HasPermission>
-			}
-			empty={
-				<EmptyState
-					object="access-list"
-					objects="access-lists"
-					section={ACCESS_LISTS}
-					onAdd={() => showAccessListDialog("new")}
-				/>
-			}
-		/>
+		<Loaded isLoading={isLoading} error={error}>
+			<DataList
+				type={accessLists}
+				data={data as Row[]}
+				columns={columns}
+				renderCard={(list) => <ListCard list={list} />}
+				summary={intl.formatMessage(
+					{ id: "access-lists.summary" },
+					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
+				caption={intl.formatMessage({ id: "access-lists" })}
+				columnsKey="npmplus-columns-access-lists"
+				searchValues={(list) => [list.name]}
+				actions={
+					<HasPermission section={ACCESS_LISTS} permission={MANAGE} hideError>
+						<Button onClick={() => showAccessListDialog("new")}>
+							<IconPlus data-icon="inline-start" />
+							<T id="object.add" tData={{ object: "access-list" }} />
+						</Button>
+					</HasPermission>
+				}
+				empty={
+					<EmptyState
+						object="access-list"
+						objects="access-lists"
+						section={ACCESS_LISTS}
+						onAdd={() => showAccessListDialog("new")}
+					/>
+				}
+			/>
+		</Loaded>
 	);
 }
 

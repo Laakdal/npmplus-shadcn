@@ -7,10 +7,9 @@ import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, NginxError } from "src/components/host/HostCells";
-import { Loading } from "src/components/Loading";
+import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Badge } from "src/components/ui/badge";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
@@ -134,47 +133,40 @@ const searchValues = (stream: Stream) => [
 function StreamList() {
 	const { data = [], isLoading, error } = useStreams(["owner", "certificate"]);
 
-	if (isLoading) {
-		return <Loading />;
-	}
-
-	if (error) {
-		return (
-			<Alert variant="destructive">
-				<AlertDescription>
-					<T id={error.message} />
-				</AlertDescription>
-			</Alert>
-		);
-	}
-
 	return (
-		<DataList
-			type={streams}
-			data={data}
-			columns={columns}
-			groupBy={getDirectory}
-			renderGroupLabel={(key) => key || <T id="stream.no-directory" />}
-			renderCard={(stream) => <StreamCard stream={stream} />}
-			summary={intl.formatMessage(
-				{ id: "streams.summary" },
-				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
-			)}
-			caption={intl.formatMessage({ id: "streams" })}
-			columnsKey="npmplus-columns-streams"
-			searchValues={searchValues}
-			actions={
-				<HasPermission section={STREAMS} permission={MANAGE} hideError>
-					<Button onClick={() => showStreamDialog("new")}>
-						<IconPlus data-icon="inline-start" />
-						<T id="object.add" tData={{ object: "stream" }} />
-					</Button>
-				</HasPermission>
-			}
-			empty={
-				<EmptyState object="stream" objects="streams" section={STREAMS} onAdd={() => showStreamDialog("new")} />
-			}
-		/>
+		<Loaded isLoading={isLoading} error={error}>
+			<DataList
+				type={streams}
+				data={data}
+				columns={columns}
+				groupBy={getDirectory}
+				renderGroupLabel={(key) => key || <T id="stream.no-directory" />}
+				renderCard={(stream) => <StreamCard stream={stream} />}
+				summary={intl.formatMessage(
+					{ id: "streams.summary" },
+					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
+				caption={intl.formatMessage({ id: "streams" })}
+				columnsKey="npmplus-columns-streams"
+				searchValues={searchValues}
+				actions={
+					<HasPermission section={STREAMS} permission={MANAGE} hideError>
+						<Button onClick={() => showStreamDialog("new")}>
+							<IconPlus data-icon="inline-start" />
+							<T id="object.add" tData={{ object: "stream" }} />
+						</Button>
+					</HasPermission>
+				}
+				empty={
+					<EmptyState
+						object="stream"
+						objects="streams"
+						section={STREAMS}
+						onAdd={() => showStreamDialog("new")}
+					/>
+				}
+			/>
+		</Loaded>
 	);
 }
 

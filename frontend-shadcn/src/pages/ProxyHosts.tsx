@@ -8,10 +8,9 @@ import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, linkClass, NginxError } from "src/components/host/HostCells";
-import { Loading } from "src/components/Loading";
+import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showProxyHostDialog } from "src/dialogs/proxy-host/ProxyHostDialog";
@@ -134,52 +133,40 @@ const searchValues = (host: ProxyHost) => [
 function ProxyHostList() {
 	const { data = [], isLoading, error } = useProxyHosts(["owner", "access_lists", "certificate"]);
 
-	if (isLoading) {
-		return <Loading />;
-	}
-
-	if (error) {
-		return (
-			<Alert variant="destructive">
-				<AlertDescription>
-					<T id={error.message} />
-				</AlertDescription>
-			</Alert>
-		);
-	}
-
 	return (
-		<DataList
-			type={proxyHosts}
-			data={data}
-			columns={columns}
-			groupBy={getDirectory}
-			renderGroupLabel={(key) => key || <T id="proxy-host.no-directory" />}
-			renderCard={(host) => <HostCard host={host} />}
-			summary={intl.formatMessage(
-				{ id: "proxy-hosts.summary" },
-				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
-			)}
-			caption={intl.formatMessage({ id: "proxy-hosts" })}
-			columnsKey="npmplus-columns-proxy-hosts"
-			searchValues={searchValues}
-			actions={
-				<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
-					<Button onClick={() => showProxyHostDialog("new")}>
-						<IconPlus data-icon="inline-start" />
-						<T id="object.add" tData={{ object: "proxy-host" }} />
-					</Button>
-				</HasPermission>
-			}
-			empty={
-				<EmptyState
-					object="proxy-host"
-					objects="proxy-hosts"
-					section={PROXY_HOSTS}
-					onAdd={() => showProxyHostDialog("new")}
-				/>
-			}
-		/>
+		<Loaded isLoading={isLoading} error={error}>
+			<DataList
+				type={proxyHosts}
+				data={data}
+				columns={columns}
+				groupBy={getDirectory}
+				renderGroupLabel={(key) => key || <T id="proxy-host.no-directory" />}
+				renderCard={(host) => <HostCard host={host} />}
+				summary={intl.formatMessage(
+					{ id: "proxy-hosts.summary" },
+					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
+				caption={intl.formatMessage({ id: "proxy-hosts" })}
+				columnsKey="npmplus-columns-proxy-hosts"
+				searchValues={searchValues}
+				actions={
+					<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
+						<Button onClick={() => showProxyHostDialog("new")}>
+							<IconPlus data-icon="inline-start" />
+							<T id="object.add" tData={{ object: "proxy-host" }} />
+						</Button>
+					</HasPermission>
+				}
+				empty={
+					<EmptyState
+						object="proxy-host"
+						objects="proxy-hosts"
+						section={PROXY_HOSTS}
+						onAdd={() => showProxyHostDialog("new")}
+					/>
+				}
+			/>
+		</Loaded>
 	);
 }
 

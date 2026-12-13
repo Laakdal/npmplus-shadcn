@@ -7,9 +7,8 @@ import { RowActions } from "src/components/data-list/ObjectActions";
 import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { Created } from "src/components/host/HostCells";
-import { Loading } from "src/components/Loading";
+import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { DropdownMenuItem } from "src/components/ui/dropdown-menu";
 import { useAuthState, useLocaleState } from "src/context";
@@ -122,39 +121,29 @@ function UserList() {
 	const type = useUsersType(me?.id, loginAs);
 	const rows = useMemo(() => data.map((user) => ({ ...user, enabled: !user.isDisabled })), [data]);
 
-	const failed = error ?? meError;
-	if (failed) {
-		return (
-			<Alert variant="destructive">
-				<AlertDescription>
-					<T id={failed.message} />
-				</AlertDescription>
-			</Alert>
-		);
-	}
-	if (isLoading || meLoading || !me) return <Loading />;
-
 	return (
-		<DataList
-			type={type}
-			data={rows}
-			columns={columns}
-			renderCard={(user) => <UserCard user={user} type={type} />}
-			summary={intl.formatMessage(
-				{ id: "users.summary" },
-				{ count: rows.length, b: (chunks) => <strong>{chunks}</strong> },
-			)}
-			caption={intl.formatMessage({ id: "users" })}
-			columnsKey="npmplus-columns-users"
-			searchValues={(user) => [user.name, user.nickname, user.email]}
-			actions={
-				<Button onClick={() => showUserDialog("new")}>
-					<IconPlus data-icon="inline-start" />
-					<T id="object.add" tData={{ object: "user" }} />
-				</Button>
-			}
-			empty={<EmptyState object="user" objects="users" section={ADMIN} onAdd={() => showUserDialog("new")} />}
-		/>
+		<Loaded isLoading={isLoading || meLoading || !me} error={error ?? meError}>
+			<DataList
+				type={type}
+				data={rows}
+				columns={columns}
+				renderCard={(user) => <UserCard user={user} type={type} />}
+				summary={intl.formatMessage(
+					{ id: "users.summary" },
+					{ count: rows.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
+				caption={intl.formatMessage({ id: "users" })}
+				columnsKey="npmplus-columns-users"
+				searchValues={(user) => [user.name, user.nickname, user.email]}
+				actions={
+					<Button onClick={() => showUserDialog("new")}>
+						<IconPlus data-icon="inline-start" />
+						<T id="object.add" tData={{ object: "user" }} />
+					</Button>
+				}
+				empty={<EmptyState object="user" objects="users" section={ADMIN} onAdd={() => showUserDialog("new")} />}
+			/>
+		</Loaded>
 	);
 }
 

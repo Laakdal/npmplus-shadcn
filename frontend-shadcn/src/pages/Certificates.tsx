@@ -10,9 +10,8 @@ import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, Domains } from "src/components/host/HostCells";
-import { Loading } from "src/components/Loading";
+import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import {
 	DropdownMenu,
@@ -284,54 +283,47 @@ function CertificateList() {
 		] as ColumnDef<Certificate, any>[];
 	}, [usage]);
 
-	if (isLoading) {
-		return <Loading />;
-	}
-
-	if (error) {
-		return (
-			<Alert variant="destructive">
-				<AlertDescription>
-					<T id={error.message} />
-				</AlertDescription>
-			</Alert>
-		);
-	}
-
 	return (
-		<DataList
-			type={certificates}
-			data={data}
-			columns={columns}
-			renderCard={(cert) => (
-				<div className="space-y-3">
-					<Name cert={cert} />
-					<div className="flex items-start justify-between gap-3">
-						<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-							<span className="text-muted-foreground">{providerLabel(cert)}</span>
-							<Expires cert={cert} />
-							<InUse {...usage(cert)} />
+		<Loaded isLoading={isLoading} error={error}>
+			<DataList
+				type={certificates}
+				data={data}
+				columns={columns}
+				renderCard={(cert) => (
+					<div className="space-y-3">
+						<Name cert={cert} />
+						<div className="flex items-start justify-between gap-3">
+							<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+								<span className="text-muted-foreground">{providerLabel(cert)}</span>
+								<Expires cert={cert} />
+								<InUse {...usage(cert)} />
+							</div>
+							<RowActions type={certificates} row={cert} />
 						</div>
-						<RowActions type={certificates} row={cert} />
 					</div>
-				</div>
-			)}
-			summary={intl.formatMessage(
-				{ id: "certificates.summary" },
-				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
-			)}
-			caption={intl.formatMessage({ id: "certificates" })}
-			columnsKey="npmplus-columns-certificates"
-			searchValues={searchValues}
-			actions={
-				<HasPermission section={CERTIFICATES} permission={MANAGE} hideError>
-					<AddMenu />
-				</HasPermission>
-			}
-			empty={
-				<EmptyState object="certificate" objects="certificates" section={CERTIFICATES} action={<AddMenu />} />
-			}
-		/>
+				)}
+				summary={intl.formatMessage(
+					{ id: "certificates.summary" },
+					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
+				caption={intl.formatMessage({ id: "certificates" })}
+				columnsKey="npmplus-columns-certificates"
+				searchValues={searchValues}
+				actions={
+					<HasPermission section={CERTIFICATES} permission={MANAGE} hideError>
+						<AddMenu />
+					</HasPermission>
+				}
+				empty={
+					<EmptyState
+						object="certificate"
+						objects="certificates"
+						section={CERTIFICATES}
+						action={<AddMenu />}
+					/>
+				}
+			/>
+		</Loaded>
 	);
 }
 

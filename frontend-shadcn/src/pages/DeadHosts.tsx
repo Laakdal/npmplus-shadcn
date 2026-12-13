@@ -7,10 +7,9 @@ import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
-import { Loading } from "src/components/Loading";
+import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showDeadHostDialog } from "src/dialogs/dead-host/DeadHostDialog";
@@ -85,52 +84,40 @@ const searchValues = (host: DeadHost) => [...host.domainNames, getDirectory(host
 function DeadHostList() {
 	const { data = [], isLoading, error } = useDeadHosts(["owner", "certificate"]);
 
-	if (isLoading) {
-		return <Loading />;
-	}
-
-	if (error) {
-		return (
-			<Alert variant="destructive">
-				<AlertDescription>
-					<T id={error.message} />
-				</AlertDescription>
-			</Alert>
-		);
-	}
-
 	return (
-		<DataList
-			type={deadHosts}
-			data={data}
-			columns={columns}
-			groupBy={getDirectory}
-			renderGroupLabel={(key) => key || <T id="dead-host.no-directory" />}
-			renderCard={(host) => <HostCard host={host} />}
-			summary={intl.formatMessage(
-				{ id: "dead-hosts.summary" },
-				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
-			)}
-			caption={intl.formatMessage({ id: "dead-hosts" })}
-			columnsKey="npmplus-columns-dead-hosts"
-			searchValues={searchValues}
-			actions={
-				<HasPermission section={DEAD_HOSTS} permission={MANAGE} hideError>
-					<Button onClick={() => showDeadHostDialog("new")}>
-						<IconPlus data-icon="inline-start" />
-						<T id="object.add" tData={{ object: "dead-host" }} />
-					</Button>
-				</HasPermission>
-			}
-			empty={
-				<EmptyState
-					object="dead-host"
-					objects="dead-hosts"
-					section={DEAD_HOSTS}
-					onAdd={() => showDeadHostDialog("new")}
-				/>
-			}
-		/>
+		<Loaded isLoading={isLoading} error={error}>
+			<DataList
+				type={deadHosts}
+				data={data}
+				columns={columns}
+				groupBy={getDirectory}
+				renderGroupLabel={(key) => key || <T id="dead-host.no-directory" />}
+				renderCard={(host) => <HostCard host={host} />}
+				summary={intl.formatMessage(
+					{ id: "dead-hosts.summary" },
+					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
+				caption={intl.formatMessage({ id: "dead-hosts" })}
+				columnsKey="npmplus-columns-dead-hosts"
+				searchValues={searchValues}
+				actions={
+					<HasPermission section={DEAD_HOSTS} permission={MANAGE} hideError>
+						<Button onClick={() => showDeadHostDialog("new")}>
+							<IconPlus data-icon="inline-start" />
+							<T id="object.add" tData={{ object: "dead-host" }} />
+						</Button>
+					</HasPermission>
+				}
+				empty={
+					<EmptyState
+						object="dead-host"
+						objects="dead-hosts"
+						section={DEAD_HOSTS}
+						onAdd={() => showDeadHostDialog("new")}
+					/>
+				}
+			/>
+		</Loaded>
 	);
 }
 

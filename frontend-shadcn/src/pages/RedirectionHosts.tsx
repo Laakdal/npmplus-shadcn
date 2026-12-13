@@ -7,10 +7,9 @@ import type { ObjectType } from "src/components/data-list/objectType";
 import { EmptyState } from "src/components/EmptyState";
 import { HasPermission } from "src/components/HasPermission";
 import { Created, certificateLabel, Domains, NginxError } from "src/components/host/HostCells";
-import { Loading } from "src/components/Loading";
+import { Loaded } from "src/components/Loaded";
 import { ListPage } from "src/components/layout/ListPage";
 import { StatusDot } from "src/components/StatusDot";
-import { Alert, AlertDescription } from "src/components/ui/alert";
 import { Button } from "src/components/ui/button";
 import { useLocaleState } from "src/context";
 import { showRedirectionHostDialog } from "src/dialogs/redirection-host/RedirectionHostDialog";
@@ -99,52 +98,40 @@ const searchValues = (host: RedirectionHost) => [...host.domainNames, host.forwa
 function RedirectionHostList() {
 	const { data = [], isLoading, error } = useRedirectionHosts(["owner", "certificate"]);
 
-	if (isLoading) {
-		return <Loading />;
-	}
-
-	if (error) {
-		return (
-			<Alert variant="destructive">
-				<AlertDescription>
-					<T id={error.message} />
-				</AlertDescription>
-			</Alert>
-		);
-	}
-
 	return (
-		<DataList
-			type={redirectionHosts}
-			data={data}
-			columns={columns}
-			groupBy={getDirectory}
-			renderGroupLabel={(key) => key || <T id="redirection-host.no-directory" />}
-			renderCard={(host) => <HostCard host={host} />}
-			summary={intl.formatMessage(
-				{ id: "redirection-hosts.summary" },
-				{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
-			)}
-			caption={intl.formatMessage({ id: "redirection-hosts" })}
-			columnsKey="npmplus-columns-redirection-hosts"
-			searchValues={searchValues}
-			actions={
-				<HasPermission section={REDIRECTION_HOSTS} permission={MANAGE} hideError>
-					<Button onClick={() => showRedirectionHostDialog("new")}>
-						<IconPlus data-icon="inline-start" />
-						<T id="object.add" tData={{ object: "redirection-host" }} />
-					</Button>
-				</HasPermission>
-			}
-			empty={
-				<EmptyState
-					object="redirection-host"
-					objects="redirection-hosts"
-					section={REDIRECTION_HOSTS}
-					onAdd={() => showRedirectionHostDialog("new")}
-				/>
-			}
-		/>
+		<Loaded isLoading={isLoading} error={error}>
+			<DataList
+				type={redirectionHosts}
+				data={data}
+				columns={columns}
+				groupBy={getDirectory}
+				renderGroupLabel={(key) => key || <T id="redirection-host.no-directory" />}
+				renderCard={(host) => <HostCard host={host} />}
+				summary={intl.formatMessage(
+					{ id: "redirection-hosts.summary" },
+					{ count: data.length, b: (chunks) => <strong>{chunks}</strong> },
+				)}
+				caption={intl.formatMessage({ id: "redirection-hosts" })}
+				columnsKey="npmplus-columns-redirection-hosts"
+				searchValues={searchValues}
+				actions={
+					<HasPermission section={REDIRECTION_HOSTS} permission={MANAGE} hideError>
+						<Button onClick={() => showRedirectionHostDialog("new")}>
+							<IconPlus data-icon="inline-start" />
+							<T id="object.add" tData={{ object: "redirection-host" }} />
+						</Button>
+					</HasPermission>
+				}
+				empty={
+					<EmptyState
+						object="redirection-host"
+						objects="redirection-hosts"
+						section={REDIRECTION_HOSTS}
+						onAdd={() => showRedirectionHostDialog("new")}
+					/>
+				}
+			/>
+		</Loaded>
 	);
 }
 

@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
-import { ADMIN, deleteAllProxyHosts, expect, listProxyHosts, test } from "./fixtures";
+import { ADMIN, createUser, deleteAllProxyHosts, deleteUser, expect, listProxyHosts, test } from "./fixtures";
 import { proxyHostDialog } from "./proxy-host-dialog";
+import { totp } from "./totp";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -84,4 +85,31 @@ test("adds and deletes a host without a mouse", async ({ page, api }) => {
 	await press(page.getByRole("alertdialog").getByRole("button", { name: "Delete" }));
 	await expect(page.getByText("Proxy Host has been deleted")).toBeVisible();
 	expect(await listProxyHosts(api)).toHaveLength(0);
+});
+
+test("signs in with a two-factor code without a mouse", async ({ page, api }) => {
+	const user = await createUser(api, {});
+	try {
+		const { secret } = await (await api.post(`/api/users/${user.id}/2fa`)).json();
+		const enabled = await api.post(`/api/users/${user.id}/2fa/enable`, { data: { code: totp(secret) } });
+		expect(enabled.ok(), await enabled.text()).toBe(true);
+
+		await page.goto("/");
+		const email = page.getByLabel("Email address");
+		await email.waitFor();
+		if (!(await email.evaluate((element) => element === document.activeElement))) await tabTo(page, email);
+		await page.keyboard.type(user.email);
+		await tabTo(page, page.getByLabel("Password"));
+		await page.keyboard.type(user.password);
+		await page.keyboard.press("Enter");
+
+		const code = page.getByLabel("Verification Code");
+		await code.waitFor();
+		if (!(await code.evaluate((element) => element === document.activeElement))) await tabTo(page, code);
+		await page.keyboard.type(totp(secret));
+		await page.keyboard.press("Enter");
+		await expect(page.getByRole("button", { name: "Account" })).toBeVisible();
+	} finally {
+		await deleteUser(api, user.id);
+	}
 });

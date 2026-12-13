@@ -1,7 +1,8 @@
 name: shadcn upstream
 # Daily check for a new NPMplus release. With the UPSTREAM_TOKEN secret it opens a pull request that merges the
 # release and builds on its image; without it, or when the merge conflicts, it opens an issue instead.
-# A release that changes neither the original UI nor the API is merged and published by itself once the checks pass.
+# A release that changes neither the original UI, the API nor GitHub workflows is merged and published by itself
+# once the checks pass, at the exact commit they tested.
 # UPSTREAM_TOKEN: a fine-grained token for this repository only, with read and write access to Contents,
 # Pull requests and Workflows. GitHub's own token can't push NPMplus's workflow changes, and pull requests it
 # opens don't start the checks.
@@ -26,6 +27,7 @@ jobs:
       latest: ${{ steps.find.outputs.latest }}
       small: ${{ steps.describe.outputs.small }}
       opened: ${{ steps.pr.outputs.opened }}
+      sha: ${{ steps.pr.outputs.sha }}
     env:
       GH_TOKEN: ${{ secrets.UPSTREAM_TOKEN || github.token }}
       HAS_TOKEN: ${{ secrets.UPSTREAM_TOKEN != '' }}
@@ -78,7 +80,7 @@ jobs:
             if [ -z "$stat" ]; then echo "No changes."; else printf "\`\`\`\n%s\n\`\`\`\n" "$stat"; fi
           }
           small=false
-          if git diff --quiet "$CURRENT" "$LATEST" -- frontend/src backend/schema backend/routes; then small=true; fi
+          if git diff --quiet "$CURRENT" "$LATEST" -- frontend/src backend/schema backend/routes .github; then small=true; fi
           echo "small=$small" >> "$GITHUB_OUTPUT"
           {
             echo "NPMplus [$LATEST](https://github.com/ZoeyVid/NPMplus/releases/tag/$LATEST) is out. We build on \`$CURRENT\`."
@@ -92,10 +94,13 @@ jobs:
             echo "### Backend logic"
             changes backend/internal
             echo
+            echo "### GitHub workflows"
+            changes .github
+            echo
             if [ "$small" = true ]; then
               echo "### Small release"
               echo
-              echo "This release changes neither the original UI nor the API. Once the checks pass, it is merged and published as \`$LATEST-ui1\` by itself."
+              echo "This release changes neither the original UI, the API nor GitHub workflows. Once the checks pass, it is merged and published as \`$LATEST-ui1\` by itself."
             else
               echo "### Before merging"
               echo
@@ -132,6 +137,7 @@ jobs:
           sed -i "s|zoeyvid/npmplus:$CURRENT|zoeyvid/npmplus:$LATEST|" Dockerfile.shadcn frontend-shadcn/test/compose.yaml
           sed -i "s|^Built on NPMplus \`$CURRENT\`|Built on NPMplus \`$LATEST\`|" CHANGELOG.md
           git commit -am "Build on NPMplus $LATEST"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git push origin "upstream/$LATEST"
           gh pr create --base shadcn --head "upstream/$LATEST" --title "$TITLE" --body-file body.md
           echo "opened=true" >> "$GITHUB_OUTPUT"
@@ -154,7 +160,7 @@ jobs:
     if: needs.update.outputs.opened == 'true' && needs.update.outputs.small == 'true'
     uses: ./.github/workflows/shadcn-ci.yml
     with:
-      ref: upstream/${{ needs.update.outputs.latest }}
+      ref: ${{ needs.update.outputs.sha }}
 
   publish:
     needs: [update, checks]
@@ -165,6 +171,7 @@ jobs:
       actions: write
     env:
       LATEST: ${{ needs.update.outputs.latest }}
+      SHA: ${{ needs.update.outputs.sha }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -174,7 +181,11 @@ jobs:
       - name: merge the pull request
         run: |
           git fetch origin "upstream/$LATEST"
-          git merge --ff-only FETCH_HEAD
+          if [ "$(git rev-parse FETCH_HEAD)" != "$SHA" ]; then
+            echo "::error::upstream/$LATEST moved after the checks ran. Leaving the pull request open."
+            exit 1
+          fi
+          git merge --ff-only "$SHA"
           git push origin HEAD:shadcn
           git push origin --delete "upstream/$LATEST"
       - name: publish
